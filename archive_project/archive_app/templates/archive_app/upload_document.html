@@ -1,0 +1,727 @@
+{% extends 'archive_app/base.html' %}
+{% load static %}
+
+{% block title %}Upload Documents - Digital Archive{% endblock %}
+
+{% block content %}
+<div id="mainApp">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="p-6 border-b border-gray-700/50">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-archive text-blue-400 text-2xl"></i>
+                <span class="text-white text-xl font-bold">Digital Archive</span>
+                <span class="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">v3</span>
+            </div>
+        </div>
+        <nav class="p-3">
+            <a href="/dashboard/" class="nav-item" data-page="dashboard">
+                <i class="fas fa-th-large w-5 text-center"></i> <span>Dashboard</span>
+            </a>
+            <a href="/documents/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
+            </a>
+            <a href="/upload/" class="nav-item active" data-page="upload">
+                <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
+            </a>
+            <a href="/parameter/" class="nav-item" data-page="parameter">
+                <i class="fas fa-sliders-h w-5 text-center"></i> <span>Parameter</span>
+            </a>
+            <a href="/settings/" class="nav-item" data-page="settings">
+                <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
+                    {{ user.username|first|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
+                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@archive.org' }}</p>
+                </div>
+                <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="/dashboard/" data-page="dashboard"><i class="fas fa-home"></i></a>
+        <a href="/documents/" data-page="collections"><i class="fas fa-folder-open"></i></a>
+        <a href="/upload/" class="active" data-page="upload"><i class="fas fa-upload"></i></a>
+        <a href="/parameter/" data-page="parameter"><i class="fas fa-sliders-h"></i></a>
+        <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div class="flex items-center gap-4">
+                <button id="menuToggle" class="md:hidden text-gray-600 text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-800">Upload Documents</h1>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <span onclick="window.location.href='/dashboard/'">Dashboard</span>
+            <span> › </span>
+            <span class="active">Upload</span>
+        </div>
+
+        <div class="upload-page">
+            <div class="upload-card">
+                <div class="text-center mb-6">
+                    <div class="upload-icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Upload Files</h2>
+                    <p class="text-gray-500 mt-1">Follow the steps to upload your documents</p>
+                </div>
+
+                <!-- Step Indicator -->
+                <div class="step-indicator">
+                    <div class="text-center">
+                        <div class="step-dot active" id="step1Dot"></div>
+                        <div class="step-label active" id="step1Label">Step 1<br><span class="text-xs">Section</span></div>
+                    </div>
+                    <div class="text-center">
+                        <div class="step-dot" id="step2Dot"></div>
+                        <div class="step-label" id="step2Label">Step 2<br><span class="text-xs">Folder</span></div>
+                    </div>
+                    <div class="text-center">
+                        <div class="step-dot" id="step3Dot"></div>
+                        <div class="step-label" id="step3Label">Step 3<br><span class="text-xs">Category</span></div>
+                    </div>
+                    <div class="text-center">
+                        <div class="step-dot" id="step4Dot"></div>
+                        <div class="step-label" id="step4Label">Step 4<br><span class="text-xs">Upload</span></div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Select Section -->
+                <div class="step-container active" id="step1">
+                    <h3 class="font-semibold text-gray-700 mb-4">Step 1: Select Section</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {% if departments %}
+                            {% for department in departments %}
+                            <div class="stat-card" onclick="selectSection('{{ department.id }}', '{{ department.name|escapejs }}')" 
+                                 data-section-id="{{ department.id }}" data-section-name="{{ department.name }}">
+                                <div class="w-12 h-12 rounded-lg bg-gradient-to-r {{ department.color|default:'from-blue-400 to-blue-600' }} flex items-center justify-center text-white text-xl mb-3">
+                                    <i class="fas {{ department.icon|default:'fa-building' }}"></i>
+                                </div>
+                                <p class="text-gray-800 font-medium">{{ department.name }}</p>
+                                <p class="text-xs text-gray-400">{{ department.description|default:'Department Section' }}</p>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-span-full text-center py-8 text-gray-500">
+                                <i class="fas fa-building text-4xl text-gray-300 mb-3"></i>
+                                <p>No sections available. Please add departments in Parameter section.</p>
+                                <a href="/parameter/?submenu=department" class="mt-4 inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
+                                    <i class="fas fa-plus mr-1"></i> Add Department
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="goToStep(2)" id="step1Next" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm" disabled>
+                            Next <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Create or Search Folder -->
+                <div class="step-container" id="step2">
+                    <h3 class="font-semibold text-gray-700 mb-4">Step 2: Create or Search Folder</h3>
+                    <div class="mb-4">
+                        <label class="text-sm text-gray-600 font-medium">Search existing:</label>
+                        <div class="search-box mt-1">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="folderSearchInput" placeholder="Type to search..." 
+                                   class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                        </div>
+                    </div>
+                    <div class="flex gap-3 mb-4">
+                        <input type="text" id="newFolderInput" placeholder="Or create new folder..." 
+                               class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                        <button onclick="createFolder()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm whitespace-nowrap">
+                            <i class="fas fa-plus mr-1"></i> Create
+                        </button>
+                    </div>
+                    <div id="folderList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
+                        {% for folder in folders %}
+                        <div class="folder-item" onclick="selectFolder('{{ folder }}')" data-folder="{{ folder }}">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-folder text-blue-400"></i>
+                                <span>{{ folder }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full text-center py-4 text-gray-400 text-sm">
+                            No folders available. Create a new folder above.
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="goToStep(1)" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
+                            <i class="fas fa-arrow-left mr-1"></i> Back
+                        </button>
+                        <button onclick="goToStep(3)" id="step2Next" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm" disabled>
+                            Next <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Select Category -->
+                <div class="step-container" id="step3">
+                    <h3 class="font-semibold text-gray-700 mb-4">Step 3: Select Category</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {% for category in categories %}
+                        <div class="stat-card" onclick="selectCategory('{{ category.id }}', '{{ category.name|escapejs }}')" 
+                             data-category-id="{{ category.id }}" data-category-name="{{ category.name }}">
+                            <div class="w-12 h-12 rounded-lg bg-gradient-to-r {{ category.color|default:'from-blue-400 to-blue-600' }} flex items-center justify-center text-white text-xl mb-3">
+                                <i class="fas {{ category.icon|default:'fa-tag' }}"></i>
+                            </div>
+                            <p class="text-gray-800 font-medium">{{ category.name }}</p>
+                            <p class="text-xs text-gray-400">{{ category.category_type|default:'Document' }}</p>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full text-center py-8 text-gray-500">
+                            <i class="fas fa-tags text-4xl text-gray-300 mb-3"></i>
+                            <p>No categories available. Please add categories in Parameter section.</p>
+                            <a href="/parameter/?submenu=category" class="mt-4 inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
+                                <i class="fas fa-plus mr-1"></i> Add Category
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="goToStep(2)" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
+                            <i class="fas fa-arrow-left mr-1"></i> Back
+                        </button>
+                        <button onclick="goToStep(4)" id="step3Next" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm" disabled>
+                            Next <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Upload Files -->
+                <div class="step-container" id="step4">
+                    <h3 class="font-semibold text-gray-700 mb-4">Step 4: Upload Files</h3>
+                    <div class="bg-blue-50 rounded-lg p-4 mb-4">
+                        <div class="text-sm text-gray-700">
+                            <p><strong>Section:</strong> <span id="confirmSection">-</span></p>
+                            <p><strong>Folder:</strong> <span id="confirmFolder">-</span></p>
+                            <p><strong>Category:</strong> <span id="confirmCategory">-</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Drop Zone -->
+                    <div class="drop-zone" id="uploadDropZone">
+                        <i class="fas fa-file-upload text-5xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-600 text-lg">Drop files or <span class="text-blue-600 font-medium">browse</span></p>
+                        <p class="text-gray-400 text-sm mt-2">PDF, JPG, PNG, MP4, DOCX, PPTX, XLSX</p>
+                        <input type="file" id="uploadFileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.mp4,.docx,.doc,.xlsx,.xls,.pptx,.ppt" class="hidden">
+                    </div>
+
+                    <!-- File List -->
+                    <div id="uploadFileList" class="mt-4">
+                        <div class="text-center text-gray-400 text-sm py-4">
+                            <i class="fas fa-info-circle mr-1"></i> No files selected
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-between">
+                        <button onclick="goToStep(3)" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
+                            <i class="fas fa-arrow-left mr-1"></i> Back
+                        </button>
+                        <div class="flex gap-3">
+                            <button onclick="clearUploadFiles()" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
+                                <i class="fas fa-times mr-1"></i> Clear
+                            </button>
+                            <button onclick="finalUpload()" id="uploadBtn" class="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm">
+                                <i class="fas fa-upload mr-1"></i> Upload
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
+            <i class="fas fa-lock text-gray-300 mr-1"></i> Digital Archive System &middot; Secured &middot; v3.0
+        </div>
+    </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ============================================================
+    // CSRF TOKEN
+    // ============================================================
+    function getCSRFToken() {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = cookies[i].trim();
+                if (cookie.substring(0, 10) === ('csrftoken' + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(10));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // ============================================================
+    // STATE
+    // ============================================================
+    var uploadStep = 1;
+    var selectedSectionId = '';
+    var selectedSectionName = '';
+    var selectedFolder = '';
+    var selectedCategoryId = '';
+    var selectedCategoryName = '';
+    var uploadFilesList = [];
+    var createdFolders = [];
+    var folders = [];
+
+    // Get folders from server
+    {% for folder in folders %}
+        folders.push('{{ folder }}');
+    {% endfor %}
+    createdFolders = [...folders];
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    var toast = document.getElementById('toast');
+    var uploadToastTimer = null;
+
+    // ============================================================
+    // TOAST FUNCTION
+    // ============================================================
+    function showToast(msg, type) {
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.className = 'toast';
+        if (type === 'success') toast.style.borderLeft = '4px solid #22c55e';
+        else if (type === 'error') toast.style.borderLeft = '4px solid #ef4444';
+        else toast.style.borderLeft = '4px solid #3b82f6';
+        toast.classList.add('show');
+        clearTimeout(uploadToastTimer);
+        uploadToastTimer = setTimeout(function() {
+            toast.classList.remove('show');
+        }, 3500);
+    }
+
+    // ============================================================
+    // STEP NAVIGATION
+    // ============================================================
+    function goToStep(step) {
+        uploadStep = step;
+        for (var i = 1; i <= 4; i++) {
+            var dot = document.getElementById('step' + i + 'Dot');
+            var label = document.getElementById('step' + i + 'Label');
+            var container = document.getElementById('step' + i);
+            
+            if (dot) {
+                dot.className = 'step-dot' + (i < step ? ' completed' : '') + (i === step ? ' active' : '');
+            }
+            if (label) {
+                label.className = 'step-label' + (i === step ? ' active' : '');
+            }
+            if (container) {
+                container.className = 'step-container' + (i === step ? ' active' : '');
+            }
+        }
+        
+        if (step === 4) {
+            document.getElementById('confirmSection').textContent = selectedSectionName || '-';
+            document.getElementById('confirmFolder').textContent = selectedFolder || '-';
+            document.getElementById('confirmCategory').textContent = selectedCategoryName || '-';
+        }
+    }
+
+    // ============================================================
+    // STEP 1: SELECT SECTION
+    // ============================================================
+    function selectSection(sectionId, sectionName) {
+        selectedSectionId = sectionId;
+        selectedSectionName = sectionName;
+        
+        document.querySelectorAll('[data-section-id]').forEach(function(el) {
+            if (el.dataset.sectionId === sectionId) {
+                el.style.borderColor = '#3b82f6';
+                el.style.background = '#eff6ff';
+            } else {
+                el.style.borderColor = '#e2e8f0';
+                el.style.background = 'white';
+            }
+        });
+        
+        document.getElementById('step1Next').disabled = false;
+        showToast('🏢 Section: ' + sectionName + ' selected', 'info');
+    }
+
+    // ============================================================
+    // STEP 2: FOLDER MANAGEMENT
+    // ============================================================
+    function setupFolderSearch() {
+        var inp = document.getElementById('folderSearchInput');
+        if (!inp) return;
+        inp.addEventListener('keyup', function() {
+            var q = this.value.trim().toLowerCase();
+            document.querySelectorAll('#folderList .folder-item').forEach(function(el) {
+                var text = el.textContent.trim().toLowerCase();
+                el.style.display = text.includes(q) ? '' : 'none';
+            });
+        });
+    }
+
+    function createFolder() {
+        var inp = document.getElementById('newFolderInput');
+        var name = inp.value.trim();
+        if (!name) {
+            showToast('⚠️ Enter a folder name', 'error');
+            return;
+        }
+        if (createdFolders.indexOf(name) !== -1) {
+            showToast('⚠️ Folder "' + name + '" already exists', 'error');
+            return;
+        }
+        createdFolders.push(name);
+        inp.value = '';
+        renderFolderList();
+        showToast('📁 Folder "' + name + '" created!', 'success');
+        selectFolder(name);
+    }
+
+    function renderFolderList() {
+        var list = document.getElementById('folderList');
+        if (!list) return;
+        if (createdFolders.length === 0) {
+            list.innerHTML = '<div class="col-span-full text-center py-4 text-gray-400 text-sm">No folders available. Create a new folder above.</div>';
+            return;
+        }
+        var html = '';
+        for (var i = 0; i < createdFolders.length; i++) {
+            var f = createdFolders[i];
+            html += '<div class="folder-item' + (f === selectedFolder ? ' selected' : '') + '" onclick="selectFolder(\'' + f + '\')" data-folder="' + f + '">';
+            html += '<div class="flex items-center gap-2">';
+            html += '<i class="fas fa-folder text-blue-400"></i>';
+            html += '<span>' + f + '</span>';
+            if (f === selectedFolder) {
+                html += '<span class="ml-auto text-xs text-green-500"><i class="fas fa-check"></i> Selected</span>';
+            }
+            html += '</div></div>';
+        }
+        list.innerHTML = html;
+    }
+
+    function selectFolder(folder) {
+        selectedFolder = folder;
+        renderFolderList();
+        document.getElementById('step2Next').disabled = false;
+        showToast('📁 Selected: ' + folder, 'info');
+    }
+
+    // ============================================================
+    // STEP 3: SELECT CATEGORY
+    // ============================================================
+    function selectCategory(categoryId, categoryName) {
+        selectedCategoryId = categoryId;
+        selectedCategoryName = categoryName;
+        
+        document.querySelectorAll('[data-category-id]').forEach(function(el) {
+            if (el.dataset.categoryId === categoryId) {
+                el.style.borderColor = '#3b82f6';
+                el.style.background = '#eff6ff';
+            } else {
+                el.style.borderColor = '#e2e8f0';
+                el.style.background = 'white';
+            }
+        });
+        
+        document.getElementById('step3Next').disabled = false;
+        showToast('📂 Category: ' + categoryName + ' selected', 'info');
+    }
+
+    // ============================================================
+    // STEP 4: FILE UPLOAD
+    // ============================================================
+    function setupUploadDropZone() {
+        var zone = document.getElementById('uploadDropZone');
+        var inp = document.getElementById('uploadFileInput');
+        
+        if (zone) {
+            zone.addEventListener('click', function() {
+                if (inp) inp.click();
+            });
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                zone.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', function() {
+                zone.classList.remove('dragover');
+            });
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                zone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) {
+                    handleUploadFiles(e.dataTransfer.files);
+                }
+            });
+        }
+        
+        if (inp) {
+            inp.addEventListener('change', function() {
+                if (this.files.length) {
+                    handleUploadFiles(this.files);
+                }
+                this.value = '';
+            });
+        }
+    }
+
+    function handleUploadFiles(files) {
+        for (var i = 0; i < files.length; i++) {
+            uploadFilesList.push(files[i]);
+        }
+        updateUploadFileList();
+        showToast('📎 ' + files.length + ' file(s) added', 'info');
+    }
+
+    function updateUploadFileList() {
+        var list = document.getElementById('uploadFileList');
+        if (!list) return;
+        
+        if (!uploadFilesList.length) {
+            list.innerHTML = '<div class="text-center text-gray-400 text-sm py-4"><i class="fas fa-info-circle mr-1"></i> No files selected</div>';
+            return;
+        }
+        
+        var html = '<div class="bg-gray-50 rounded-lg p-4">';
+        html += '<div class="flex justify-between items-center mb-2">';
+        html += '<span class="font-medium text-gray-700">' + uploadFilesList.length + ' file(s)</span>';
+        var totalSize = 0;
+        for (var i = 0; i < uploadFilesList.length; i++) {
+            totalSize += uploadFilesList[i].size;
+        }
+        html += '<span class="text-xs text-gray-500">Total: ' + formatFileSize(totalSize) + '</span>';
+        html += '</div>';
+        html += '<div class="max-h-48 overflow-y-auto space-y-1">';
+        for (var j = 0; j < uploadFilesList.length; j++) {
+            var f = uploadFilesList[j];
+            html += '<div class="flex justify-between items-center text-sm bg-white p-2 rounded border border-gray-100">';
+            html += '<div class="flex items-center gap-2">';
+            html += '<i class="fas fa-file text-gray-400"></i>';
+            html += '<span class="text-gray-700 truncate max-w-[200px]">' + f.name + '</span>';
+            html += '<span class="text-xs text-gray-400">' + formatFileSize(f.size) + '</span>';
+            html += '</div>';
+            html += '<button onclick="removeUploadFile(' + j + ')" class="text-red-400 hover:text-red-600">';
+            html += '<i class="fas fa-times"></i>';
+            html += '</button>';
+            html += '</div>';
+        }
+        html += '</div></div>';
+        list.innerHTML = html;
+    }
+
+    function removeUploadFile(index) {
+        uploadFilesList.splice(index, 1);
+        updateUploadFileList();
+        showToast('🗑️ Removed', 'info');
+    }
+
+    function clearUploadFiles() {
+        uploadFilesList = [];
+        updateUploadFileList();
+        showToast('🗑️ Cleared', 'info');
+    }
+
+    function formatFileSize(bytes) {
+        if (!bytes) return '0 Bytes';
+        var k = 1024;
+        var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        var i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // ============================================================
+    // FINAL UPLOAD - COMPLETE FUNCTION
+    // ============================================================
+    function finalUpload() {
+        // Validation
+        if (!uploadFilesList.length) {
+            showToast('⚠️ Select files to upload', 'error');
+            return;
+        }
+        if (!selectedFolder) {
+            showToast('⚠️ Select a folder', 'error');
+            return;
+        }
+        if (!selectedCategoryId) {
+            showToast('⚠️ Select a category', 'error');
+            return;
+        }
+        if (!selectedSectionId) {
+            showToast('⚠️ Select a section', 'error');
+            return;
+        }
+
+        var btn = document.getElementById('uploadBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Uploading...';
+
+        var uploadedCount = 0;
+        var totalFiles = uploadFilesList.length;
+
+        for (var i = 0; i < uploadFilesList.length; i++) {
+            var file = uploadFilesList[i];
+            var formData = new FormData();
+            var ext = file.name.split('.').pop().toUpperCase();
+            var sizeMB = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+            
+            formData.append('name', file.name);
+            formData.append('file_type', ext);
+            formData.append('size', sizeMB);
+            formData.append('category_id', selectedCategoryId);
+            formData.append('category_name', selectedCategoryName);
+            formData.append('department', selectedSectionId);
+            formData.append('folder_name', selectedFolder);
+            formData.append('data', 'Uploaded file: ' + file.name);
+            formData.append('file', file);
+            
+            var csrfToken = getCSRFToken();
+            if (csrfToken) {
+                formData.append('csrfmiddlewaretoken', csrfToken);
+            }
+
+            fetch('/upload/', {
+                method: 'POST',
+                body: formData,
+                credentials: 'same-origin',
+                headers: {
+                    'X-CSRFToken': csrfToken || '',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Server responded with status: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                uploadedCount++;
+                if (data.status === 'success') {
+                    showToast('✅ ' + file.name + ' uploaded!', 'success');
+                } else {
+                    showToast('❌ Error uploading ' + file.name, 'error');
+                }
+                
+                if (uploadedCount === totalFiles) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-upload mr-1"></i> Upload';
+                    uploadFilesList = [];
+                    updateUploadFileList();
+                    
+                    setTimeout(function() {
+                        goToStep(1);
+                        selectedFolder = '';
+                        selectedCategoryId = '';
+                        selectedCategoryName = '';
+                        selectedSectionId = '';
+                        selectedSectionName = '';
+                        renderFolderList();
+                        
+                        var nextBtn1 = document.getElementById('step1Next');
+                        var nextBtn2 = document.getElementById('step2Next');
+                        var nextBtn3 = document.getElementById('step3Next');
+                        if (nextBtn1) {
+                            nextBtn1.disabled = true;
+                            nextBtn1.style.opacity = '0.5';
+                            nextBtn1.style.cursor = 'not-allowed';
+                        }
+                        if (nextBtn2) {
+                            nextBtn2.disabled = true;
+                            nextBtn2.style.opacity = '0.5';
+                            nextBtn2.style.cursor = 'not-allowed';
+                        }
+                        if (nextBtn3) {
+                            nextBtn3.disabled = true;
+                            nextBtn3.style.opacity = '0.5';
+                            nextBtn3.style.cursor = 'not-allowed';
+                        }
+                        
+                        // Clear selections
+                        document.querySelectorAll('[data-section-id]').forEach(function(el) {
+                            el.style.borderColor = '#e2e8f0';
+                            el.style.background = 'white';
+                        });
+                        document.querySelectorAll('[data-category-id]').forEach(function(el) {
+                            el.style.borderColor = '#e2e8f0';
+                            el.style.background = 'white';
+                        });
+                        
+                        var inp = document.getElementById('folderSearchInput');
+                        if (inp) inp.value = '';
+                        
+                        showToast('🎉 All ' + totalFiles + ' files uploaded successfully!', 'success');
+                    }, 1000);
+                }
+            })
+            .catch(function(error) {
+                uploadedCount++;
+                console.error('Upload error:', error);
+                showToast('❌ Error uploading ' + file.name + ': ' + error.message, 'error');
+                
+                if (uploadedCount === totalFiles) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-upload mr-1"></i> Upload';
+                }
+            });
+        }
+    }
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // Setup folder search
+        setupFolderSearch();
+        
+        // Setup upload drop zone
+        setupUploadDropZone();
+        
+        // Render folder list
+        renderFolderList();
+        
+        // Initialize step
+        goToStep(1);
+        
+        console.log('✅ Upload page loaded');
+    });
+</script>
+{% endblock %}

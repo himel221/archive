@@ -1,0 +1,923 @@
+{% extends 'archive_app/base.html' %}
+{% load static %}
+
+{% block title %}Current Documents - Digital Archive{% endblock %}
+
+{% block content %}
+<div id="mainApp">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="p-6 border-b border-gray-700/50">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-archive text-blue-400 text-2xl"></i>
+                <span class="text-white text-xl font-bold">Digital Archive</span>
+                <span class="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">v3</span>
+            </div>
+        </div>
+        <nav class="p-3">
+            <a href="/dashboard/" class="nav-item" data-page="dashboard">
+                <i class="fas fa-th-large w-5 text-center"></i> <span>Dashboard</span>
+            </a>
+            <a href="/documents/" class="nav-item active" data-page="collections">
+                <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
+            </a>
+            <a href="/upload/" class="nav-item" data-page="upload">
+                <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
+            </a>
+            <a href="/parameter/" class="nav-item" data-page="parameter">
+                <i class="fas fa-sliders-h w-5 text-center"></i> <span>Parameter</span>
+            </a>
+            <a href="/settings/" class="nav-item" data-page="settings">
+                <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
+                    {{ user.username|first|upper }}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
+                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@archive.org' }}</p>
+                </div>
+                <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="/dashboard/" data-page="dashboard"><i class="fas fa-home"></i></a>
+        <a href="/documents/" class="active" data-page="collections"><i class="fas fa-folder-open"></i></a>
+        <a href="/upload/" data-page="upload"><i class="fas fa-upload"></i></a>
+        <a href="/parameter/" data-page="parameter"><i class="fas fa-sliders-h"></i></a>
+        <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+            <div class="flex items-center gap-4">
+                <button id="menuToggle" class="md:hidden text-gray-600 text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="text-2xl font-bold text-gray-800" id="pageTitle">Current Documents</h1>
+                <span class="hidden sm:inline-block text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
+                    <i class="fas fa-circle text-[6px] text-green-500 mr-1"></i>Live
+                </span>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="relative cursor-pointer" id="notifBtn">
+                    <i class="fas fa-bell text-gray-500 text-xl hover:text-gray-700"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                        {{ notifications.count|default:0 }}
+                    </span>
+                </div>
+                <a href="/upload/" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition">
+                    <i class="fas fa-upload mr-1"></i> Upload New
+                </a>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-200 mb-6">
+            <div class="flex gap-3">
+                <div class="flex-1 relative">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                    <input type="text" id="globalSearchInput" placeholder="Search by category, folder name, or file name..." 
+                           class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                </div>
+                <button onclick="performGlobalSearch()" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition">
+                    <i class="fas fa-search mr-1"></i> Search
+                </button>
+                <button onclick="clearGlobalSearch()" class="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg text-sm hover:bg-gray-50 transition">
+                    <i class="fas fa-times mr-1"></i> Clear
+                </button>
+            </div>
+            <div id="searchResultsContainer" class="hidden mt-4">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-semibold text-gray-700">
+                        <i class="fas fa-search text-blue-500 mr-1"></i> Search Results
+                    </h3>
+                    <span id="searchResultCount" class="text-xs text-gray-400"></span>
+                </div>
+                <div id="searchResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- Breadcrumb -->
+        <div id="breadcrumbContainer" class="breadcrumb">
+            <span id="breadcrumbHome" onclick="goToDepartments()" style="cursor:pointer;color:#3b82f6;">Departments</span>
+            <span id="breadcrumbSeparator" style="display:none;color:#94a3b8;"> › </span>
+            <span id="breadcrumbCategory" style="display:none;color:#0f172a;font-weight:600;cursor:pointer;"></span>
+            <span id="breadcrumbSeparator2" style="display:none;color:#94a3b8;"> › </span>
+            <span id="breadcrumbFolder" style="display:none;color:#0f172a;font-weight:600;cursor:pointer;"></span>
+            <span id="breadcrumbSeparator3" style="display:none;color:#94a3b8;"> › </span>
+            <span id="breadcrumbDocuments" style="display:none;color:#0f172a;font-weight:600;"></span>
+        </div>
+
+        <!-- Department View - Level 1 -->
+        <div id="departmentView">
+            {% if departments %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for department in departments %}
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition cursor-pointer department-card" 
+                     onclick="showCategories('{{ department.id }}', '{{ department.name|escapejs }}')"
+                     data-department-id="{{ department.id }}">
+                    <div class="p-6">
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-14 h-14 rounded-lg bg-gradient-to-r {{ department.color|default:'from-blue-500 to-blue-600' }} flex items-center justify-center text-white text-2xl">
+                                <i class="fas {{ department.icon|default:'fa-building' }}"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-bold text-gray-800">{{ department.name }}</h3>
+                                <p class="text-xs text-gray-500">{{ department.description|default:'Department Section' }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-sm border-t border-gray-100 pt-3">
+                            <span class="text-gray-500">
+                                <i class="fas fa-file-alt mr-1"></i> {{ department.documents.count }} Documents
+                            </span>
+                            <span class="text-blue-500 hover:text-blue-700">
+                                Click to view <i class="fas fa-chevron-right ml-1"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-building text-6xl text-gray-300 mb-4"></i>
+                <p class="text-lg text-gray-500">No departments available</p>
+                <p class="text-sm text-gray-400">Please add departments in Parameter section</p>
+                <a href="/parameter/?submenu=department" class="mt-4 inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
+                    <i class="fas fa-plus mr-1"></i> Add Department
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Category View - Level 2 -->
+        <div id="categoryView" class="hidden">
+            <div class="mb-4">
+                <h2 class="text-lg font-semibold text-gray-800" id="categoryViewTitle">
+                    <i class="fas fa-folder-open text-blue-500 mr-2"></i> Categories in <span id="categoryDeptName"></span>
+                </h2>
+            </div>
+            <div id="categoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div class="mt-4">
+                <button onclick="goToDepartments()" class="text-sm text-blue-500 hover:text-blue-700">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Departments
+                </button>
+            </div>
+        </div>
+
+        <!-- Folder View - Level 3 -->
+        <div id="folderView" class="hidden">
+            <div class="mb-4">
+                <h2 class="text-lg font-semibold text-gray-800" id="folderViewTitle">
+                    <i class="fas fa-folder text-blue-500 mr-2"></i> Folders in <span id="folderCategoryName"></span>
+                </h2>
+            </div>
+            <div id="folderGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div class="mt-4">
+                <button onclick="goBackToCategories()" class="text-sm text-blue-500 hover:text-blue-700">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Categories
+                </button>
+            </div>
+        </div>
+
+        <!-- Documents View - Level 4 -->
+        <div id="documentsView" class="hidden">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800" id="documentsViewTitle">
+                    <i class="fas fa-file-alt text-blue-500 mr-2"></i> Documents in <span id="docFolderName"></span>
+                </h2>
+            </div>
+            <div id="documentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div class="mt-4">
+                <button onclick="goBackToFolders()" class="text-sm text-blue-500 hover:text-blue-700">
+                    <i class="fas fa-arrow-left mr-1"></i> Back to Folders
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
+            <i class="fas fa-lock text-gray-300 mr-1"></i> Digital Archive System &middot; Secured &middot; v3.0
+        </div>
+    </main>
+</div>
+
+<!-- Document Preview Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box" id="modalBox" style="max-width: 800px;">
+        <div class="flex justify-between items-start mb-4">
+            <h3 class="text-xl font-bold text-gray-800" id="modalTitle">Document Preview</h3>
+            <button id="closeModal" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ============================================================
+    // STATE
+    // ============================================================
+    var docCurrentDepartmentId = null;
+    var docCurrentDepartmentName = '';
+    var docCurrentCategory = '';
+    var docCurrentFolder = '';
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    var docDepartmentView = document.getElementById('departmentView');
+    var docCategoryView = document.getElementById('categoryView');
+    var docFolderView = document.getElementById('folderView');
+    var docDocumentsView = document.getElementById('documentsView');
+    var docCategoryGrid = document.getElementById('categoryGrid');
+    var docFolderGrid = document.getElementById('folderGrid');
+    var docDocumentsGrid = document.getElementById('documentsGrid');
+
+    // ============================================================
+    // TOAST FUNCTION
+    // ============================================================
+    var docToastTimer;
+    function showDocToast(msg, type) {
+        var toast = document.getElementById('toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.className = 'toast';
+        if (type === 'success') toast.style.borderLeft = '4px solid #22c55e';
+        else if (type === 'error') toast.style.borderLeft = '4px solid #ef4444';
+        else toast.style.borderLeft = '4px solid #3b82f6';
+        toast.classList.add('show');
+        clearTimeout(docToastTimer);
+        docToastTimer = setTimeout(function() {
+            toast.classList.remove('show');
+        }, 3500);
+    }
+
+    // ============================================================
+    // MOBILE MENU
+    // ============================================================
+    document.getElementById('menuToggle').addEventListener('click', function() {
+        document.getElementById('sidebar').classList.toggle('open');
+    });
+
+    // ============================================================
+    // NOTIFICATION BELL
+    // ============================================================
+    document.getElementById('notifBtn').addEventListener('click', function() {
+        showDocToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
+    });
+
+    // ============================================================
+    // LEVEL 1: SHOW DEPARTMENTS
+    // ============================================================
+    function goToDepartments() {
+        docDepartmentView.classList.remove('hidden');
+        docCategoryView.classList.add('hidden');
+        docFolderView.classList.add('hidden');
+        docDocumentsView.classList.add('hidden');
+        updateBreadcrumb('departments');
+        document.getElementById('pageTitle').textContent = 'Current Documents';
+        docCurrentDepartmentId = null;
+        docCurrentDepartmentName = '';
+        docCurrentCategory = '';
+        docCurrentFolder = '';
+    }
+
+    // ============================================================
+    // LEVEL 2: SHOW CATEGORIES IN A DEPARTMENT
+    // ============================================================
+    function showCategories(departmentId, departmentName) {
+        docCurrentDepartmentId = departmentId;
+        docCurrentDepartmentName = departmentName;
+        docCurrentCategory = '';
+        docCurrentFolder = '';
+
+        docDepartmentView.classList.add('hidden');
+        docCategoryView.classList.remove('hidden');
+        docFolderView.classList.add('hidden');
+        docDocumentsView.classList.add('hidden');
+        
+        updateBreadcrumb('categories', departmentName);
+        document.getElementById('pageTitle').textContent = departmentName + ' - Categories';
+        document.getElementById('categoryDeptName').textContent = departmentName;
+
+        docCategoryGrid.innerHTML = `
+            <div class="col-span-full text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
+                <p class="text-gray-500 mt-2">Loading categories...</p>
+            </div>
+        `;
+
+        fetch('/api/documents/?department=' + departmentId)
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.documents && data.documents.length > 0) {
+                    var categories = [];
+                    var categorySet = {};
+                    for (var i = 0; i < data.documents.length; i++) {
+                        var cat = data.documents[i].category;
+                        if (cat && !categorySet[cat]) {
+                            categorySet[cat] = true;
+                            categories.push(cat);
+                        }
+                    }
+                    
+                    if (categories.length > 0) {
+                        var html = '';
+                        for (var j = 0; j < categories.length; j++) {
+                            var cat = categories[j];
+                            var count = data.documents.filter(function(d) { return d.category === cat; }).length;
+                            html += `
+                                <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition cursor-pointer p-6 category-card" 
+                                     onclick="showFolders('${cat.replace(/'/g, "\\'")}')" data-category="${cat}">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-lg bg-gradient-to-r from-purple-400 to-purple-600 flex items-center justify-center text-white text-xl">
+                                            <i class="fas fa-folder-open"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-lg font-semibold text-gray-800">${cat}</h3>
+                                            <p class="text-xs text-gray-500">${count} documents</p>
+                                        </div>
+                                        <i class="fas fa-chevron-right text-gray-400"></i>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        docCategoryGrid.innerHTML = html;
+                    } else {
+                        docCategoryGrid.innerHTML = getEmptyState('categories');
+                    }
+                } else {
+                    docCategoryGrid.innerHTML = getEmptyState('documents');
+                }
+            })
+            .catch(function(error) {
+                docCategoryGrid.innerHTML = getErrorState(error.message);
+                showDocToast('❌ Error loading categories', 'error');
+            });
+    }
+
+    // ============================================================
+    // LEVEL 3: SHOW FOLDERS IN A CATEGORY
+    // ============================================================
+    function showFolders(category) {
+        docCurrentCategory = category;
+        docCurrentFolder = '';
+
+        docCategoryView.classList.add('hidden');
+        docFolderView.classList.remove('hidden');
+        docDocumentsView.classList.add('hidden');
+        
+        updateBreadcrumb('folders', docCurrentDepartmentName, category);
+        document.getElementById('pageTitle').textContent = category + ' - Folders';
+        document.getElementById('folderCategoryName').textContent = category;
+
+        docFolderGrid.innerHTML = `
+            <div class="col-span-full text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
+                <p class="text-gray-500 mt-2">Loading folders...</p>
+            </div>
+        `;
+
+        fetch('/api/documents/?department=' + docCurrentDepartmentId + '&category=' + encodeURIComponent(category))
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.documents && data.documents.length > 0) {
+                    var folders = [];
+                    var folderSet = {};
+                    for (var i = 0; i < data.documents.length; i++) {
+                        var folder = data.documents[i].folder;
+                        if (folder && !folderSet[folder]) {
+                            folderSet[folder] = true;
+                            folders.push(folder);
+                        }
+                    }
+                    
+                    if (folders.length > 0) {
+                        var html = '';
+                        for (var j = 0; j < folders.length; j++) {
+                            var folder = folders[j];
+                            var count = data.documents.filter(function(d) { return d.folder === folder; }).length;
+                            html += `
+                                <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition cursor-pointer p-6 folder-card" 
+                                     onclick="showDocuments('${folder.replace(/'/g, "\\'")}')" data-folder="${folder}">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-lg bg-gradient-to-r from-blue-400 to-blue-600 flex items-center justify-center text-white text-xl">
+                                            <i class="fas fa-folder"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 class="text-lg font-semibold text-gray-800">${folder}</h3>
+                                            <p class="text-xs text-gray-500">${count} documents</p>
+                                        </div>
+                                        <i class="fas fa-chevron-right text-gray-400"></i>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        docFolderGrid.innerHTML = html;
+                    } else {
+                        docFolderGrid.innerHTML = getEmptyState('folders');
+                    }
+                } else {
+                    docFolderGrid.innerHTML = getEmptyState('documents');
+                }
+            })
+            .catch(function(error) {
+                docFolderGrid.innerHTML = getErrorState(error.message);
+                showDocToast('❌ Error loading folders', 'error');
+            });
+    }
+
+    // ============================================================
+    // LEVEL 4: SHOW DOCUMENTS IN A FOLDER
+    // ============================================================
+    function showDocuments(folder) {
+        docCurrentFolder = folder;
+
+        docFolderView.classList.add('hidden');
+        docDocumentsView.classList.remove('hidden');
+        
+        updateBreadcrumb('documents', docCurrentDepartmentName, docCurrentCategory, folder);
+        document.getElementById('pageTitle').textContent = folder + ' - Documents';
+        document.getElementById('docFolderName').textContent = folder;
+
+        docDocumentsGrid.innerHTML = `
+            <div class="col-span-full text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
+                <p class="text-gray-500 mt-2">Loading documents...</p>
+            </div>
+        `;
+
+        fetch('/api/documents/?department=' + docCurrentDepartmentId + '&category=' + encodeURIComponent(docCurrentCategory))
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.documents && data.documents.length > 0) {
+                    var filteredDocs = data.documents.filter(function(d) { return d.folder === folder; });
+                    
+                    if (filteredDocs.length > 0) {
+                        var html = '';
+                        for (var i = 0; i < filteredDocs.length; i++) {
+                            var doc = filteredDocs[i];
+                            html += `
+                                <div class="archive-item p-4" onclick="viewDocumentContent(${doc.id})">
+                                    <div class="flex items-start gap-3 mb-2">
+                                        <i class="fas ${getFileIcon(doc.file_type)} text-2xl mt-1"></i>
+                                        <div class="flex-1 min-w-0">
+                                            <h3 class="font-medium text-gray-800 truncate hover:text-blue-600 cursor-pointer" onclick="event.stopPropagation(); viewDocumentContent(${doc.id})">
+                                                ${doc.name}
+                                            </h3>
+                                            <div class="flex items-center gap-2 flex-wrap mt-1">
+                                                <span class="text-xs text-gray-500">${doc.file_type}</span>
+                                                <span class="text-xs text-gray-400">•</span>
+                                                <span class="text-xs text-gray-500">${doc.size}</span>
+                                                <span class="text-xs text-gray-400">•</span>
+                                                <span class="text-xs text-gray-500">${doc.date}</span>
+                                            </div>
+                                        </div>
+                                        <button onclick="event.stopPropagation(); downloadDocument(${doc.id})" 
+                                                class="text-blue-500 hover:text-blue-700 text-sm px-2 py-1 rounded hover:bg-blue-50 transition">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                    </div>
+                                    <div class="flex items-center justify-between text-sm mt-2 pt-2 border-t border-gray-100">
+                                        <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">${doc.category}</span>
+                                        <span class="text-xs text-gray-400 truncate max-w-[100px]" title="${doc.folder}">
+                                            <i class="fas fa-folder text-gray-400 mr-1"></i> ${doc.folder}
+                                        </span>
+                                    </div>
+                                    <div class="mt-2 text-xs text-gray-400">
+                                        <i class="fas fa-user mr-1"></i> ${doc.uploaded_by || 'Unknown'}
+                                        <span class="mx-1">•</span>
+                                        <i class="fas fa-clock mr-1"></i> ${doc.uploaded_at || ''}
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        docDocumentsGrid.innerHTML = html;
+                    } else {
+                        docDocumentsGrid.innerHTML = getEmptyState('documents');
+                    }
+                } else {
+                    docDocumentsGrid.innerHTML = getEmptyState('documents');
+                }
+            })
+            .catch(function(error) {
+                docDocumentsGrid.innerHTML = getErrorState(error.message);
+                showDocToast('❌ Error loading documents', 'error');
+            });
+    }
+
+    // ============================================================
+    // BREADCRUMB UPDATE
+    // ============================================================
+    function updateBreadcrumb(level, dept, cat, folder) {
+        var sep1 = document.getElementById('breadcrumbSeparator');
+        var catEl = document.getElementById('breadcrumbCategory');
+        var sep2 = document.getElementById('breadcrumbSeparator2');
+        var folderEl = document.getElementById('breadcrumbFolder');
+        var sep3 = document.getElementById('breadcrumbSeparator3');
+        var docEl = document.getElementById('breadcrumbDocuments');
+
+        sep1.style.display = 'none';
+        catEl.style.display = 'none';
+        sep2.style.display = 'none';
+        folderEl.style.display = 'none';
+        sep3.style.display = 'none';
+        docEl.style.display = 'none';
+
+        if (level === 'departments') return;
+
+        if (level === 'categories' || level === 'folders' || level === 'documents') {
+            sep1.style.display = 'inline';
+            catEl.textContent = dept;
+            catEl.style.display = 'inline';
+            catEl.onclick = function() {
+                if (docCurrentDepartmentId) {
+                    showCategories(docCurrentDepartmentId, docCurrentDepartmentName);
+                }
+            };
+        }
+
+        if (level === 'folders' || level === 'documents') {
+            sep2.style.display = 'inline';
+            folderEl.textContent = cat;
+            folderEl.style.display = 'inline';
+            folderEl.onclick = function() {
+                if (docCurrentCategory) {
+                    showFolders(docCurrentCategory);
+                }
+            };
+        }
+
+        if (level === 'documents') {
+            sep3.style.display = 'inline';
+            docEl.textContent = folder;
+            docEl.style.display = 'inline';
+        }
+    }
+
+    // ============================================================
+    // NAVIGATION FUNCTIONS
+    // ============================================================
+    function goBackToCategories() {
+        if (docCurrentDepartmentId && docCurrentDepartmentName) {
+            showCategories(docCurrentDepartmentId, docCurrentDepartmentName);
+        } else {
+            goToDepartments();
+        }
+    }
+
+    function goBackToFolders() {
+        if (docCurrentCategory) {
+            showFolders(docCurrentCategory);
+        } else {
+            goBackToCategories();
+        }
+    }
+
+    // ============================================================
+    // SEARCH FUNCTIONALITY
+    // ============================================================
+    function performGlobalSearch() {
+        var query = document.getElementById('globalSearchInput').value.trim();
+        if (!query) {
+            showDocToast('⚠️ Please enter a search term', 'error');
+            return;
+        }
+
+        var container = document.getElementById('searchResultsContainer');
+        var grid = document.getElementById('searchResultsGrid');
+        var count = document.getElementById('searchResultCount');
+
+        container.classList.remove('hidden');
+        grid.innerHTML = `
+            <div class="col-span-full text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
+                <p class="text-gray-500 mt-2">Searching...</p>
+            </div>
+        `;
+
+        fetch('/api/search-documents/?q=' + encodeURIComponent(query))
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.documents && data.documents.length > 0) {
+                    count.textContent = data.documents.length + ' result(s) found';
+                    var html = '';
+                    for (var i = 0; i < data.documents.length; i++) {
+                        var doc = data.documents[i];
+                        html += `
+                            <div class="archive-item p-4" onclick="viewDocumentContent(${doc.id})">
+                                <div class="flex items-start gap-3 mb-2">
+                                    <i class="fas ${getFileIcon(doc.file_type)} text-2xl mt-1"></i>
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="font-medium text-gray-800 truncate">${doc.name}</h3>
+                                        <div class="flex items-center gap-2 flex-wrap mt-1">
+                                            <span class="text-xs text-gray-500">${doc.file_type}</span>
+                                            <span class="text-xs text-gray-400">•</span>
+                                            <span class="text-xs text-gray-500">${doc.size}</span>
+                                            <span class="text-xs text-gray-400">•</span>
+                                            <span class="text-xs text-gray-500">${doc.date}</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); downloadDocument(${doc.id})" 
+                                            class="text-blue-500 hover:text-blue-700 text-sm px-2 py-1 rounded hover:bg-blue-50 transition">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between text-sm mt-2 pt-2 border-t border-gray-100">
+                                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">${doc.category}</span>
+                                    <span class="text-xs text-gray-400 truncate max-w-[100px]" title="${doc.folder}">
+                                        <i class="fas fa-folder text-gray-400 mr-1"></i> ${doc.folder}
+                                    </span>
+                                </div>
+                                <div class="mt-2 text-xs text-gray-400">
+                                    <i class="fas fa-building mr-1"></i> ${doc.department || 'N/A'}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    grid.innerHTML = html;
+                } else {
+                    count.textContent = 'No results found';
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-12 text-gray-500">
+                            <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+                            <p class="text-lg font-medium text-gray-600">No documents found</p>
+                            <p class="text-sm text-gray-400">Try searching with different keywords</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(function(error) {
+                grid.innerHTML = getErrorState(error.message);
+                showDocToast('❌ Error performing search', 'error');
+            });
+    }
+
+    function clearGlobalSearch() {
+        document.getElementById('globalSearchInput').value = '';
+        document.getElementById('searchResultsContainer').classList.add('hidden');
+        document.getElementById('searchResultsGrid').innerHTML = '';
+    }
+
+    document.getElementById('globalSearchInput').addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') performGlobalSearch();
+    });
+
+    // ============================================================
+    // HELPER FUNCTIONS
+    // ============================================================
+    function getEmptyState(type) {
+        var messages = {
+            'categories': 'No categories found in this department',
+            'folders': 'No folders found in this category',
+            'documents': 'No documents in this folder'
+        };
+        return `
+            <div class="col-span-full text-center py-12 text-gray-500">
+                <i class="fas fa-folder-open text-6xl text-gray-300 mb-4"></i>
+                <p class="text-lg font-medium text-gray-600">${messages[type] || 'No items found'}</p>
+                <a href="/upload/" class="mt-4 inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
+                    <i class="fas fa-upload mr-1"></i> Upload a Document
+                </a>
+            </div>
+        `;
+    }
+
+    function getErrorState(message) {
+        return `
+            <div class="col-span-full text-center py-12 text-red-500">
+                <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
+                <p class="text-lg font-medium">Error loading data</p>
+                <p class="text-sm text-gray-400">${message}</p>
+            </div>
+        `;
+    }
+
+    // ============================================================
+    // GET FILE ICON
+    // ============================================================
+    function getFileIcon(fileType) {
+        var icons = {
+            'PDF': 'fa-file-pdf text-red-400',
+            'JPG': 'fa-file-image text-green-400',
+            'PNG': 'fa-file-image text-green-400',
+            'MP4': 'fa-file-video text-purple-400',
+            'DOCX': 'fa-file-word text-blue-400',
+            'DOC': 'fa-file-word text-blue-400',
+            'PPTX': 'fa-file-powerpoint text-orange-400',
+            'PPT': 'fa-file-powerpoint text-orange-400',
+            'XLSX': 'fa-file-excel text-green-600',
+            'XLS': 'fa-file-excel text-green-600'
+        };
+        return icons[fileType] || 'fa-file text-gray-400';
+    }
+
+    // ============================================================
+    // VIEW DOCUMENT CONTENT - NEW FUNCTION
+    // ============================================================
+    function viewDocumentContent(documentId) {
+        console.log('Viewing document content:', documentId);
+        
+        var modalTitle = document.getElementById('modalTitle');
+        var modalContent = document.getElementById('modalContent');
+        
+        modalTitle.textContent = 'Loading...';
+        modalContent.innerHTML = `
+            <div class="text-center py-8">
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
+                <p class="text-gray-500 mt-2">Loading document content...</p>
+            </div>
+        `;
+        
+        document.getElementById('modalOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+
+        fetch('/api/document-content/' + documentId + '/')
+            .then(function(response) { 
+                if (!response.ok) {
+                    throw new Error('Network response was not ok: ' + response.status);
+                }
+                return response.json(); 
+            })
+            .then(function(data) {
+                if (data.status === 'success') {
+                    var doc = data.document;
+                    modalTitle.textContent = doc.name;
+                    
+                    var fileExt = doc.file_ext || doc.name.split('.').pop().toLowerCase();
+                    var isImage = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(fileExt);
+                    var isPDF = fileExt === 'pdf';
+                    var isVideo = ['mp4', 'webm', 'ogg'].includes(fileExt);
+                    var isText = ['txt', 'csv', 'log'].includes(fileExt);
+                    
+                    var contentHtml = `
+                        <div class="document-preview">
+                            <div class="doc-title">${doc.name}</div>
+                            <div class="doc-meta">
+                                <span><strong>Type:</strong> ${doc.file_type}</span>
+                                <span><strong>Size:</strong> ${doc.size}</span>
+                                <span><strong>Date:</strong> ${doc.date}</span>
+                                <span><strong>Category:</strong> ${doc.category}</span>
+                                <span><strong>Folder:</strong> ${doc.folder}</span>
+                                <span><strong>Department:</strong> ${doc.department || 'N/A'}</span>
+                                <span><strong>Status:</strong> <span class="text-green-600">Active</span></span>
+                            </div>
+                            <div class="doc-body" style="padding: 20px 0;">
+                    `;
+                    
+                    if (isImage && doc.has_file) {
+                        contentHtml += `
+                            <div style="text-align: center;">
+                                <img src="/api/download/${doc.id}/" alt="${doc.name}" 
+                                     style="max-width: 100%; max-height: 500px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0;">
+                            </div>
+                        `;
+                    } else if (isPDF && doc.has_file) {
+                        contentHtml += `
+                            <div style="text-align: center;">
+                                <i class="fas fa-file-pdf" style="font-size: 100px; color: #ef4444;"></i>
+                                <p style="margin-top: 15px; font-size: 14px; color: #475569;">
+                                    <i class="fas fa-file-pdf mr-2"></i> 
+                                    <a href="/api/download/${doc.id}/" target="_blank" class="text-blue-500 hover:text-blue-700">
+                                        Click here to open PDF
+                                    </a>
+                                </p>
+                                <p style="margin-top: 10px; font-size: 13px; color: #64748b;">
+                                    ${doc.data || 'No description available.'}
+                                </p>
+                            </div>
+                        `;
+                    } else if (isVideo && doc.has_file) {
+                        contentHtml += `
+                            <div style="text-align: center;">
+                                <video controls style="max-width: 100%; max-height: 500px; border-radius: 8px;">
+                                    <source src="/api/download/${doc.id}/">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <p style="margin-top: 10px; font-size: 13px; color: #64748b;">
+                                    ${doc.data || 'No description available.'}
+                                </p>
+                            </div>
+                        `;
+                    } else if (isText && doc.has_file) {
+                        contentHtml += `
+                            <div style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; max-height: 400px; overflow-y: auto;">
+                                <pre style="white-space: pre-wrap; font-family: monospace; font-size: 13px; color: #1e293b; margin: 0;">${doc.content || 'No content available'}</pre>
+                            </div>
+                            <p style="margin-top: 10px; font-size: 13px; color: #64748b;">
+                                ${doc.data || ''}
+                            </p>
+                        `;
+                    } else {
+                        // Other file types (DOCX, XLSX, PPTX, etc.)
+                        contentHtml += `
+                            <div style="text-align: center;">
+                                <i class="fas ${getFileIcon(doc.file_type)}" style="font-size: 100px; color: #3b82f6;"></i>
+                                <p style="margin-top: 15px; font-size: 14px; color: #475569;">
+                                    <i class="fas fa-file mr-2"></i> 
+                                    <a href="/api/download/${doc.id}/" target="_blank" class="text-blue-500 hover:text-blue-700">
+                                        Click here to download/view this file
+                                    </a>
+                                </p>
+                                <p style="margin-top: 10px; font-size: 13px; color: #64748b;">
+                                    ${doc.data || 'No description available.'}
+                                </p>
+                            </div>
+                        `;
+                    }
+                    
+                    contentHtml += `
+                            </div>
+                            <div class="doc-footer">
+                                Digital Archive System &bull; Document ID: ${doc.name.replace(/\.[^/.]+$/, '')} &bull; Generated: ${new Date().toLocaleString()}
+                            </div>
+                        </div>
+                        <div class="flex gap-3 pt-4 justify-end">
+                            <button onclick="downloadDocument(${doc.id})" class="px-4 py-2 bg-blue-500 text-white rounded-lg text-sm hover:bg-blue-600 transition">
+                                <i class="fas fa-download mr-1"></i> Download File
+                            </button>
+                            <button onclick="closeModal()" class="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg text-sm hover:bg-gray-50 transition">
+                                <i class="fas fa-times mr-1"></i> Close
+                            </button>
+                        </div>
+                    `;
+                    
+                    modalContent.innerHTML = contentHtml;
+                } else {
+                    modalTitle.textContent = 'Error';
+                    modalContent.innerHTML = `
+                        <div class="text-center py-8 text-red-500">
+                            <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
+                            <p class="text-lg font-medium">Error loading document</p>
+                            <p class="text-sm text-gray-400">${data.message || 'Unknown error'}</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(function(error) {
+                console.error('Error fetching document:', error);
+                modalTitle.textContent = 'Error';
+                modalContent.innerHTML = `
+                    <div class="text-center py-8 text-red-500">
+                        <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
+                        <p class="text-lg font-medium">Error loading document</p>
+                        <p class="text-sm text-gray-400">${error.message}</p>
+                    </div>
+                `;
+                showDocToast('❌ Error loading document: ' + error.message, 'error');
+            });
+    }
+
+    // ============================================================
+    // DOWNLOAD DOCUMENT
+    // ============================================================
+    function downloadDocument(documentId) {
+        showDocToast('⬇️ Downloading document...', 'info');
+        var link = document.createElement('a');
+        link.href = '/api/download/' + documentId + '/';
+        link.download = '';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showDocToast('✅ Download started!', 'success');
+    }
+
+    // ============================================================
+    // MODAL CONTROLS
+    // ============================================================
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    console.log('Current Documents page loaded');
+    console.log('Department count:', {{ departments|length }});
+</script>
+{% endblock %}

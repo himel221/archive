@@ -1,0 +1,43 @@
+{% extends 'archive_app/base.html' %}
+{% load static %}
+
+{% block title %}Login - Digital Archive{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-box">
+        <div class="flex items-center gap-3 mb-2">
+            <i class="fas fa-archive text-blue-500 text-3xl"></i>
+            <h1>Digital Archive</h1>
+        </div>
+        <p>Sign in to access your archive system</p>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="login-error" style="display:block; background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+      
+        <form method="POST" action="#">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                <input type="text" name="username" class="login-input" placeholder="admin" value="admin" required>
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <input type="password" name="password" class="login-input" placeholder="Enter password" value="password123" required>
+            </div>
+            <button type="submit" class="login-btn">
+                <i class="fas fa-sign-in-alt mr-2"></i> Sign In
+            </button>
+        </form>
+        <div class="mt-4 text-center text-xs text-gray-400">
+            <p>Demo: admin / password123</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
