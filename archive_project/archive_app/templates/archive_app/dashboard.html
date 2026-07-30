@@ -33,6 +33,33 @@
     }
 
     /* ============================================
+       SIDEBAR PROFILE PICTURE
+    ============================================ */
+    .sidebar-profile-pic {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--bank-accent);
+        flex-shrink: 0;
+        background: var(--bank-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        text-transform: uppercase;
+        overflow: hidden;
+    }
+    .sidebar-profile-pic img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* ============================================
        MAIN LAYOUT
     ============================================ */
     .main-content {
@@ -226,7 +253,6 @@
         margin-top: 4px;
     }
 
-    /* Upload Card Special Style */
     .kpi-card.upload-card {
         cursor: pointer;
         background: linear-gradient(135deg, #f8faff, #e3edfb);
@@ -507,7 +533,7 @@
     }
 
     /* ============================================
-       DEPARTMENT CARDS - SHOWING DEPARTMENT NAMES
+       DEPARTMENT CARDS
     ============================================ */
     .grid-departments {
         display: grid;
@@ -1214,8 +1240,13 @@
         </nav>
         <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    {{ user.username|first|upper }}
+                <!-- Profile Picture with proper handling -->
+                <div class="sidebar-profile-pic" id="sidebarProfilePic">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
+                    {% else %}
+                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
+                    {% endif %}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
@@ -1299,7 +1330,7 @@
                 <div class="kpi-sub">Organized document structure</div>
             </div>
 
-            <!-- UPLOAD BUTTON CARD - Replaces Pending Review -->
+            <!-- UPLOAD BUTTON CARD -->
             <div class="kpi-card upload-card" onclick="window.location.href='/upload/'">
                 <div class="upload-content">
                     <div class="upload-icon">
@@ -1516,17 +1547,9 @@
     // ============================================================
     document.addEventListener('DOMContentLoaded', function() {
         console.log('🏦 Bank Digital Archive Dashboard initializing...');
-        
-        // Set current date
         setCurrentDate();
-        
-        // Initialize event listeners
         initEventListeners();
-        
         console.log('✅ Dashboard initialized successfully');
-        console.log('📊 Connected to database with', {{ departments|length|default:0 }}, 'departments');
-        console.log('📄 Total documents:', {{ total_documents|default:0 }});
-        console.log('📁 Total folders:', {{ total_folders|default:0 }});
     });
 
     // ============================================================
@@ -1545,7 +1568,6 @@
     // INITIALIZE EVENT LISTENERS
     // ============================================================
     function initEventListeners() {
-        // Notification button
         var notifBtn = document.getElementById('notifBtn');
         if (notifBtn) {
             notifBtn.addEventListener('click', function() {
@@ -1553,7 +1575,6 @@
             });
         }
 
-        // Mobile menu toggle
         var menuToggle = document.getElementById('menuToggle');
         if (menuToggle) {
             menuToggle.addEventListener('click', function() {
@@ -1564,13 +1585,11 @@
             });
         }
 
-        // Modal close button
         var closeModalBtn = document.getElementById('closeModalBtn');
         if (closeModalBtn) {
             closeModalBtn.addEventListener('click', closeModal);
         }
 
-        // Modal overlay click
         var modalOverlay = document.getElementById('modalOverlay');
         if (modalOverlay) {
             modalOverlay.addEventListener('click', function(e) {
@@ -1578,12 +1597,10 @@
             });
         }
 
-        // Escape key for modal
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closeModal();
         });
 
-        // Search input enter key
         var searchInput = document.getElementById('globalSearchInput');
         if (searchInput) {
             searchInput.addEventListener('keyup', function(e) {
@@ -1593,7 +1610,6 @@
             });
         }
 
-        // Filter change triggers search
         var filters = document.querySelectorAll('#filterDepartment, #filterCategory, #filterFileType');
         filters.forEach(function(el) {
             if (el) {
@@ -1608,7 +1624,7 @@
     }
 
     // ============================================================
-    // DOM REFS WITH SAFE CHECKS
+    // DOM REFS
     // ============================================================
     function getElement(id) {
         var el = document.getElementById(id);

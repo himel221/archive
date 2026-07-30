@@ -32,6 +32,36 @@
         --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    /* ============================================
+       SIDEBAR PROFILE PICTURE
+    ============================================ */
+    .sidebar-profile-pic {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--bank-accent);
+        flex-shrink: 0;
+        background: var(--bank-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        text-transform: uppercase;
+        overflow: hidden;
+    }
+    .sidebar-profile-pic img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+    ============================================ */
     .main-content {
         padding: 28px 32px 40px;
         background: var(--bank-gray-50);
@@ -40,6 +70,9 @@
         transition: margin-left 0.3s ease;
     }
 
+    /* ============================================
+       TOP BAR
+    ============================================ */
     .bank-topbar {
         display: flex;
         justify-content: space-between;
@@ -139,6 +172,9 @@
         border: 2px solid white;
     }
 
+    /* ============================================
+       BREADCRUMB
+    ============================================ */
     .bank-breadcrumb {
         display: flex;
         align-items: center;
@@ -486,6 +522,16 @@
         .similar-docs .similar-grid {
             grid-template-columns: 1fr;
         }
+        .bank-breadcrumb {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+    }
+    @media (max-width: 480px) {
+        .bank-topbar .topbar-actions .date-display {
+            font-size: 12px;
+            padding: 4px 12px;
+        }
     }
 </style>
 
@@ -509,6 +555,9 @@
             <a href="/documents/" class="nav-item active" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
             </a>
+            <a href="/folders/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder"></i> <span>User Folders</span>
+            </a>
             <a href="/upload/" class="nav-item" data-page="upload">
                 <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
             </a>
@@ -521,8 +570,13 @@
         </nav>
         <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    {{ user.username|first|upper }}
+                <!-- Profile Picture with proper handling -->
+                <div class="sidebar-profile-pic" id="sidebarProfilePic">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
+                    {% else %}
+                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
+                    {% endif %}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>

@@ -32,6 +32,36 @@
         --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    /* ============================================
+       SIDEBAR PROFILE PICTURE
+    ============================================ */
+    .sidebar-profile-pic {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--bank-accent);
+        flex-shrink: 0;
+        background: var(--bank-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        text-transform: uppercase;
+        overflow: hidden;
+    }
+    .sidebar-profile-pic img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+    ============================================ */
     .main-content {
         padding: 28px 32px 40px;
         background: var(--bank-gray-50);
@@ -40,6 +70,9 @@
         transition: margin-left 0.3s ease;
     }
 
+    /* ============================================
+       TOP BAR
+    ============================================ */
     .bank-topbar {
         display: flex;
         justify-content: space-between;
@@ -139,6 +172,9 @@
         border: 2px solid white;
     }
 
+    /* ============================================
+       BREADCRUMB
+    ============================================ */
     .bank-breadcrumb {
         display: flex;
         align-items: center;
@@ -178,6 +214,9 @@
         font-size: 12px;
     }
 
+    /* ============================================
+       SECTION HEADER
+    ============================================ */
     .section-header {
         display: flex;
         align-items: center;
@@ -232,6 +271,9 @@
         text-decoration: none;
     }
 
+    /* ============================================
+       FOLDER GRID
+    ============================================ */
     .folder-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -345,6 +387,9 @@
         color: var(--bank-primary-light);
     }
 
+    /* ============================================
+       EMPTY STATE
+    ============================================ */
     .empty-state {
         text-align: center;
         padding: 60px 20px 50px;
@@ -392,6 +437,9 @@
         text-decoration: none;
     }
 
+    /* ============================================
+       TOAST
+    ============================================ */
     .toast {
         position: fixed;
         bottom: 30px;
@@ -424,6 +472,9 @@
     .toast.error { border-left-color: var(--bank-danger); }
     .toast.info { border-left-color: var(--bank-secondary); }
 
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
     @media (max-width: 1024px) {
         .main-content {
             padding: 20px 20px 30px;
@@ -460,6 +511,10 @@
             flex: 1;
             justify-content: center;
         }
+        .bank-breadcrumb {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
     }
     @media (max-width: 480px) {
         .bank-topbar .topbar-actions .date-display {
@@ -489,7 +544,7 @@
             <a href="/documents/" class="nav-item" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
             </a>
-            <a href="/folders/" class="nav-item" data-page="collections">
+            <a href="/folders/" class="nav-item active" data-page="collections">
                 <i class="fas fa-folder"></i> <span>User Folders</span>
             </a>
             <a href="/upload/" class="nav-item" data-page="upload">
@@ -504,8 +559,13 @@
         </nav>
         <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    {{ user.username|first|upper }}
+                <!-- Profile Picture with proper handling -->
+                <div class="sidebar-profile-pic" id="sidebarProfilePic">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
+                    {% else %}
+                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
+                    {% endif %}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
@@ -522,6 +582,7 @@
     <div class="mobile-menu" id="mobileMenu">
         <a href="/dashboard/" data-page="dashboard"><i class="fas fa-home"></i></a>
         <a href="/documents/" data-page="collections"><i class="fas fa-folder-open"></i></a>
+        <a href="/folders/" class="active" data-page="collections"><i class="fas fa-folder"></i></a>
         <a href="/upload/" data-page="upload"><i class="fas fa-upload"></i></a>
         <a href="/parameter/" data-page="parameter"><i class="fas fa-sliders-h"></i></a>
         <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
@@ -602,7 +663,7 @@
                         </span>
                         <span>
                             <i class="fas fa-folder-open"></i> 
-                            {{ folder.subfolders.filter|length }} Subfolders
+                            {{ folder.subfolders.count|default:0 }} Subfolders
                         </span>
                     </div>
                     <div class="stats">

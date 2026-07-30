@@ -33,6 +33,33 @@
     }
 
     /* ============================================
+       SIDEBAR PROFILE PICTURE
+    ============================================ */
+    .sidebar-profile-pic {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--bank-accent);
+        flex-shrink: 0;
+        background: var(--bank-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        text-transform: uppercase;
+        overflow: hidden;
+    }
+    .sidebar-profile-pic img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* ============================================
        MAIN LAYOUT
     ============================================ */
     .main-content {
@@ -515,6 +542,181 @@
     .toast.info { border-left-color: var(--bank-secondary); }
 
     /* ============================================
+       MODAL
+    ============================================ */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 30, 60, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .modal-overlay.active {
+        display: flex;
+    }
+    .modal-box {
+        background: white;
+        border-radius: var(--bank-radius);
+        max-width: 740px;
+        width: 100%;
+        padding: 28px 32px 24px;
+        box-shadow: 0 20px 60px rgba(10, 30, 60, 0.2);
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalFadeIn 0.3s ease;
+    }
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: scale(0.96) translateY(15px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-box .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--bank-gray-100);
+    }
+    .modal-box .modal-header h3 {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        flex: 1;
+        margin-right: 16px;
+    }
+    .modal-box .modal-header .close-btn {
+        background: none;
+        border: none;
+        font-size: 26px;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        transition: var(--bank-transition);
+        line-height: 1;
+        padding: 0 4px;
+    }
+    .modal-box .modal-header .close-btn:hover {
+        color: var(--bank-gray-900);
+        transform: rotate(90deg);
+    }
+    .modal-box .file-viewer {
+        background: var(--bank-gray-50);
+        border-radius: var(--bank-radius);
+        padding: 28px;
+        text-align: center;
+        min-height: 180px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--bank-gray-200);
+    }
+    .modal-box .file-viewer .big-icon {
+        font-size: 4.5rem;
+        margin-bottom: 10px;
+    }
+    .modal-box .file-viewer .big-icon.pdf { color: var(--bank-danger); }
+    .modal-box .file-viewer .big-icon.image { color: var(--bank-success); }
+    .modal-box .file-viewer .big-icon.video { color: #6b3fa0; }
+    .modal-box .file-viewer .big-icon.word { color: var(--bank-secondary); }
+    .modal-box .file-viewer .big-icon.excel { color: #0f8b4a; }
+    .modal-box .file-viewer .big-icon.ppt { color: #c97d2e; }
+    .modal-box .file-viewer .big-icon.default { color: var(--bank-gray-400); }
+    
+    .modal-box .file-viewer img {
+        max-width: 100%;
+        max-height: 380px;
+        object-fit: contain;
+        border-radius: 8px;
+        border: 1px solid var(--bank-gray-200);
+        background: white;
+    }
+    .modal-box .file-viewer video {
+        max-width: 100%;
+        max-height: 380px;
+        border-radius: 8px;
+        background: var(--bank-gray-900);
+    }
+    .modal-box .file-viewer .file-name-display {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--bank-gray-900);
+        margin-top: 10px;
+    }
+    .modal-box .file-viewer .file-meta-display {
+        font-size: 12px;
+        color: var(--bank-gray-500);
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 4px;
+    }
+    .modal-box .file-viewer .file-meta-display span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .modal-box .file-viewer .file-desc {
+        font-size: 14px;
+        color: var(--bank-gray-700);
+        background: white;
+        padding: 14px 18px;
+        border-radius: 8px;
+        border: 1px solid var(--bank-gray-200);
+        margin-top: 14px;
+        width: 100%;
+        max-height: 110px;
+        overflow-y: auto;
+        text-align: left;
+        line-height: 1.6;
+    }
+    .modal-box .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid var(--bank-gray-100);
+    }
+    .modal-box .modal-actions button {
+        padding: 9px 22px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        font-size: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .modal-box .modal-actions .btn-download {
+        background: var(--bank-secondary);
+        color: white;
+    }
+    .modal-box .modal-actions .btn-download:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+    .modal-box .modal-actions .btn-close {
+        background: var(--bank-gray-100);
+        color: var(--bank-gray-600);
+    }
+    .modal-box .modal-actions .btn-close:hover {
+        background: var(--bank-gray-200);
+        color: var(--bank-gray-900);
+    }
+
+    /* ============================================
        RESPONSIVE
     ============================================ */
     @media (max-width: 1024px) {
@@ -559,6 +761,17 @@
         .doc-grid {
             grid-template-columns: 1fr;
         }
+        .modal-box {
+            padding: 18px;
+            margin: 10px;
+        }
+        .modal-box .file-viewer {
+            padding: 16px;
+        }
+        .bank-breadcrumb {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
     }
     @media (max-width: 480px) {
         .bank-topbar .topbar-actions .date-display {
@@ -572,6 +785,13 @@
         }
         .folder-header .folder-info .folder-details h3 {
             font-size: 18px;
+        }
+        .modal-box .modal-actions {
+            flex-direction: column;
+        }
+        .modal-box .modal-actions button {
+            justify-content: center;
+            width: 100%;
         }
     }
 </style>
@@ -596,23 +816,30 @@
             <a href="/documents/" class="nav-item" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
             </a>
+             <a href="/folders/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder"></i> <span>User Folders</span>
+            </a>
+            
             <a href="/upload/" class="nav-item" data-page="upload">
                 <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
             </a>
+
             <a href="/parameter/" class="nav-item" data-page="parameter">
                 <i class="fas fa-sliders-h w-5 text-center"></i> <span>Parameter</span>
             </a>
             <a href="/settings/" class="nav-item" data-page="settings">
                 <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
             </a>
-                <a href="/folder_detail/" class="nav-item" data-page="settings">
-                <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
-            </a>
         </nav>
         <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    {{ user.username|first|upper }}
+                <!-- Profile Picture with proper handling -->
+                <div class="sidebar-profile-pic" id="sidebarProfilePic">
+                    {% if user.profile.profile_picture %}
+                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
+                    {% else %}
+                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
+                    {% endif %}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
@@ -822,11 +1049,11 @@
 <!-- ============================================
      DOCUMENT PREVIEW MODAL
 ============================================ -->
-<div class="modal-overlay" id="modalOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 30, 60, 0.5); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
-    <div class="modal-box" style="background: white; border-radius: var(--bank-radius); max-width: 740px; width: 100%; padding: 28px 32px 24px; box-shadow: 0 20px 60px rgba(10, 30, 60, 0.2); max-height: 90vh; overflow-y: auto; animation: modalFadeIn 0.3s ease;">
-        <div class="modal-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--bank-gray-100);">
-            <h3 id="modalTitle" style="font-size: 19px; font-weight: 700; color: var(--bank-gray-900); margin: 0; flex: 1; margin-right: 16px;">Document Preview</h3>
-            <button class="close-btn" onclick="closeModal()" style="background: none; border: none; font-size: 26px; color: var(--bank-gray-400); cursor: pointer; transition: var(--bank-transition); line-height: 1; padding: 0 4px;">&times;</button>
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalTitle">Document Preview</h3>
+            <button class="close-btn" id="closeModalBtn">&times;</button>
         </div>
         <div id="modalContent"></div>
     </div>
@@ -879,6 +1106,11 @@
         var modalTitle = document.getElementById('modalTitle');
         var modalContent = document.getElementById('modalContent');
         
+        if (!modalOverlay || !modalTitle || !modalContent) {
+            console.error('Modal elements not found');
+            return;
+        }
+        
         modalOverlay.style.display = 'flex';
         modalTitle.textContent = 'Loading...';
         modalContent.innerHTML = `
@@ -896,35 +1128,98 @@
                     var doc = data.document;
                     modalTitle.textContent = doc.name;
                     
-                    var contentHtml = `
-                        <div style="text-align: center; padding: 10px 0;">
-                            <i class="fas ${getFileIcon(doc.file_type)}" style="font-size: 80px; color: #3b82f6;"></i>
-                            <p style="font-size: 14px; color: #475569; margin-top: 10px;">
-                                <strong>${doc.name}</strong>
-                            </p>
-                            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 13px; color: #64748b; margin-top: 8px;">
+                    var fileExt = doc.file_ext || doc.name.split('.').pop().toLowerCase();
+                    var isImage = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(fileExt);
+                    var isPDF = fileExt === 'pdf';
+                    var isVideo = ['mp4', 'webm', 'ogg'].includes(fileExt);
+                    
+                    var bigIconClass = getFileIconClass(doc.file_type);
+                    var bigIcon = getFileIcon(doc.file_type);
+                    
+                    var previewHtml = `
+                        <div class="file-viewer">
+                    `;
+                    
+                    if (isImage && doc.has_file) {
+                        previewHtml += `
+                            <img src="/api/download/${doc.id}/" alt="${doc.name}">
+                        `;
+                    } else if (isPDF && doc.has_file) {
+                        previewHtml += `
+                            <i class="fas fa-file-pdf big-icon pdf"></i>
+                            <div class="file-name-display">${doc.name}</div>
+                            <div class="file-meta-display">
+                                <span><i class="fas fa-file-pdf"></i> PDF Document</span>
+                                <span><i class="fas fa-shield-alt"></i> Secured</span>
+                            </div>
+                            <a href="/api/download/${doc.id}/" target="_blank" class="text-blue-600 hover:text-blue-800 mt-2" style="font-weight: 500;">
+                                <i class="fas fa-external-link-alt"></i> Open PDF in New Tab
+                            </a>
+                        `;
+                    } else if (isVideo && doc.has_file) {
+                        previewHtml += `
+                            <video controls style="max-width: 100%; max-height: 380px; border-radius: 8px;">
+                                <source src="/api/download/${doc.id}/">
+                                Your browser does not support the video tag.
+                            </video>
+                        `;
+                    } else {
+                        previewHtml += `
+                            <i class="fas ${bigIcon} big-icon ${bigIconClass}"></i>
+                            <div class="file-name-display">${doc.name}</div>
+                            <div class="file-meta-display">
                                 <span><i class="fas fa-file"></i> ${doc.file_type}</span>
                                 <span><i class="fas fa-weight-hanging"></i> ${doc.size}</span>
                                 <span><i class="fas fa-calendar-alt"></i> ${doc.date}</span>
-                                <span><i class="fas fa-tag"></i> ${doc.category}</span>
                             </div>
-                            ${doc.data ? `<div style="background: #f8fafc; padding: 12px; border-radius: 8px; margin-top: 12px; text-align: left; font-size: 14px; color: #334155;">${doc.data}</div>` : ''}
+                            <div class="file-meta-display">
+                                <span><i class="fas fa-folder"></i> ${doc.folder}</span>
+                                <span><i class="fas fa-tag"></i> ${doc.category}</span>
+                                <span><i class="fas fa-building"></i> ${doc.department}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    if (doc.data) {
+                        previewHtml += `
+                            <div class="file-desc">${doc.data}</div>
+                        `;
+                    }
+                    
+                    previewHtml += `
                         </div>
-                        <div style="display: flex; gap: 12px; justify-content: flex-end; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--bank-gray-100);">
-                            <button onclick="downloadDocument(${doc.id})" style="padding: 9px 22px; background: var(--bank-secondary); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: var(--bank-transition); display: inline-flex; align-items: center; gap: 8px;">
+                        <div class="modal-actions">
+                            <button onclick="downloadDocument(${doc.id})" class="btn-download">
                                 <i class="fas fa-download"></i> Download
                             </button>
-                            <button onclick="closeModal()" style="padding: 9px 22px; background: var(--bank-gray-100); color: var(--bank-gray-600); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: var(--bank-transition); display: inline-flex; align-items: center; gap: 8px;">
+                            <button onclick="closeModal()" class="btn-close">
                                 <i class="fas fa-times"></i> Close
                             </button>
                         </div>
                     `;
-                    modalContent.innerHTML = contentHtml;
+                    
+                    modalContent.innerHTML = previewHtml;
+                } else {
+                    modalTitle.textContent = '⚠️ Error';
+                    modalContent.innerHTML = `
+                        <div class="text-center py-8 text-red-600">
+                            <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
+                            <p class="text-lg font-medium">Document Not Found</p>
+                            <p class="text-sm text-gray-400">${data.message || 'The requested document could not be retrieved.'}</p>
+                        </div>
+                    `;
                 }
             })
             .catch(function(error) {
-                modalTitle.textContent = 'Error';
-                modalContent.innerHTML = `<div class="text-center py-8 text-red-500"><i class="fas fa-exclamation-circle text-6xl mb-4"></i><p>Error loading document</p></div>`;
+                modalTitle.textContent = '⚠️ Error';
+                modalContent.innerHTML = `
+                    <div class="text-center py-8 text-red-600">
+                        <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
+                        <p class="text-lg font-medium">Error Loading Document</p>
+                        <p class="text-sm text-gray-400">${error.message}</p>
+                    </div>
+                `;
+                showToast('❌ Error loading document', 'error');
             });
     }
 
@@ -948,7 +1243,10 @@
     // CLOSE MODAL
     // ============================================================
     function closeModal() {
-        document.getElementById('modalOverlay').style.display = 'none';
+        var modalOverlay = document.getElementById('modalOverlay');
+        if (modalOverlay) {
+            modalOverlay.style.display = 'none';
+        }
         document.body.style.overflow = '';
     }
 
@@ -969,6 +1267,22 @@
             'XLS': 'fa-file-excel'
         };
         return icons[fileType] || 'fa-file';
+    }
+
+    function getFileIconClass(fileType) {
+        var classes = {
+            'PDF': 'pdf',
+            'JPG': 'image',
+            'PNG': 'image',
+            'MP4': 'video',
+            'DOCX': 'word',
+            'DOC': 'word',
+            'PPTX': 'ppt',
+            'PPT': 'ppt',
+            'XLSX': 'excel',
+            'XLS': 'excel'
+        };
+        return classes[fileType] || 'default';
     }
 
     // ============================================================
@@ -994,14 +1308,23 @@
         }
 
         // Close modal on overlay click
-        document.getElementById('modalOverlay').addEventListener('click', function(e) {
-            if (e.target === this) closeModal();
-        });
+        var modalOverlay = document.getElementById('modalOverlay');
+        if (modalOverlay) {
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        }
 
         // Close modal on Escape key
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') closeModal();
         });
+
+        // Close modal button
+        var closeModalBtn = document.getElementById('closeModalBtn');
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', closeModal);
+        }
 
         console.log('📁 Folder detail page loaded');
         console.log('📂 Folder: {{ folder.name }}');
