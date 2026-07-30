@@ -7,6 +7,71 @@ import json
 # ============================================
 # FILE TYPE MODEL
 # ============================================
+
+from django.db import models
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+# models.py
+from django.db import models
+from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    profile_picture = models.ImageField(upload_to='profile_pics/', null=True, blank=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    department = models.CharField(max_length=100, blank=True, null=True)
+    designation = models.CharField(max_length=100, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user.username}'s Profile"
+
+    def get_profile_picture_url(self):
+        if self.profile_picture:
+            return self.profile_picture.url
+        return None
+
+# FIXED: Signal to create UserProfile automatically when User is created
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        UserProfile.objects.get_or_create(user=instance)
+
+# FIXED: Signal to save UserProfile - with error handling
+@receiver(post_save, sender=User)
+def save_user_profile(sender, instance, **kwargs):
+    # Check if profile exists before trying to save
+    try:
+        if hasattr(instance, 'profile'):
+            instance.profile.save()
+    except UserProfile.DoesNotExist:
+        # If profile doesn't exist, create it
+        UserProfile.objects.get_or_create(user=instance)
+    except Exception as e:
+        # Log the error but don't break the application
+        print(f"Error saving user profile: {e}")
+
+# Helper function to safely get user profile
+def get_user_profile(user):
+    try:
+        return user.profile
+    except UserProfile.DoesNotExist:
+        return UserProfile.objects.create(user=user)
+
+# Helper function to safely check if user has profile
+def has_user_profile(user):
+    try:
+        user.profile
+        return True
+    except UserProfile.DoesNotExist:
+        return False
+
+
 class FileType(models.Model):
     """
     Model to store file types like PDF, DOCX, JPG, etc.

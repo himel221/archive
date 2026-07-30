@@ -3,12 +3,16 @@ from . import views
 
 urlpatterns = [
     path('', views.login_view),
+    path('register/', views.register_view, name='register'),
     path('login/', views.login_view),
     path('logout/', views.logout_view),
     path('dashboard/', views.dashboard),
     path('documents/', views.current_documents),
     path('upload/', views.upload_document),
     path('settings/', views.settings_view),
+    path('settings/update/', views.update_profile, name='update_profile'),
+    path('settings/upload-picture/', views.upload_profile_picture, name='upload_profile_picture'),
+    path('settings/remove-picture/', views.remove_profile_picture, name='remove_profile_picture'),
     
     # Parameter submenu URLs
     path('parameter/', views.parameter_view),

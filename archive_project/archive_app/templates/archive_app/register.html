@@ -1,0 +1,1067 @@
+{% extends 'archive_app/base.html' %}
+{% load static %}
+
+{% block title %}Register - Bank Archive{% endblock %}
+
+{% block content %}
+<style>
+    /* ============================================
+       ROOT VARIABLES
+    ============================================ */
+    :root {
+        --bank-primary: #0a1e3c;
+        --bank-primary-light: #1a3a6b;
+        --bank-secondary: #1a5c9e;
+        --bank-accent: #d4a843;
+        --bank-gold: #c9a84c;
+        --bank-success: #0f8b4a;
+        --bank-danger: #c0392b;
+        --bank-gray-50: #f8f9fc;
+        --bank-gray-100: #eef0f5;
+        --bank-gray-200: #dce0e8;
+        --bank-gray-300: #b8c0cc;
+        --bank-gray-400: #8e96a8;
+        --bank-gray-500: #6b7385;
+        --bank-gray-600: #4a5268;
+        --bank-gray-700: #2c3448;
+        --bank-gray-800: #1a2236;
+        --bank-gray-900: #0a1224;
+        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
+        --bank-shadow-hover: 0 8px 40px rgba(10, 30, 60, 0.15);
+        --bank-radius: 16px;
+        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       AUTH PAGE LAYOUT
+    ============================================ */
+    .auth-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+        padding: 20px;
+        margin-left: 0 !important;
+    }
+
+    .auth-container {
+        max-width: 480px;
+        width: 100%;
+        background: white;
+        border-radius: var(--bank-radius);
+        box-shadow: var(--bank-shadow-hover);
+        padding: 48px 40px 40px;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.6s ease;
+    }
+    .auth-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--bank-secondary), var(--bank-accent), var(--bank-secondary));
+        background-size: 200% 100%;
+        animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================
+       LOGO SECTION
+    ============================================ */
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    .auth-logo .logo-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--bank-secondary), var(--bank-primary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 32px;
+        color: white;
+        box-shadow: 0 8px 24px rgba(26, 92, 158, 0.25);
+        transition: var(--bank-transition);
+    }
+    .auth-logo .logo-icon:hover {
+        transform: scale(1.05) rotate(-5deg);
+    }
+    .auth-logo h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    .auth-logo p {
+        font-size: 14px;
+        color: var(--bank-gray-500);
+        margin: 6px 0 0;
+    }
+
+    /* ============================================
+       FORM STYLES
+    ============================================ */
+    .form-group {
+        margin-bottom: 18px;
+        position: relative;
+    }
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--bank-gray-700);
+        margin-bottom: 6px;
+    }
+    .form-group label .required {
+        color: var(--bank-danger);
+    }
+    .form-group .input-wrapper {
+        position: relative;
+    }
+    .form-group .input-wrapper .input-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bank-gray-400);
+        font-size: 16px;
+        transition: var(--bank-transition);
+        pointer-events: none;
+        z-index: 1;
+    }
+    .form-group .input-wrapper .form-control {
+        width: 100%;
+        padding: 12px 16px 12px 44px;
+        border: 2px solid var(--bank-gray-200);
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+        color: var(--bank-gray-900);
+        position: relative;
+    }
+    .form-group .input-wrapper .form-control:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 4px rgba(26, 92, 158, 0.08);
+        background: white;
+    }
+    .form-group .input-wrapper .form-control:focus + .input-icon,
+    .form-group .input-wrapper .form-control:focus ~ .input-icon {
+        color: var(--bank-secondary);
+    }
+    .form-group .input-wrapper .form-control.error {
+        border-color: var(--bank-danger);
+    }
+    .form-group .input-wrapper .form-control.error + .input-icon {
+        color: var(--bank-danger);
+    }
+    .form-group .input-wrapper .form-control.success {
+        border-color: var(--bank-success);
+    }
+    .form-group .input-wrapper .form-control.success + .input-icon {
+        color: var(--bank-success);
+    }
+    .form-group .input-wrapper .toggle-password {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px;
+        transition: var(--bank-transition);
+        z-index: 2;
+    }
+    .form-group .input-wrapper .toggle-password:hover {
+        color: var(--bank-gray-600);
+    }
+    .form-group .input-wrapper .input-status {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 18px;
+        z-index: 1;
+        display: none;
+    }
+    .form-group .input-wrapper .input-status.show {
+        display: block;
+    }
+    .form-group .input-wrapper .input-status.success {
+        color: var(--bank-success);
+    }
+    .form-group .input-wrapper .input-status.error {
+        color: var(--bank-danger);
+    }
+    .form-group .error-message {
+        font-size: 12px;
+        color: var(--bank-danger);
+        margin-top: 4px;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+    .form-group .error-message.show {
+        display: flex;
+    }
+    .form-group .success-message {
+        font-size: 12px;
+        color: var(--bank-success);
+        margin-top: 4px;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+    .form-group .success-message.show {
+        display: flex;
+    }
+    .form-group .password-strength {
+        margin-top: 6px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--bank-gray-200);
+        overflow: hidden;
+        transition: var(--bank-transition);
+    }
+    .form-group .password-strength .strength-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        transition: var(--bank-transition);
+    }
+    .form-group .password-strength .strength-bar.weak {
+        width: 25%;
+        background: var(--bank-danger);
+    }
+    .form-group .password-strength .strength-bar.fair {
+        width: 50%;
+        background: #f59e0b;
+    }
+    .form-group .password-strength .strength-bar.good {
+        width: 75%;
+        background: #3b82f6;
+    }
+    .form-group .password-strength .strength-bar.strong {
+        width: 100%;
+        background: var(--bank-success);
+    }
+    .form-group .password-text {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        margin-top: 4px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .form-group .password-text .strength-label {
+        font-weight: 500;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    /* ============================================
+       TERMS CHECKBOX
+    ============================================ */
+    .terms-group {
+        margin-bottom: 24px;
+    }
+    .terms-group .terms-label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--bank-gray-600);
+        cursor: pointer;
+        line-height: 1.5;
+    }
+    .terms-group .terms-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--bank-secondary);
+        cursor: pointer;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+    .terms-group .terms-label a {
+        color: var(--bank-secondary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .terms-group .terms-label a:hover {
+        text-decoration: underline;
+    }
+
+    /* ============================================
+       BUTTON
+    ============================================ */
+    .btn-primary {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--bank-secondary), var(--bank-primary-light));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    .btn-primary:hover::after {
+        width: 300px;
+        height: 300px;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(26, 92, 158, 0.35);
+    }
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+    .btn-primary:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+    .btn-primary .spinner {
+        display: none;
+        animation: spin 0.8s linear infinite;
+    }
+    .btn-primary.loading .spinner {
+        display: inline-block;
+    }
+    .btn-primary.loading .btn-text {
+        display: none;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* ============================================
+       ALERTS
+    ============================================ */
+    .alert {
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideDown 0.3s ease;
+        border: 1px solid transparent;
+    }
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .alert-error {
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: var(--bank-danger);
+    }
+    .alert-success {
+        background: #f0fdf4;
+        border-color: #86efac;
+        color: var(--bank-success);
+    }
+    .alert-info {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: var(--bank-secondary);
+    }
+    .alert .alert-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    .alert .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        color: inherit;
+        opacity: 0.5;
+        padding: 0 4px;
+        transition: var(--bank-transition);
+    }
+    .alert .alert-close:hover {
+        opacity: 1;
+    }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    .auth-footer {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--bank-gray-100);
+    }
+    .auth-footer p {
+        font-size: 14px;
+        color: var(--bank-gray-500);
+        margin: 0;
+    }
+    .auth-footer a {
+        color: var(--bank-secondary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--bank-transition);
+    }
+    .auth-footer a:hover {
+        color: var(--bank-primary-light);
+        text-decoration: underline;
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 640px) {
+        .auth-container {
+            padding: 32px 24px 28px;
+            margin: 0;
+        }
+        .auth-logo .logo-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 26px;
+        }
+        .auth-logo h2 {
+            font-size: 20px;
+        }
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+    @media (max-width: 480px) {
+        .auth-container {
+            padding: 24px 16px 24px;
+            border-radius: 12px;
+        }
+        .form-group .input-wrapper .form-control {
+            padding: 10px 14px 10px 38px;
+            font-size: 13px;
+        }
+        .form-group .input-wrapper .input-icon {
+            left: 12px;
+            font-size: 14px;
+        }
+    }
+</style>
+
+<div id="app">
+    <div class="auth-page">
+        <div class="auth-container">
+            <!-- ===== LOGO ===== -->
+            <div class="auth-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2>Create Account</h2>
+                <p>Register to access the Bank Digital Archive</p>
+            </div>
+
+            <!-- ===== ALERTS ===== -->
+            <div v-if="alerts.length > 0">
+                <div v-for="(alert, index) in alerts" :key="index" 
+                     class="alert" :class="'alert-' + alert.type">
+                    <span class="alert-icon">
+                        <i :class="alert.icon"></i>
+                    </span>
+                    <span v-html="alert.message"></span>
+                    <button class="alert-close" @click="removeAlert(index)">&times;</button>
+                </div>
+            </div>
+
+            <!-- ===== MESSAGES FROM DJANGO ===== -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <span class="alert-icon">
+                            <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}"></i>
+                        </span>
+                        {{ message }}
+                        <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- ===== REGISTER FORM ===== -->
+            <form @submit.prevent="handleRegister" novalidate>
+                {% csrf_token %}
+                
+                <!-- Name Fields -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name <span class="required">*</span></label>
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   v-model="form.firstName" 
+                                   class="form-control" 
+                                   :class="{ error: errors.firstName, success: form.firstName && !errors.firstName }"
+                                   placeholder="First name"
+                                   required>
+                            <i class="fas fa-user input-icon"></i>
+                            <span class="input-status" :class="{ show: form.firstName, success: form.firstName && !errors.firstName, error: errors.firstName }">
+                                <i :class="errors.firstName ? 'fas fa-times-circle' : 'fas fa-check-circle'"></i>
+                            </span>
+                        </div>
+                        <div class="error-message" :class="{ show: errors.firstName }">
+                            <i class="fas fa-exclamation-circle"></i>
+                            ${ errors.firstName }
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" 
+                                   v-model="form.lastName" 
+                                   class="form-control"
+                                   placeholder="Last name">
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div class="form-group">
+                    <label>Username <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               v-model="form.username" 
+                               @blur="validateUsername"
+                               class="form-control" 
+                               :class="{ error: errors.username, success: usernameValid }"
+                               placeholder="Choose a username"
+                               required>
+                        <i class="fas fa-user-tag input-icon"></i>
+                        <span class="input-status" :class="{ show: form.username, success: usernameValid, error: errors.username }">
+                            <i :class="errors.username ? 'fas fa-times-circle' : (usernameValid ? 'fas fa-check-circle' : '')"></i>
+                        </span>
+                    </div>
+                    <div class="error-message" :class="{ show: errors.username }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.username }
+                    </div>
+                    <div class="success-message" :class="{ show: usernameValid && !errors.username }">
+                        <i class="fas fa-check-circle"></i>
+                        Username is available
+                    </div>
+                    <div class="form-hint" style="font-size: 12px; color: var(--bank-gray-400); margin-top: 4px;">
+                        At least 3 characters. Letters, numbers and underscores only.
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label>Email Address <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="email" 
+                               v-model="form.email" 
+                               @blur="validateEmail"
+                               class="form-control" 
+                               :class="{ error: errors.email, success: emailValid }"
+                               placeholder="Enter your email"
+                               required>
+                        <i class="fas fa-envelope input-icon"></i>
+                        <span class="input-status" :class="{ show: form.email, success: emailValid, error: errors.email }">
+                            <i :class="errors.email ? 'fas fa-times-circle' : (emailValid ? 'fas fa-check-circle' : '')"></i>
+                        </span>
+                    </div>
+                    <div class="error-message" :class="{ show: errors.email }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.email }
+                    </div>
+                    <div class="success-message" :class="{ show: emailValid && !errors.email }">
+                        <i class="fas fa-check-circle"></i>
+                        Valid email address
+                    </div>
+                    <div class="form-hint" style="font-size: 12px; color: var(--bank-gray-400); margin-top: 4px;">
+                        We'll send you confirmation and notifications.
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input :type="showPassword ? 'text' : 'password'" 
+                               v-model="form.password" 
+                               @input="checkPasswordStrength"
+                               class="form-control" 
+                               :class="{ error: errors.password, success: passwordStrength === 'strong' }"
+                               placeholder="Create a password"
+                               required>
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" 
+                                class="toggle-password" 
+                                @click="togglePasswordVisibility"
+                                :title="showPassword ? 'Hide password' : 'Show password'">
+                            <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                        </button>
+                        <span class="input-status" :class="{ show: form.password, success: passwordStrength === 'strong', error: errors.password }">
+                            <i :class="errors.password ? 'fas fa-times-circle' : (passwordStrength === 'strong' ? 'fas fa-check-circle' : '')"></i>
+                        </span>
+                    </div>
+                    
+                    <!-- Password Strength Bar -->
+                    <div class="password-strength" v-if="form.password">
+                        <div class="strength-bar" :class="passwordStrengthClass"></div>
+                    </div>
+                    <div class="password-text" v-if="form.password">
+                        <span>Strength: <span class="strength-label" :style="{ color: strengthColor }">${ strengthLabel }</span></span>
+                        <span style="color: var(--bank-gray-400);">${ form.password.length }/6 characters</span>
+                    </div>
+                    
+                    <div class="error-message" :class="{ show: errors.password }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.password }
+                    </div>
+                    <div class="form-hint" style="font-size: 12px; color: var(--bank-gray-400); margin-top: 4px;">
+                        At least 6 characters. Use a mix of letters and numbers.
+                    </div>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label>Confirm Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input :type="showConfirmPassword ? 'text' : 'password'" 
+                               v-model="form.confirmPassword" 
+                               @input="checkPasswordMatch"
+                               class="form-control" 
+                               :class="{ error: errors.confirmPassword, success: passwordsMatch }"
+                               placeholder="Confirm password"
+                               required>
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" 
+                                class="toggle-password" 
+                                @click="toggleConfirmPasswordVisibility"
+                                :title="showConfirmPassword ? 'Hide password' : 'Show password'">
+                            <i :class="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                        </button>
+                        <span class="input-status" :class="{ show: form.confirmPassword, success: passwordsMatch, error: errors.confirmPassword }">
+                            <i :class="errors.confirmPassword ? 'fas fa-times-circle' : (passwordsMatch ? 'fas fa-check-circle' : '')"></i>
+                        </span>
+                    </div>
+                    <div class="error-message" :class="{ show: errors.confirmPassword }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.confirmPassword }
+                    </div>
+                    <div class="success-message" :class="{ show: passwordsMatch && form.confirmPassword && !errors.confirmPassword }">
+                        <i class="fas fa-check-circle"></i>
+                        Passwords match
+                    </div>
+                </div>
+
+                <!-- Terms & Conditions -->
+                <div class="terms-group">
+                    <label class="terms-label">
+                        <input type="checkbox" v-model="form.agreeTerms">
+                        <span>
+                            I agree to the 
+                            <a href="/terms/" target="_blank">Terms of Service</a> 
+                            and 
+                            <a href="/privacy/" target="_blank">Privacy Policy</a>
+                            <span style="color: var(--bank-danger);">*</span>
+                        </span>
+                    </label>
+                    <div class="error-message" :class="{ show: errors.terms }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.terms }
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" :class="{ loading: loading }" :disabled="loading">
+                    <span class="spinner"><i class="fas fa-spinner"></i></span>
+                    <span class="btn-text">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </span>
+                    <span v-if="loading">Creating account...</span>
+                </button>
+            </form>
+
+            <!-- ===== FOOTER ===== -->
+            <div class="auth-footer">
+                <p>Already have an account? <a href="/login/">Sign In</a></p>
+                <p style="margin-top: 12px; font-size: 12px; color: var(--bank-gray-400);">
+                    <i class="fas fa-shield-alt"></i> Secured with 256-bit encryption
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.min.js"></script>
+<script>
+    // ============================================================
+    // VUE APP
+    // ============================================================
+    new Vue({
+        el: '#app',
+        delimiters: ['${', '}'],
+        data: {
+            form: {
+                firstName: '{{ first_name|default:"" }}',
+                lastName: '{{ last_name|default:"" }}',
+                username: '{{ username|default:"" }}',
+                email: '{{ email|default:"" }}',
+                password: '',
+                confirmPassword: '',
+                agreeTerms: false
+            },
+            errors: {
+                firstName: '',
+                lastName: '',
+                username: '',
+                email: '',
+                password: '',
+                confirmPassword: '',
+                terms: ''
+            },
+            alerts: [],
+            loading: false,
+            showPassword: false,
+            showConfirmPassword: false,
+            passwordStrength: '',
+            csrfToken: ''
+        },
+        computed: {
+            usernameValid: function() {
+                return this.form.username.length >= 3 && !this.errors.username;
+            },
+            emailValid: function() {
+                var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(this.form.email) && !this.errors.email;
+            },
+            passwordsMatch: function() {
+                return this.form.password && this.form.confirmPassword && 
+                       this.form.password === this.form.confirmPassword && 
+                       !this.errors.confirmPassword;
+            },
+            passwordStrengthClass: function() {
+                var strength = this.passwordStrength;
+                if (strength === 'weak') return 'weak';
+                if (strength === 'fair') return 'fair';
+                if (strength === 'good') return 'good';
+                if (strength === 'strong') return 'strong';
+                return '';
+            },
+            strengthLabel: function() {
+                var labels = {
+                    'weak': 'Weak',
+                    'fair': 'Fair',
+                    'good': 'Good',
+                    'strong': 'Strong'
+                };
+                return labels[this.passwordStrength] || '';
+            },
+            strengthColor: function() {
+                var colors = {
+                    'weak': 'var(--bank-danger)',
+                    'fair': '#f59e0b',
+                    'good': '#3b82f6',
+                    'strong': 'var(--bank-success)'
+                };
+                return colors[this.passwordStrength] || '';
+            }
+        },
+        created: function() {
+            this.csrfToken = this.getCSRFToken();
+            
+            // Check for Django messages
+            var djangoMessages = document.querySelectorAll('.alert');
+            if (djangoMessages.length > 0) {
+                djangoMessages.forEach(function(el) {
+                    var message = el.textContent.trim();
+                    var type = 'info';
+                    if (el.classList.contains('alert-error')) type = 'error';
+                    if (el.classList.contains('alert-success')) type = 'success';
+                    el.remove();
+                    this.alerts.push({
+                        type: type,
+                        message: message,
+                        icon: type === 'error' ? 'fas fa-exclamation-circle' : 
+                              type === 'success' ? 'fas fa-check-circle' : 'fas fa-info-circle'
+                    });
+                }.bind(this));
+            }
+        },
+        methods: {
+            getCSRFToken: function() {
+                var cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    var cookies = document.cookie.split(';');
+                    for (var i = 0; i < cookies.length; i++) {
+                        var cookie = cookies[i].trim();
+                        if (cookie.substring(0, 10) === ('csrftoken' + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(10));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            },
+            
+            togglePasswordVisibility: function() {
+                this.showPassword = !this.showPassword;
+            },
+            
+            toggleConfirmPasswordVisibility: function() {
+                this.showConfirmPassword = !this.showConfirmPassword;
+            },
+            
+            validateUsername: function() {
+                var username = this.form.username.trim();
+                if (username.length < 3) {
+                    this.errors.username = 'Username must be at least 3 characters';
+                } else if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                    this.errors.username = 'Username can only contain letters, numbers and underscores';
+                } else {
+                    this.errors.username = '';
+                }
+            },
+            
+            validateEmail: function() {
+                var email = this.form.email.trim();
+                var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!re.test(email)) {
+                    this.errors.email = 'Please enter a valid email address';
+                } else {
+                    this.errors.email = '';
+                }
+            },
+            
+            checkPasswordStrength: function() {
+                var pass = this.form.password;
+                var strength = 'weak';
+                
+                if (pass.length >= 6) {
+                    var hasLower = /[a-z]/.test(pass);
+                    var hasUpper = /[A-Z]/.test(pass);
+                    var hasNumber = /[0-9]/.test(pass);
+                    var hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(pass);
+                    
+                    var score = 0;
+                    if (hasLower) score++;
+                    if (hasUpper) score++;
+                    if (hasNumber) score++;
+                    if (hasSpecial) score++;
+                    
+                    if (pass.length >= 8 && score >= 3) strength = 'strong';
+                    else if (pass.length >= 6 && score >= 2) strength = 'good';
+                    else if (pass.length >= 6 && score >= 1) strength = 'fair';
+                }
+                
+                this.passwordStrength = strength;
+                
+                // Password validation
+                if (pass && pass.length < 6) {
+                    this.errors.password = 'Password must be at least 6 characters';
+                } else if (pass && !/[a-zA-Z]/.test(pass)) {
+                    this.errors.password = 'Password must contain at least one letter';
+                } else if (pass && !/[0-9]/.test(pass)) {
+                    this.errors.password = 'Password must contain at least one number';
+                } else {
+                    this.errors.password = '';
+                }
+                
+                // Re-check confirm password
+                if (this.form.confirmPassword) {
+                    this.checkPasswordMatch();
+                }
+            },
+            
+            checkPasswordMatch: function() {
+                if (this.form.confirmPassword && this.form.password !== this.form.confirmPassword) {
+                    this.errors.confirmPassword = 'Passwords do not match';
+                } else {
+                    this.errors.confirmPassword = '';
+                }
+            },
+            
+            validateForm: function() {
+                var isValid = true;
+                this.errors = {
+                    firstName: '',
+                    lastName: '',
+                    username: '',
+                    email: '',
+                    password: '',
+                    confirmPassword: '',
+                    terms: ''
+                };
+                
+                if (!this.form.firstName || this.form.firstName.trim() === '') {
+                    this.errors.firstName = 'First name is required';
+                    isValid = false;
+                }
+                
+                if (!this.form.username || this.form.username.trim() === '') {
+                    this.errors.username = 'Username is required';
+                    isValid = false;
+                } else {
+                    this.validateUsername();
+                    if (this.errors.username) isValid = false;
+                }
+                
+                if (!this.form.email || this.form.email.trim() === '') {
+                    this.errors.email = 'Email is required';
+                    isValid = false;
+                } else {
+                    this.validateEmail();
+                    if (this.errors.email) isValid = false;
+                }
+                
+                if (!this.form.password || this.form.password === '') {
+                    this.errors.password = 'Password is required';
+                    isValid = false;
+                } else if (this.form.password.length < 6) {
+                    this.errors.password = 'Password must be at least 6 characters';
+                    isValid = false;
+                }
+                
+                if (!this.form.confirmPassword) {
+                    this.errors.confirmPassword = 'Please confirm your password';
+                    isValid = false;
+                } else if (this.form.password !== this.form.confirmPassword) {
+                    this.errors.confirmPassword = 'Passwords do not match';
+                    isValid = false;
+                }
+                
+                if (!this.form.agreeTerms) {
+                    this.errors.terms = 'You must agree to the Terms of Service and Privacy Policy';
+                    isValid = false;
+                }
+                
+                return isValid;
+            },
+            
+            handleRegister: function() {
+                if (!this.validateForm()) {
+                    // Scroll to first error
+                    var firstError = document.querySelector('.error-message.show');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
+                
+                this.loading = true;
+                this.alerts = [];
+                
+                var formData = new FormData();
+                formData.append('first_name', this.form.firstName.trim());
+                formData.append('last_name', this.form.lastName.trim());
+                formData.append('username', this.form.username.trim());
+                formData.append('email', this.form.email.trim());
+                formData.append('password', this.form.password);
+                formData.append('confirm_password', this.form.confirmPassword);
+                formData.append('csrfmiddlewaretoken', this.csrfToken);
+                
+                fetch('/register/', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin'
+                })
+                .then(function(response) {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                        return;
+                    }
+                    return response.text();
+                })
+                .then(function(html) {
+                    if (html) {
+                        var tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = html;
+                        
+                        var errors = tempDiv.querySelectorAll('.alert-error');
+                        if (errors.length > 0) {
+                            errors.forEach(function(el) {
+                                this.alerts.push({
+                                    type: 'error',
+                                    message: el.textContent.trim(),
+                                    icon: 'fas fa-exclamation-circle'
+                                });
+                            }.bind(this));
+                        } else {
+                            // Check for success messages
+                            var successes = tempDiv.querySelectorAll('.alert-success');
+                            if (successes.length > 0) {
+                                successes.forEach(function(el) {
+                                    this.alerts.push({
+                                        type: 'success',
+                                        message: el.textContent.trim(),
+                                        icon: 'fas fa-check-circle'
+                                    });
+                                }.bind(this));
+                                // Redirect to login after success
+                                setTimeout(function() {
+                                    window.location.href = '/login/';
+                                }, 2000);
+                            }
+                        }
+                    }
+                }.bind(this))
+                .catch(function(error) {
+                    this.alerts.push({
+                        type: 'error',
+                        message: 'Network error. Please try again.',
+                        icon: 'fas fa-exclamation-circle'
+                    });
+                }.bind(this))
+                .finally(function() {
+                    this.loading = false;
+                }.bind(this));
+            },
+            
+            removeAlert: function(index) {
+                this.alerts.splice(index, 1);
+            }
+        }
+    });
+</script>
+{% endblock %}

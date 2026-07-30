@@ -1,43 +1,791 @@
 {% extends 'archive_app/base.html' %}
 {% load static %}
 
-{% block title %}Login - Digital Archive{% endblock %}
+{% block title %}Login - Bank Archive{% endblock %}
 
 {% block content %}
-<div class="login-page">
-    <div class="login-box">
-        <div class="flex items-center gap-3 mb-2">
-            <i class="fas fa-archive text-blue-500 text-3xl"></i>
-            <h1>Digital Archive</h1>
-        </div>
-        <p>Sign in to access your archive system</p>
-        
-        {% if messages %}
-            {% for message in messages %}
-                <div class="login-error" style="display:block; background: #fee2e2; color: #dc2626; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
-                    {{ message }}
+<style>
+    /* ============================================
+       ROOT VARIABLES
+    ============================================ */
+    :root {
+        --bank-primary: #0a1e3c;
+        --bank-primary-light: #1a3a6b;
+        --bank-secondary: #1a5c9e;
+        --bank-accent: #d4a843;
+        --bank-gold: #c9a84c;
+        --bank-success: #0f8b4a;
+        --bank-danger: #c0392b;
+        --bank-gray-50: #f8f9fc;
+        --bank-gray-100: #eef0f5;
+        --bank-gray-200: #dce0e8;
+        --bank-gray-300: #b8c0cc;
+        --bank-gray-400: #8e96a8;
+        --bank-gray-500: #6b7385;
+        --bank-gray-600: #4a5268;
+        --bank-gray-700: #2c3448;
+        --bank-gray-800: #1a2236;
+        --bank-gray-900: #0a1224;
+        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
+        --bank-shadow-hover: 0 8px 40px rgba(10, 30, 60, 0.15);
+        --bank-radius: 16px;
+        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       AUTH PAGE LAYOUT
+    ============================================ */
+    .auth-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+        padding: 20px;
+        margin-left: 0 !important;
+    }
+
+    .auth-container {
+        max-width: 440px;
+        width: 100%;
+        background: white;
+        border-radius: var(--bank-radius);
+        box-shadow: var(--bank-shadow-hover);
+        padding: 48px 40px 40px;
+        position: relative;
+        overflow: hidden;
+        animation: slideUp 0.6s ease;
+    }
+    .auth-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--bank-secondary), var(--bank-accent), var(--bank-secondary));
+        background-size: 200% 100%;
+        animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================
+       LOGO SECTION
+    ============================================ */
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    .auth-logo .logo-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--bank-secondary), var(--bank-primary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 32px;
+        color: white;
+        box-shadow: 0 8px 24px rgba(26, 92, 158, 0.25);
+        transition: var(--bank-transition);
+    }
+    .auth-logo .logo-icon:hover {
+        transform: scale(1.05) rotate(-5deg);
+    }
+    .auth-logo h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+    .auth-logo p {
+        font-size: 14px;
+        color: var(--bank-gray-500);
+        margin: 6px 0 0;
+    }
+
+    /* ============================================
+       FORM STYLES
+    ============================================ */
+    .form-group {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--bank-gray-700);
+        margin-bottom: 6px;
+    }
+    .form-group label .required {
+        color: var(--bank-danger);
+    }
+    .form-group .input-wrapper {
+        position: relative;
+    }
+    .form-group .input-wrapper .input-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bank-gray-400);
+        font-size: 16px;
+        transition: var(--bank-transition);
+        pointer-events: none;
+    }
+    .form-group .input-wrapper .form-control {
+        width: 100%;
+        padding: 12px 16px 12px 44px;
+        border: 2px solid var(--bank-gray-200);
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+        color: var(--bank-gray-900);
+    }
+    .form-group .input-wrapper .form-control:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 4px rgba(26, 92, 158, 0.08);
+        background: white;
+    }
+    .form-group .input-wrapper .form-control:focus + .input-icon,
+    .form-group .input-wrapper .form-control:focus ~ .input-icon {
+        color: var(--bank-secondary);
+    }
+    .form-group .input-wrapper .form-control.error {
+        border-color: var(--bank-danger);
+    }
+    .form-group .input-wrapper .form-control.error + .input-icon {
+        color: var(--bank-danger);
+    }
+    .form-group .input-wrapper .toggle-password {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        font-size: 16px;
+        padding: 4px;
+        transition: var(--bank-transition);
+    }
+    .form-group .input-wrapper .toggle-password:hover {
+        color: var(--bank-gray-600);
+    }
+    .form-group .error-message {
+        font-size: 12px;
+        color: var(--bank-danger);
+        margin-top: 4px;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+    .form-group .error-message.show {
+        display: flex;
+    }
+
+    /* ============================================
+       OPTIONS ROW
+    ============================================ */
+    .options-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+    .options-row .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--bank-gray-600);
+        cursor: pointer;
+    }
+    .options-row .remember-me input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--bank-secondary);
+        cursor: pointer;
+    }
+    .options-row .forgot-link a {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        text-decoration: none;
+        transition: var(--bank-transition);
+    }
+    .options-row .forgot-link a:hover {
+        color: var(--bank-secondary);
+        text-decoration: underline;
+    }
+
+    /* ============================================
+       BUTTON
+    ============================================ */
+    .btn-primary {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, var(--bank-secondary), var(--bank-primary-light));
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+    .btn-primary:hover::after {
+        width: 300px;
+        height: 300px;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(26, 92, 158, 0.35);
+    }
+    .btn-primary:active {
+        transform: translateY(0);
+    }
+    .btn-primary:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+    .btn-primary .spinner {
+        display: none;
+        animation: spin 0.8s linear infinite;
+    }
+    .btn-primary.loading .spinner {
+        display: inline-block;
+    }
+    .btn-primary.loading .btn-text {
+        display: none;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* ============================================
+       ALERTS
+    ============================================ */
+    .alert {
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideDown 0.3s ease;
+        border: 1px solid transparent;
+    }
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .alert-error {
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: var(--bank-danger);
+    }
+    .alert-success {
+        background: #f0fdf4;
+        border-color: #86efac;
+        color: var(--bank-success);
+    }
+    .alert-info {
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: var(--bank-secondary);
+    }
+    .alert .alert-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+    .alert .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        color: inherit;
+        opacity: 0.5;
+        padding: 0 4px;
+        transition: var(--bank-transition);
+    }
+    .alert .alert-close:hover {
+        opacity: 1;
+    }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    .auth-footer {
+        text-align: center;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--bank-gray-100);
+    }
+    .auth-footer p {
+        font-size: 14px;
+        color: var(--bank-gray-500);
+        margin: 0;
+    }
+    .auth-footer a {
+        color: var(--bank-secondary);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--bank-transition);
+    }
+    .auth-footer a:hover {
+        color: var(--bank-primary-light);
+        text-decoration: underline;
+    }
+    .auth-footer .social-login {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 16px;
+    }
+    .auth-footer .social-login .social-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--bank-gray-200);
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: var(--bank-gray-500);
+        cursor: pointer;
+        transition: var(--bank-transition);
+    }
+    .auth-footer .social-login .social-btn:hover {
+        border-color: var(--bank-secondary);
+        color: var(--bank-secondary);
+        box-shadow: 0 4px 12px rgba(26, 92, 158, 0.15);
+        transform: translateY(-2px);
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 480px) {
+        .auth-container {
+            padding: 32px 24px 28px;
+            margin: 0;
+        }
+        .auth-logo .logo-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 26px;
+        }
+        .auth-logo h2 {
+            font-size: 20px;
+        }
+        .options-row {
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .auth-footer .social-login .social-btn {
+            width: 38px;
+            height: 38px;
+            font-size: 15px;
+        }
+    }
+</style>
+
+<div id="app">
+    <div class="auth-page">
+        <div class="auth-container">
+            <!-- ===== LOGO ===== -->
+            <div class="auth-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-university"></i>
                 </div>
-            {% endfor %}
-        {% endif %}
-        
-      
-        <form method="POST" action="#">
-            {% csrf_token %}
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
-                <input type="text" name="username" class="login-input" placeholder="admin" value="admin" required>
+                <h2>Welcome Back</h2>
+                <p>Sign in to access the Bank Digital Archive</p>
             </div>
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <input type="password" name="password" class="login-input" placeholder="Enter password" value="password123" required>
+
+            <!-- ===== ALERTS ===== -->
+            <div v-if="alerts.length > 0">
+                <div v-for="(alert, index) in alerts" :key="index" 
+                     class="alert" :class="'alert-' + alert.type">
+                    <span class="alert-icon">
+                        <i :class="alert.icon"></i>
+                    </span>
+                    <span v-html="alert.message"></span>
+                    <button class="alert-close" @click="removeAlert(index)">&times;</button>
+                </div>
             </div>
-            <button type="submit" class="login-btn">
-                <i class="fas fa-sign-in-alt mr-2"></i> Sign In
-            </button>
-        </form>
-        <div class="mt-4 text-center text-xs text-gray-400">
-            <p>Demo: admin / password123</p>
+
+            <!-- ===== MESSAGES FROM DJANGO ===== -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <span class="alert-icon">
+                            <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}"></i>
+                        </span>
+                        {{ message }}
+                        <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- ===== LOGIN FORM ===== -->
+            <form @submit.prevent="handleLogin">
+                <!-- CSRF Token - Hidden input for Django -->
+                <input type="hidden" name="csrfmiddlewaretoken" :value="csrfToken">
+                
+                <div class="form-group">
+                    <label>Username <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               v-model="form.username" 
+                               class="form-control" 
+                               :class="{ error: errors.username }"
+                               placeholder="Enter your username"
+                               required
+                               autofocus>
+                        <i class="fas fa-user input-icon"></i>
+                    </div>
+                    <div class="error-message" :class="{ show: errors.username }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.username }
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Password <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <input :type="showPassword ? 'text' : 'password'" 
+                               v-model="form.password" 
+                               class="form-control" 
+                               :class="{ error: errors.password }"
+                               placeholder="Enter your password"
+                               required>
+                        <i class="fas fa-lock input-icon"></i>
+                        <button type="button" 
+                                class="toggle-password" 
+                                @click="togglePasswordVisibility"
+                                :title="showPassword ? 'Hide password' : 'Show password'">
+                            <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+                        </button>
+                    </div>
+                    <div class="error-message" :class="{ show: errors.password }">
+                        <i class="fas fa-exclamation-circle"></i>
+                        ${ errors.password }
+                    </div>
+                </div>
+
+                <div class="options-row">
+                    <label class="remember-me">
+                        <input type="checkbox" v-model="form.remember">
+                        Remember me
+                    </label>
+                    <div class="forgot-link">
+                        <a href="/password-reset/">Forgot Password?</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" :class="{ loading: loading }" :disabled="loading">
+                    <span class="spinner"><i class="fas fa-spinner"></i></span>
+                    <span class="btn-text">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </span>
+                    <span v-if="loading">Signing in...</span>
+                </button>
+            </form>
+
+            <!-- ===== FOOTER ===== -->
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/register/">Create Account</a></p>
+                
+                <!-- Social Login (Optional) -->
+                <div class="social-login">
+                    <button class="social-btn" title="Sign in with Google">
+                        <i class="fab fa-google"></i>
+                    </button>
+                    <button class="social-btn" title="Sign in with GitHub">
+                        <i class="fab fa-github"></i>
+                    </button>
+                    <button class="social-btn" title="Sign in with Microsoft">
+                        <i class="fab fa-microsoft"></i>
+                    </button>
+                </div>
+                
+                <p style="margin-top: 16px; font-size: 12px; color: var(--bank-gray-400);">
+                    <i class="fas fa-shield-alt"></i> Secured with 256-bit encryption
+                </p>
+            </div>
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.min.js"></script>
+<script>
+    // ============================================================
+    // CSRF TOKEN HELPER
+    // ============================================================
+    function getCSRFToken() {
+        var cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            var cookies = document.cookie.split(';');
+            for (var i = 0; i < cookies.length; i++) {
+                var cookie = cookies[i].trim();
+                if (cookie.substring(0, 10) === ('csrftoken' + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(10));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // ============================================================
+    // VUE APP
+    // ============================================================
+    new Vue({
+        el: '#app',
+        delimiters: ['${', '}'],
+        data: {
+            form: {
+                username: '{{ username|default:"" }}',
+                password: '',
+                remember: false
+            },
+            errors: {
+                username: '',
+                password: ''
+            },
+            alerts: [],
+            loading: false,
+            showPassword: false,
+            csrfToken: ''
+        },
+        created: function() {
+            // Get CSRF token from cookie
+            this.csrfToken = getCSRFToken();
+            console.log('CSRF Token loaded:', this.csrfToken ? 'Yes' : 'No');
+            
+            // If no CSRF token in cookie, try to get from DOM
+            if (!this.csrfToken) {
+                var tokenEl = document.querySelector('[name=csrfmiddlewaretoken]');
+                if (tokenEl) {
+                    this.csrfToken = tokenEl.value;
+                    console.log('CSRF Token from DOM:', this.csrfToken ? 'Yes' : 'No');
+                }
+            }
+            
+            // Check if there are any Django messages
+            var djangoMessages = document.querySelectorAll('.alert');
+            if (djangoMessages.length > 0) {
+                djangoMessages.forEach(function(el) {
+                    var message = el.textContent.trim();
+                    var type = 'info';
+                    if (el.classList.contains('alert-error')) type = 'error';
+                    if (el.classList.contains('alert-success')) type = 'success';
+                    // Remove Django message and add to Vue alerts
+                    el.remove();
+                    this.alerts.push({
+                        type: type,
+                        message: message,
+                        icon: type === 'error' ? 'fas fa-exclamation-circle' : 
+                              type === 'success' ? 'fas fa-check-circle' : 'fas fa-info-circle'
+                    });
+                }.bind(this));
+            }
+        },
+        methods: {
+            togglePasswordVisibility: function() {
+                this.showPassword = !this.showPassword;
+            },
+            
+            validateForm: function() {
+                var isValid = true;
+                this.errors = { username: '', password: '' };
+                
+                if (!this.form.username || this.form.username.trim() === '') {
+                    this.errors.username = 'Username is required';
+                    isValid = false;
+                }
+                
+                if (!this.form.password || this.form.password === '') {
+                    this.errors.password = 'Password is required';
+                    isValid = false;
+                }
+                
+                return isValid;
+            },
+            
+            handleLogin: function() {
+                if (!this.validateForm()) {
+                    // Scroll to first error
+                    var firstError = document.querySelector('.error-message.show');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
+                
+                this.loading = true;
+                this.alerts = [];
+                
+                // Create FormData
+                var formData = new FormData();
+                formData.append('username', this.form.username.trim());
+                formData.append('password', this.form.password);
+                formData.append('csrfmiddlewaretoken', this.csrfToken);
+                formData.append('remember', this.form.remember ? 'on' : '');
+                
+                console.log('Sending login request...');
+                
+                fetch('/login/', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-CSRFToken': this.csrfToken
+                    }
+                })
+                .then(function(response) {
+                    console.log('Response status:', response.status);
+                    console.log('Response redirected:', response.redirected);
+                    
+                    // If response is a redirect (successful login)
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                        return;
+                    }
+                    
+                    // Check if response is HTML (error page)
+                    return response.text();
+                })
+                .then(function(html) {
+                    if (html) {
+                        // Parse the response to check for errors
+                        var tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = html;
+                        
+                        // Check for CSRF error
+                        var csrfErrors = tempDiv.querySelectorAll('.errornote, .errorlist');
+                        if (csrfErrors.length > 0) {
+                            csrfErrors.forEach(function(el) {
+                                var message = el.textContent.trim();
+                                if (message.includes('CSRF') || message.includes('csrf')) {
+                                    this.alerts.push({
+                                        type: 'error',
+                                        message: 'Security token expired. Please refresh the page and try again.',
+                                        icon: 'fas fa-exclamation-circle'
+                                    });
+                                } else {
+                                    this.alerts.push({
+                                        type: 'error',
+                                        message: message || 'Login failed. Please check your credentials.',
+                                        icon: 'fas fa-exclamation-circle'
+                                    });
+                                }
+                            }.bind(this));
+                        } else {
+                            // Check for Django form errors
+                            var formErrors = tempDiv.querySelectorAll('.errorlist li');
+                            if (formErrors.length > 0) {
+                                formErrors.forEach(function(el) {
+                                    this.alerts.push({
+                                        type: 'error',
+                                        message: el.textContent.trim(),
+                                        icon: 'fas fa-exclamation-circle'
+                                    });
+                                }.bind(this));
+                            } else {
+                                // Check for messages
+                                var messages = tempDiv.querySelectorAll('.alert');
+                                if (messages.length > 0) {
+                                    messages.forEach(function(el) {
+                                        var type = 'info';
+                                        if (el.classList.contains('alert-error')) type = 'error';
+                                        if (el.classList.contains('alert-success')) type = 'success';
+                                        this.alerts.push({
+                                            type: type,
+                                            message: el.textContent.trim(),
+                                            icon: type === 'error' ? 'fas fa-exclamation-circle' : 
+                                                  type === 'success' ? 'fas fa-check-circle' : 'fas fa-info-circle'
+                                        });
+                                    }.bind(this));
+                                } else {
+                                    // If no errors, try to check if user is authenticated
+                                    fetch('/dashboard/')
+                                        .then(function(res) {
+                                            if (res.redirected) {
+                                                window.location.href = '/dashboard/';
+                                            }
+                                        });
+                                }
+                            }
+                        }
+                    }
+                }.bind(this))
+                .catch(function(error) {
+                    console.error('Login error:', error);
+                    this.alerts.push({
+                        type: 'error',
+                        message: 'Network error. Please check your connection and try again.',
+                        icon: 'fas fa-exclamation-circle'
+                    });
+                }.bind(this))
+                .finally(function() {
+                    this.loading = false;
+                }.bind(this));
+            },
+            
+            removeAlert: function(index) {
+                this.alerts.splice(index, 1);
+            },
+            
+            addAlert: function(type, message) {
+                var icons = {
+                    error: 'fas fa-exclamation-circle',
+                    success: 'fas fa-check-circle',
+                    info: 'fas fa-info-circle'
+                };
+                this.alerts.push({
+                    type: type,
+                    message: message,
+                    icon: icons[type] || 'fas fa-info-circle'
+                });
+            }
+        }
+    });
+</script>
 {% endblock %}

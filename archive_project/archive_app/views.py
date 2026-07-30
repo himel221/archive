@@ -9,29 +9,185 @@ from .models import Document, DocumentCollection, DocumentCategory, Department, 
 import json
 import os
 from django.utils import timezone
+from django.views.decorators.http import require_http_methods
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.contrib.auth.models import User
+from django.http import JsonResponse, FileResponse, Http404
+from django.db.models import Q, Count
+from .models import Document, DocumentCollection, DocumentCategory, Department, FileType, Notification, Folder, SystemParameter, AuditLog
+import json
+import os
+from django.utils import timezone
+import re
+from .models import UserProfile 
 
-def login_view(request):
+# ============================================
+# REGISTER VIEW - নতুন ব্যবহারকারী নিবন্ধন
+# ============================================
+def register_view(request):
+    """
+    User registration view
+    """
     if request.user.is_authenticated:
         return redirect('/dashboard/')
     
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        first_name = request.POST.get('first_name', '').strip()
+        last_name = request.POST.get('last_name', '').strip()
+        password = request.POST.get('password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        
+        # Validation
+        errors = []
+        
+        if not username:
+            errors.append('Username is required')
+        elif len(username) < 3:
+            errors.append('Username must be at least 3 characters')
+        elif User.objects.filter(username=username).exists():
+            errors.append('Username already exists')
+        
+        if not email:
+            errors.append('Email is required')
+        elif User.objects.filter(email=email).exists():
+            errors.append('Email already registered')
+        
+        if not password:
+            errors.append('Password is required')
+        elif len(password) < 6:
+            errors.append('Password must be at least 6 characters')
+        elif password != confirm_password:
+            errors.append('Passwords do not match')
+        
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+            return render(request, 'archive_app/register.html', {
+                'username': username,
+                'email': email,
+                'first_name': first_name,
+                'last_name': last_name
+            })
+        
+        # Create user
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password,
+            first_name=first_name,
+            last_name=last_name
+        )
+        
+        # Create welcome notification
+        Notification.objects.create(
+            user=user,
+            message=f'Welcome {first_name or username}! Your account has been created successfully.',
+            notification_type='SUCCESS'
+        )
+        
+        # Log the registration
+        AuditLog.objects.create(
+            user=user,
+            action='CREATE',
+            model_name='User',
+            object_id=user.id,
+            object_repr=user.username,
+            ip_address=request.META.get('REMOTE_ADDR'),
+            user_agent=request.META.get('HTTP_USER_AGENT', '')
+        )
+        
+        messages.success(request, '✅ Account created successfully! Please login.')
+        return redirect('/login/')
+    
+    return render(request, 'archive_app/register.html')
+
+
+# ============================================
+# LOGIN VIEW - শুধুমাত্র নিবন্ধিত ব্যবহারকারীদের জন্য
+# ============================================
+def login_view(request):
+    """
+    Login view - only registered users can login
+    """
+    if request.user.is_authenticated:
+        return redirect('/dashboard/')
+    
+    if request.method == 'POST':
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+        
+        if not username or not password:
+            messages.error(request, 'Please enter both username and password')
+            return render(request, 'archive_app/login.html')
+        
+        # Authenticate user
         user = authenticate(request, username=username, password=password)
         
         if user is not None:
-            login(request, user)
-            return redirect('/dashboard/')
+            # Check if user is active
+            if user.is_active:
+                login(request, user)
+                
+                # Log the login
+                AuditLog.objects.create(
+                    user=user,
+                    action='LOGIN',
+                    model_name='User',
+                    object_id=user.id,
+                    object_repr=user.username,
+                    ip_address=request.META.get('REMOTE_ADDR'),
+                    user_agent=request.META.get('HTTP_USER_AGENT', '')
+                )
+                
+                # Create notification
+                Notification.objects.create(
+                    user=user,
+                    message=f'Welcome back {user.get_full_name() or user.username}! You have logged in successfully.',
+                    notification_type='SUCCESS'
+                )
+                
+                messages.success(request, f'Welcome back, {user.get_full_name() or user.username}!')
+                return redirect('/dashboard/')
+            else:
+                messages.error(request, 'Your account is disabled. Please contact support.')
         else:
-            messages.error(request, 'Invalid username or password.')
-            return render(request, 'archive_app/login_simple.html')
+            # Check if user exists
+            if User.objects.filter(username=username).exists():
+                messages.error(request, 'Invalid password. Please try again.')
+            else:
+                messages.error(request, 'Username not found. Please register first.')
+            
+            return render(request, 'archive_app/login.html', {'username': username})
     
     return render(request, 'archive_app/login.html')
 
-def logout_view(request):
-    logout(request)
-    return redirect('/login/')
 
+# ============================================
+# LOGOUT VIEW
+# ============================================
+def logout_view(request):
+    """
+    Logout view
+    """
+    if request.user.is_authenticated:
+        # Log the logout
+        AuditLog.objects.create(
+            user=request.user,
+            action='LOGOUT',
+            model_name='User',
+            object_id=request.user.id,
+            object_repr=request.user.username,
+            ip_address=request.META.get('REMOTE_ADDR'),
+            user_agent=request.META.get('HTTP_USER_AGENT', '')
+        )
+        logout(request)
+        messages.info(request, 'You have been logged out successfully.')
+    return redirect('/login/')
 
 # ============================================
 # DASHBOARD VIEW - ফোল্ডার সহ
@@ -635,11 +791,118 @@ def get_document_content(request, document_id):
 
 @login_required
 def settings_view(request):
-    notifications = Notification.objects.filter(user=request.user, is_read=False)
+    # Get or create user profile
+    try:
+        profile = UserProfile.objects.get(user=request.user)
+    except UserProfile.DoesNotExist:
+        # Create profile if it doesn't exist
+        profile = UserProfile.objects.create(user=request.user)
+    
     context = {
-        'notifications': notifications,
+        'user': request.user,
+        'profile': profile,
+        'notifications': [],  # Your notifications logic here
     }
+    # Use 'archive_app/settings.html' as the template path
     return render(request, 'archive_app/settings.html', context)
+
+
+@login_required
+def upload_profile_picture(request):
+    print("========== UPLOAD VIEW CALLED ==========")
+    print("Request FILES:", request.FILES)
+    
+    if request.method == 'POST' and 'profile_picture' in request.FILES:
+        profile = get_object_or_404(UserProfile, user=request.user)
+        file = request.FILES['profile_picture']
+        
+        print(f"File received: {file.name}")
+        print(f"File size: {file.size} bytes")
+        
+        # Delete old picture if exists
+        if profile.profile_picture:
+            try:
+                if os.path.isfile(profile.profile_picture.path):
+                    os.remove(profile.profile_picture.path)
+                    print("Old picture deleted")
+            except Exception as e:
+                print(f"Error deleting old picture: {e}")
+        
+        # Save new picture
+        profile.profile_picture = file
+        profile.save()
+        
+        # Get the URL
+        image_url = profile.profile_picture.url
+        print("Image URL:", image_url)
+        
+        # Force refresh the URL to ensure it's correct
+        full_url = request.build_absolute_uri(image_url)
+        print("Full URL:", full_url)
+        
+        return JsonResponse({
+            'status': 'success',
+            'message': 'Profile picture updated successfully',
+            'image_url': image_url,
+            'full_url': full_url  # Optional: for debugging
+        })
+    
+    return JsonResponse({
+        'status': 'error',
+        'message': 'No file provided'
+    })
+
+@login_required
+@require_http_methods(["POST"])
+def remove_profile_picture(request):
+    print("========== REMOVE VIEW CALLED ==========")
+    
+    profile = get_object_or_404(UserProfile, user=request.user)
+    
+    if profile.profile_picture:
+        try:
+            if os.path.isfile(profile.profile_picture.path):
+                os.remove(profile.profile_picture.path)
+                print("Picture deleted")
+        except Exception as e:
+            print(f"Error deleting picture: {e}")
+        
+        profile.profile_picture = None
+        profile.save()
+        
+        return JsonResponse({
+            'status': 'success',
+            'message': 'Profile picture removed successfully'
+        })
+    
+    return JsonResponse({
+        'status': 'error',
+        'message': 'No profile picture to remove'
+    })
+
+@login_required
+def update_profile(request):
+    if request.method == 'POST':
+        user = request.user
+        profile = get_object_or_404(UserProfile, user=user)
+        
+        # Update User fields
+        first_name = request.POST.get('first_name')
+        email = request.POST.get('email')
+        
+        if first_name:
+            user.first_name = first_name
+        if email:
+            user.email = email
+        user.save()
+        
+        # Update profile fields if needed
+        # phone = request.POST.get('phone')
+        # if phone:
+        #     profile.phone = phone
+        
+        return JsonResponse({'status': 'success', 'message': 'Profile updated successfully'})
+    return JsonResponse({'status': 'error', 'message': 'Invalid request'})
 
 
 # ============ PARAMETER SUBMENU VIEWS ============

@@ -32,9 +32,6 @@
         --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* ============================================
-       MAIN LAYOUT
-    ============================================ */
     .main-content {
         padding: 28px 32px 40px;
         background: var(--bank-gray-50);
@@ -43,9 +40,129 @@
         transition: margin-left 0.3s ease;
     }
 
-    /* ============================================
-       TOP BAR
-    ============================================ */
+    .sidebar-profile-pic {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--bank-accent);
+        flex-shrink: 0;
+        background: var(--bank-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+        text-transform: uppercase;
+        overflow: hidden;
+    }
+    .sidebar-profile-pic img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .profile-pic-upload {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 12px 0;
+        flex-wrap: wrap;
+    }
+    .profile-pic-upload .current-pic {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--bank-secondary);
+        flex-shrink: 0;
+        background: var(--bank-gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--bank-secondary);
+        text-transform: uppercase;
+        overflow: hidden;
+    }
+    .profile-pic-upload .current-pic img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .profile-pic-upload .upload-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+        min-width: 200px;
+    }
+    .profile-pic-upload .upload-controls .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+    }
+    .profile-pic-upload .upload-controls .file-input-wrapper input[type="file"] {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+    .profile-pic-upload .upload-controls .file-input-wrapper .btn-upload {
+        padding: 8px 20px;
+        background: var(--bank-secondary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+    .profile-pic-upload .upload-controls .file-input-wrapper .btn-upload:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+    .profile-pic-upload .upload-controls .btn-remove {
+        padding: 8px 20px;
+        background: white;
+        border: 1px solid var(--bank-gray-300);
+        border-radius: 8px;
+        color: var(--bank-gray-700);
+        font-weight: 500;
+        font-size: 13px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+    .profile-pic-upload .upload-controls .btn-remove:hover {
+        border-color: var(--bank-danger);
+        color: var(--bank-danger);
+        background: #fce8e5;
+    }
+    .profile-pic-upload .upload-controls .file-name {
+        font-size: 12px;
+        color: var(--bank-gray-500);
+        margin-top: 4px;
+    }
+
     .bank-topbar {
         display: flex;
         justify-content: space-between;
@@ -145,9 +262,6 @@
         border: 2px solid white;
     }
 
-    /* ============================================
-       BREADCRUMB
-    ============================================ */
     .bank-breadcrumb {
         display: flex;
         align-items: center;
@@ -187,9 +301,6 @@
         font-size: 12px;
     }
 
-    /* ============================================
-       SETTINGS GRID
-    ============================================ */
     .settings-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -257,9 +368,6 @@
         margin: 0;
     }
 
-    /* ============================================
-       FORM ELEMENTS
-    ============================================ */
     .form-group {
         margin-bottom: 16px;
     }
@@ -365,9 +473,6 @@
         box-shadow: 0 4px 16px rgba(192, 57, 43, 0.25);
     }
 
-    /* ============================================
-       TOGGLE SWITCH
-    ============================================ */
     .toggle-container {
         display: flex;
         align-items: center;
@@ -437,9 +542,6 @@
         cursor: not-allowed;
     }
 
-    /* ============================================
-       NOTIFICATION ITEMS
-    ============================================ */
     .notification-item {
         display: flex;
         align-items: flex-start;
@@ -512,9 +614,6 @@
         text-decoration: underline;
     }
 
-    /* ============================================
-       EMPTY STATE
-    ============================================ */
     .empty-state {
         text-align: center;
         padding: 30px 20px;
@@ -538,9 +637,6 @@
         margin: 0;
     }
 
-    /* ============================================
-       TOAST
-    ============================================ */
     .toast {
         position: fixed;
         bottom: 30px;
@@ -573,9 +669,6 @@
     .toast.error { border-left-color: var(--bank-danger); }
     .toast.info { border-left-color: var(--bank-secondary); }
 
-    /* ============================================
-       RESPONSIVE
-    ============================================ */
     @media (max-width: 1024px) {
         .main-content {
             padding: 20px 20px 30px;
@@ -603,6 +696,14 @@
         }
         .settings-card {
             padding: 18px 16px;
+        }
+        .profile-pic-upload {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .profile-pic-upload .upload-controls {
+            width: 100%;
         }
     }
     @media (max-width: 480px) {
@@ -655,8 +756,12 @@
         </nav>
         <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    {{ user.username|first|upper }}
+                <div class="sidebar-profile-pic" id="sidebarProfilePic">
+                    {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
+                    {% else %}
+                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
+                    {% endif %}
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
@@ -729,7 +834,31 @@
                         <p>Update your personal information</p>
                     </div>
                 </div>
-                <form method="POST" action="/settings/">
+                
+                <!-- Profile Picture Upload Section -->
+                <div class="profile-pic-upload">
+                    <div class="current-pic" id="currentProfilePic">
+                        {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" id="profileImagePreview">
+                        {% else %}
+                            <span id="profileInitials">{{ user.username|first|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="upload-controls">
+                        <div class="file-input-wrapper">
+                            <button type="button" class="btn-upload" id="uploadBtn">
+                                <i class="fas fa-camera"></i> Upload Photo
+                            </button>
+                            <input type="file" id="profilePicInput" name="profile_picture" accept="image/*">
+                        </div>
+                        <button class="btn-remove" id="removeBtn">
+                            <i class="fas fa-times"></i> Remove Photo
+                        </button>
+                        <div class="file-name" id="fileNameDisplay">No file selected</div>
+                    </div>
+                </div>
+
+                <form method="POST" action="/settings/" id="profileForm">
                     {% csrf_token %}
                     <div class="form-group">
                         <label>Full Name <span class="required">*</span></label>
@@ -964,102 +1093,384 @@
 
 <!-- Toast -->
 <div id="toast" class="toast"></div>
-{% endblock %}
 
-{% block extra_js %}
+<!-- ============================================
+     SCRIPTS
+============================================ -->
 <script>
-    // ============================================================
-    // SET CURRENT DATE
-    // ============================================================
-    (function setDate() {
-        var now = new Date();
-        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-        var dateEl = document.getElementById('currentDate');
-        if (dateEl) {
-            dateEl.textContent = now.toLocaleDateString('en-US', options);
+// ============================================================
+// CSRF TOKEN HELPER - Get token from cookie
+// ============================================================
+function getCSRFToken() {
+    var name = 'csrftoken';
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        var cookies = document.cookie.split(';');
+        for (var i = 0; i < cookies.length; i++) {
+            var cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
         }
-    })();
+    }
+    return cookieValue;
+}
 
-    // ============================================================
-    // TOAST FUNCTION
-    // ============================================================
-    var toastTimer = null;
-    function showToast(msg, type) {
-        var toast = document.getElementById('toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'toast';
-            toast.className = 'toast';
-            document.body.appendChild(toast);
-        }
-        toast.innerHTML = msg;
+// ============================================================
+// SET CURRENT DATE
+// ============================================================
+(function setDate() {
+    var now = new Date();
+    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+    var dateEl = document.getElementById('currentDate');
+    if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('en-US', options);
+    }
+})();
+
+// ============================================================
+// TOAST FUNCTION
+// ============================================================
+var toastTimer = null;
+function showToast(msg, type) {
+    var toast = document.getElementById('toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'toast';
         toast.className = 'toast';
-        if (type === 'success') toast.classList.add('success');
-        else if (type === 'error') toast.classList.add('error');
-        else toast.classList.add('info');
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function() {
-            toast.classList.remove('show');
-        }, 4000);
+        document.body.appendChild(toast);
     }
+    toast.innerHTML = msg;
+    toast.className = 'toast';
+    if (type === 'success') toast.classList.add('success');
+    else if (type === 'error') toast.classList.add('error');
+    else toast.classList.add('info');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() {
+        toast.classList.remove('show');
+    }, 4000);
+}
 
-    // ============================================================
-    // MARK NOTIFICATION AS READ
-    // ============================================================
-    function markAsRead(notificationId) {
-        fetch('/api/notification/' + notificationId + '/read/')
-            .then(function(response) { return response.json(); })
-            .then(function(data) {
-                if (data.status === 'success') {
-                    showToast('✅ Notification marked as read', 'success');
-                    setTimeout(function() {
-                        window.location.reload();
-                    }, 1000);
-                }
-            })
-            .catch(function(error) {
-                showToast('❌ Error marking notification as read', 'error');
+// ============================================================
+// UPLOAD PROFILE PICTURE - FIXED CSRF VERSION
+// ============================================================
+function uploadProfilePicture(file) {
+    console.log('========== UPLOAD STARTED ==========');
+    
+    if (!file) {
+        showToast('❌ No file selected', 'error');
+        return;
+    }
+    
+    console.log('File:', file.name, file.type, file.size + ' bytes');
+    
+    var fileNameDisplay = document.getElementById('fileNameDisplay');
+    var uploadBtn = document.getElementById('uploadBtn');
+    
+    fileNameDisplay.textContent = '📎 ' + file.name;
+    
+    // Validate file type
+    var validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+        showToast('❌ Please upload a valid image file (JPG, PNG, GIF, WEBP)', 'error');
+        document.getElementById('profilePicInput').value = '';
+        fileNameDisplay.textContent = 'No file selected';
+        return;
+    }
+    
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('❌ File too large. Maximum size is 5MB.', 'error');
+        document.getElementById('profilePicInput').value = '';
+        fileNameDisplay.textContent = 'No file selected';
+        return;
+    }
+    
+    // Show uploading state
+    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+    uploadBtn.disabled = true;
+    showToast('⏳ Uploading...', 'info');
+    
+    var formData = new FormData();
+    formData.append('profile_picture', file);
+    // Add CSRF token to form data as well (for extra safety)
+    var csrfToken = getCSRFToken();
+    if (csrfToken) {
+        formData.append('csrfmiddlewaretoken', csrfToken);
+    }
+    
+    // Get CSRF token from cookie
+    console.log('CSRF Token from cookie:', csrfToken);
+    
+    if (!csrfToken) {
+        var tokenEl = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (tokenEl) {
+            csrfToken = tokenEl.value;
+            console.log('CSRF Token from template:', csrfToken);
+        }
+    }
+    
+    if (!csrfToken) {
+        showToast('❌ CSRF token not found. Please refresh the page.', 'error');
+        uploadBtn.innerHTML = '<i class="fas fa-camera"></i> Upload Photo';
+        uploadBtn.disabled = false;
+        return;
+    }
+    
+    console.log('Sending request to: /settings/upload-picture/');
+    
+    fetch('/settings/upload-picture/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': csrfToken
+        },
+        credentials: 'same-origin'
+    })
+    .then(function(response) {
+        console.log('Response status:', response.status);
+        
+        if (response.status === 403) {
+            return response.json().then(function(data) {
+                throw new Error('CSRF Error: ' + (data.detail || 'Token expired. Please refresh the page.'));
             });
-    }
-
-    // ============================================================
-    // DARK MODE TOGGLE
-    // ============================================================
-    function toggleDarkMode() {
-        var isChecked = document.getElementById('darkModeToggle').checked;
-        if (isChecked) {
-            document.body.classList.add('dark-mode');
-            showToast('🌙 Dark mode enabled', 'info');
+        }
+        
+        if (!response.ok) {
+            throw new Error('Server error: ' + response.status);
+        }
+        return response.json();
+    })
+    .then(function(data) {
+        console.log('Response data:', data);
+        
+        if (data.status === 'success') {
+            showToast('✅ ' + data.message, 'success');
+            
+            // Get the image URL from response
+            var imageUrl = data.image_url;
+            console.log('Original image URL:', imageUrl);
+            
+            // Add cache busting parameter
+            var timestamp = new Date().getTime();
+            var imageUrlWithCache = imageUrl + '?t=' + timestamp;
+            console.log('Image URL with cache busting:', imageUrlWithCache);
+            
+            // Update profile picture in settings card
+            var currentPic = document.getElementById('currentProfilePic');
+            if (currentPic) {
+                currentPic.innerHTML = '';
+                var img = document.createElement('img');
+                img.id = 'profileImagePreview';
+                img.src = imageUrlWithCache;
+                img.alt = '{{ user.username }}';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '50%';
+                img.onerror = function() {
+                    console.log('Image load failed, trying without cache busting');
+                    this.src = imageUrl;
+                };
+                img.onload = function() {
+                    console.log('Image loaded successfully in settings card');
+                };
+                currentPic.appendChild(img);
+            }
+            
+            // Update sidebar profile picture
+            var sidebarPic = document.getElementById('sidebarProfilePic');
+            if (sidebarPic) {
+                sidebarPic.innerHTML = '';
+                var sidebarImg = document.createElement('img');
+                sidebarImg.id = 'sidebarProfileImg';
+                sidebarImg.src = imageUrlWithCache;
+                sidebarImg.alt = '{{ user.username }}';
+                sidebarImg.style.width = '100%';
+                sidebarImg.style.height = '100%';
+                sidebarImg.style.objectFit = 'cover';
+                sidebarImg.style.borderRadius = '50%';
+                sidebarImg.onerror = function() {
+                    console.log('Sidebar image load failed, trying without cache busting');
+                    this.src = imageUrl;
+                };
+                sidebarImg.onload = function() {
+                    console.log('Image loaded successfully in sidebar');
+                };
+                sidebarPic.appendChild(sidebarImg);
+            }
+            
+            // Clear file input
+            document.getElementById('profilePicInput').value = '';
+            fileNameDisplay.textContent = 'No file selected';
+            
+            console.log('Upload completed successfully!');
+            
         } else {
-            document.body.classList.remove('dark-mode');
-            showToast('☀️ Light mode enabled', 'info');
+            showToast('❌ ' + (data.message || 'Upload failed'), 'error');
+        }
+    })
+    .catch(function(error) {
+        console.error('Upload error:', error);
+        showToast('❌ ' + error.message, 'error');
+    })
+    .finally(function() {
+        uploadBtn.innerHTML = '<i class="fas fa-camera"></i> Upload Photo';
+        uploadBtn.disabled = false;
+        console.log('========== UPLOAD ENDED ==========');
+    });
+}
+
+// ============================================================
+// REMOVE PROFILE PICTURE
+// ============================================================
+function removeProfilePic() {
+    if (!confirm('Are you sure you want to remove your profile picture?')) {
+        return;
+    }
+    
+    showToast('⏳ Removing...', 'info');
+    
+    var csrfToken = getCSRFToken();
+    if (!csrfToken) {
+        var tokenEl = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (tokenEl) {
+            csrfToken = tokenEl.value;
         }
     }
-
-    // ============================================================
-    // MOBILE MENU
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function() {
-        var menuToggle = document.getElementById('menuToggle');
-        if (menuToggle) {
-            menuToggle.addEventListener('click', function() {
-                var sidebar = document.getElementById('sidebar');
-                if (sidebar) {
-                    sidebar.classList.toggle('open');
-                }
+    
+    if (!csrfToken) {
+        showToast('❌ CSRF token not found', 'error');
+        return;
+    }
+    
+    fetch('/settings/remove-picture/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(function(response) {
+        if (response.status === 403) {
+            return response.json().then(function(data) {
+                throw new Error('CSRF Error: ' + (data.detail || 'Token expired. Please refresh the page.'));
             });
         }
-
-        // Notification button
-        var notifBtn = document.getElementById('notifBtn');
-        if (notifBtn) {
-            notifBtn.addEventListener('click', function() {
-                showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
-            });
+        if (!response.ok) {
+            throw new Error('Server error: ' + response.status);
         }
-
-        console.log('⚙️ Settings page loaded successfully');
+        return response.json();
+    })
+    .then(function(data) {
+        if (data.status === 'success') {
+            showToast('✅ ' + data.message, 'success');
+            
+            var currentPic = document.getElementById('currentProfilePic');
+            if (currentPic) {
+                currentPic.innerHTML = '<span id="profileInitials">{{ user.username|first|upper }}</span>';
+            }
+            
+            var sidebarPic = document.getElementById('sidebarProfilePic');
+            if (sidebarPic) {
+                sidebarPic.innerHTML = '<span id="sidebarInitials">{{ user.username|first|upper }}</span>';
+            }
+        } else {
+            showToast('❌ ' + data.message, 'error');
+        }
+    })
+    .catch(function(error) {
+        console.error('Remove error:', error);
+        showToast('❌ ' + error.message, 'error');
     });
+}
+
+// ============================================================
+// MARK NOTIFICATION AS READ
+// ============================================================
+function markAsRead(notificationId) {
+    var csrfToken = getCSRFToken();
+    fetch('/api/notification/' + notificationId + '/read/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json'
+        },
+        credentials: 'same-origin'
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+        if (data.status === 'success') {
+            showToast('✅ Notification marked as read', 'success');
+            setTimeout(function() {
+                window.location.reload();
+            }, 1000);
+        }
+    })
+    .catch(function(error) {
+        showToast('❌ Error marking notification as read', 'error');
+    });
+}
+
+// ============================================================
+// DARK MODE TOGGLE
+// ============================================================
+function toggleDarkMode() {
+    var isChecked = document.getElementById('darkModeToggle').checked;
+    if (isChecked) {
+        document.body.classList.add('dark-mode');
+        showToast('🌙 Dark mode enabled', 'info');
+    } else {
+        document.body.classList.remove('dark-mode');
+        showToast('☀️ Light mode enabled', 'info');
+    }
+}
+
+// ============================================================
+// DOM CONTENT LOADED - SETUP EVENT LISTENERS
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Settings page loaded');
+    
+    // Setup file input change handler
+    var fileInput = document.getElementById('profilePicInput');
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            var file = this.files[0];
+            if (file) {
+                uploadProfilePicture(file);
+            }
+        });
+    }
+    
+    // Setup upload button click handler
+    var uploadBtn = document.getElementById('uploadBtn');
+    if (uploadBtn) {
+        uploadBtn.addEventListener('click', function(e) {
+            document.getElementById('profilePicInput').click();
+        });
+    }
+    
+    // Setup remove button click handler
+    var removeBtn = document.getElementById('removeBtn');
+    if (removeBtn) {
+        removeBtn.addEventListener('click', function(e) {
+            removeProfilePic();
+        });
+    }
+    
+    // Notification button
+    var notifBtn = document.getElementById('notifBtn');
+    if (notifBtn) {
+        notifBtn.addEventListener('click', function() {
+            showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'error');
+        });
+    }
+    
+    console.log('Event listeners setup complete');
+});
 </script>
 {% endblock %}
