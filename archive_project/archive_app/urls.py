@@ -19,9 +19,15 @@ urlpatterns = [
     path('parameter/add-category/', views.add_category),
     path('parameter/delete-category/<int:category_id>/', views.delete_category),
     path('parameter/delete-file-type/<int:file_type_id>/', views.delete_file_type),
+    path('parameter/add-folder/', views.add_folder, name='add_folder'),
    
    
-    
+    # Folders
+    path('folders/', views.folder_list, name='folder_list'),
+    path('folders/<int:folder_id>/', views.folder_detail, name='folder_detail'),
+    # Documents - ADD THIS
+    path('documents/', views.current_documents, name='current_documents'),
+    path('documents/<int:doc_id>/', views.document_detail, name='document_detail'),
 
     
     # API endpoints

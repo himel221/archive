@@ -1,17 +1,636 @@
 {% extends 'archive_app/base.html' %}
 {% load static %}
 
-{% block title %}Settings - Digital Archive{% endblock %}
+{% block title %}Settings - Bank Archive{% endblock %}
 
 {% block content %}
+<style>
+    /* ============================================
+       BANKING THEME VARIABLES
+    ============================================ */
+    :root {
+        --bank-primary: #0a1e3c;
+        --bank-primary-light: #1a3a6b;
+        --bank-secondary: #1a5c9e;
+        --bank-accent: #d4a843;
+        --bank-gold: #c9a84c;
+        --bank-success: #0f8b4a;
+        --bank-danger: #c0392b;
+        --bank-gray-50: #f8f9fc;
+        --bank-gray-100: #eef0f5;
+        --bank-gray-200: #dce0e8;
+        --bank-gray-300: #b8c0cc;
+        --bank-gray-400: #8e96a8;
+        --bank-gray-500: #6b7385;
+        --bank-gray-600: #4a5268;
+        --bank-gray-700: #2c3448;
+        --bank-gray-800: #1a2236;
+        --bank-gray-900: #0a1224;
+        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
+        --bank-shadow-hover: 0 8px 32px rgba(10, 30, 60, 0.12);
+        --bank-radius: 12px;
+        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+    ============================================ */
+    .main-content {
+        padding: 28px 32px 40px;
+        background: var(--bank-gray-50);
+        min-height: 100vh;
+        margin-left: 280px;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* ============================================
+       TOP BAR
+    ============================================ */
+    .bank-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 16px;
+        background: white;
+        padding: 16px 24px;
+        border-radius: var(--bank-radius);
+        box-shadow: var(--bank-shadow);
+        border-left: 4px solid var(--bank-accent);
+    }
+    .bank-topbar .greeting h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+    .bank-topbar .greeting h2 span {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .greeting p {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        margin: 2px 0 0;
+    }
+    .bank-topbar .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .bank-topbar .topbar-actions .date-display {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        background: var(--bank-gray-50);
+        padding: 6px 16px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--bank-gray-200);
+    }
+    .bank-topbar .topbar-actions .date-display i {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .topbar-actions .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--bank-success);
+        background: #e8f5ed;
+        padding: 4px 14px;
+        border-radius: 20px;
+    }
+    .bank-topbar .topbar-actions .status-badge .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bank-success);
+        animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+    .bank-topbar .topbar-actions .notif-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        padding: 4px;
+        color: var(--bank-gray-500);
+        transition: var(--bank-transition);
+    }
+    .bank-topbar .topbar-actions .notif-btn:hover {
+        color: var(--bank-gray-900);
+    }
+    .bank-topbar .topbar-actions .notif-btn .notif-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: var(--bank-danger);
+        color: white;
+        font-size: 10px;
+        font-weight: 700;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+    }
+
+    /* ============================================
+       BREADCRUMB
+    ============================================ */
+    .bank-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        box-shadow: var(--bank-shadow);
+    }
+    .bank-breadcrumb .crumb {
+        color: var(--bank-gray-500);
+        cursor: pointer;
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        transition: var(--bank-transition);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .bank-breadcrumb .crumb:hover {
+        color: var(--bank-secondary);
+        background: #e3edfb;
+    }
+    .bank-breadcrumb .crumb.active {
+        color: var(--bank-gray-900);
+        font-weight: 600;
+        cursor: default;
+        background: transparent;
+    }
+    .bank-breadcrumb .sep {
+        color: var(--bank-gray-300);
+        font-size: 12px;
+    }
+
+    /* ============================================
+       SETTINGS GRID
+    ============================================ */
+    .settings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 24px;
+    }
+
+    .settings-card {
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        box-shadow: var(--bank-shadow);
+        padding: 24px 28px;
+        transition: var(--bank-transition);
+    }
+    .settings-card:hover {
+        box-shadow: var(--bank-shadow-hover);
+    }
+    .settings-card .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--bank-gray-100);
+    }
+    .settings-card .card-header .card-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .settings-card .card-header .card-icon.blue {
+        background: #e3edfb;
+        color: var(--bank-secondary);
+    }
+    .settings-card .card-header .card-icon.green {
+        background: #dcfce7;
+        color: var(--bank-success);
+    }
+    .settings-card .card-header .card-icon.purple {
+        background: #ede9fe;
+        color: #7c3aed;
+    }
+    .settings-card .card-header .card-icon.red {
+        background: #fce8e5;
+        color: var(--bank-danger);
+    }
+    .settings-card .card-header .card-icon.gold {
+        background: #f5efe0;
+        color: var(--bank-gold);
+    }
+    .settings-card .card-header h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+    }
+    .settings-card .card-header p {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        margin: 0;
+    }
+
+    /* ============================================
+       FORM ELEMENTS
+    ============================================ */
+    .form-group {
+        margin-bottom: 16px;
+    }
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--bank-gray-700);
+        margin-bottom: 4px;
+    }
+    .form-group label .required {
+        color: var(--bank-danger);
+    }
+    .form-group .form-control {
+        width: 100%;
+        padding: 9px 14px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+        color: var(--bank-gray-900);
+    }
+    .form-group .form-control:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.08);
+        background: white;
+    }
+    .form-group .form-control:disabled {
+        background: var(--bank-gray-100);
+        cursor: not-allowed;
+    }
+    .form-group .form-hint {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        margin-top: 4px;
+    }
+
+    .btn-primary {
+        padding: 9px 24px;
+        background: var(--bank-secondary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+    .btn-primary:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+
+    .btn-outline {
+        padding: 9px 20px;
+        background: white;
+        border: 1px solid var(--bank-gray-300);
+        border-radius: 8px;
+        color: var(--bank-gray-700);
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+    .btn-outline:hover {
+        border-color: var(--bank-secondary);
+        color: var(--bank-secondary);
+        background: #f8faff;
+    }
+
+    .btn-danger {
+        padding: 9px 24px;
+        background: white;
+        border: 1px solid var(--bank-danger);
+        border-radius: 8px;
+        color: var(--bank-danger);
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+    .btn-danger:hover {
+        background: var(--bank-danger);
+        color: white;
+        box-shadow: 0 4px 16px rgba(192, 57, 43, 0.25);
+    }
+
+    /* ============================================
+       TOGGLE SWITCH
+    ============================================ */
+    .toggle-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--bank-gray-100);
+    }
+    .toggle-container:last-child {
+        border-bottom: none;
+    }
+    .toggle-container .toggle-info {
+        display: flex;
+        flex-direction: column;
+    }
+    .toggle-container .toggle-info .toggle-label {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--bank-gray-800);
+    }
+    .toggle-container .toggle-info .toggle-desc {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+    }
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .toggle-switch .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bank-gray-300);
+        transition: var(--bank-transition);
+        border-radius: 24px;
+    }
+    .toggle-switch .slider::before {
+        content: '';
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: white;
+        transition: var(--bank-transition);
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .toggle-switch input:checked + .slider {
+        background: var(--bank-secondary);
+    }
+    .toggle-switch input:checked + .slider::before {
+        transform: translateX(20px);
+    }
+    .toggle-switch input:disabled + .slider {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* ============================================
+       NOTIFICATION ITEMS
+    ============================================ */
+    .notification-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 12px;
+        background: var(--bank-gray-50);
+        border-radius: 8px;
+        border-left: 3px solid var(--bank-secondary);
+        margin-bottom: 8px;
+        transition: var(--bank-transition);
+    }
+    .notification-item:hover {
+        background: var(--bank-gray-100);
+    }
+    .notification-item .notif-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .notification-item .notif-icon.info {
+        background: #e3edfb;
+        color: var(--bank-secondary);
+    }
+    .notification-item .notif-icon.success {
+        background: #dcfce7;
+        color: var(--bank-success);
+    }
+    .notification-item .notif-icon.warning {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .notification-item .notif-icon.error {
+        background: #fce8e5;
+        color: var(--bank-danger);
+    }
+    .notification-item .notif-content {
+        flex: 1;
+        min-width: 0;
+    }
+    .notification-item .notif-content .notif-message {
+        font-size: 13px;
+        color: var(--bank-gray-800);
+        margin: 0;
+    }
+    .notification-item .notif-content .notif-time {
+        font-size: 11px;
+        color: var(--bank-gray-400);
+        margin: 2px 0 0;
+    }
+    .notification-item .notif-action {
+        flex-shrink: 0;
+    }
+    .notification-item .notif-action .btn-read {
+        padding: 2px 10px;
+        background: none;
+        border: none;
+        color: var(--bank-secondary);
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: var(--bank-transition);
+    }
+    .notification-item .notif-action .btn-read:hover {
+        color: var(--bank-primary-light);
+        text-decoration: underline;
+    }
+
+    /* ============================================
+       EMPTY STATE
+    ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 30px 20px;
+        color: var(--bank-gray-500);
+    }
+    .empty-state i {
+        font-size: 32px;
+        color: var(--bank-gray-300);
+        display: block;
+        margin-bottom: 8px;
+    }
+    .empty-state h4 {
+        font-size: 15px;
+        color: var(--bank-gray-700);
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+    .empty-state p {
+        font-size: 13px;
+        color: var(--bank-gray-400);
+        margin: 0;
+    }
+
+    /* ============================================
+       TOAST
+    ============================================ */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        padding: 14px 24px;
+        background: var(--bank-gray-900);
+        color: white;
+        border-radius: var(--bank-radius);
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 32px rgba(10, 30, 60, 0.2);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10000;
+        max-width: 420px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-left: 4px solid var(--bank-secondary);
+    }
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    .toast i {
+        font-size: 17px;
+    }
+    .toast.success { border-left-color: var(--bank-success); }
+    .toast.error { border-left-color: var(--bank-danger); }
+    .toast.info { border-left-color: var(--bank-secondary); }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 1024px) {
+        .main-content {
+            padding: 20px 20px 30px;
+        }
+        .settings-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 14px 14px 80px;
+            margin-left: 0;
+        }
+        .bank-topbar {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 14px 18px;
+        }
+        .bank-topbar .topbar-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .settings-grid {
+            grid-template-columns: 1fr;
+        }
+        .settings-card {
+            padding: 18px 16px;
+        }
+    }
+    @media (max-width: 480px) {
+        .bank-topbar .topbar-actions .date-display {
+            font-size: 12px;
+            padding: 4px 12px;
+        }
+        .toggle-container {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .toggle-switch {
+            margin-left: auto;
+        }
+    }
+</style>
+
+<!-- ============================================
+     MAIN APP CONTAINER
+============================================ -->
 <div id="mainApp">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="p-6 border-b border-gray-700/50">
             <div class="flex items-center gap-3">
-                <i class="fas fa-archive text-blue-400 text-2xl"></i>
-                <span class="text-white text-xl font-bold">Digital Archive</span>
-                <span class="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">v3</span>
+                <i class="fas fa-university text-blue-400 text-2xl"></i>
+                <span class="text-white text-xl font-bold">Bank Archive</span>
+                <span class="text-[10px] bg-gold-500 text-white px-2 py-0.5 rounded-full" style="background: var(--bank-gold);">v3</span>
             </div>
         </div>
         <nav class="p-3">
@@ -21,16 +640,18 @@
             <a href="/documents/" class="nav-item" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
             </a>
+            <a href="/folders/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder w-5 text-center"></i> <span>User Folders</span>
+            </a>
             <a href="/upload/" class="nav-item" data-page="upload">
                 <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
             </a>
-            <a href="/parameter/" class="nav-item " data-page="parameter">
+            <a href="/parameter/" class="nav-item" data-page="parameter">
                 <i class="fas fa-sliders-h w-5 text-center"></i> <span>Parameter</span>
             </a>
             <a href="/settings/" class="nav-item active" data-page="settings">
                 <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
             </a>
-
         </nav>
         <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
             <div class="flex items-center gap-3">
@@ -39,7 +660,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@archive.org' }}</p>
+                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@bankarchive.com' }}</p>
                 </div>
                 <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
                     <i class="fas fa-sign-out-alt"></i>
@@ -56,123 +677,287 @@
         <a href="/settings/" class="active" data-page="settings"><i class="fas fa-cog"></i></a>
     </div>
 
-    <!-- Main Content -->
+    <!-- ============================================
+         MAIN CONTENT - BANK STYLE
+    ============================================ -->
     <main class="main-content" id="mainContent">
-        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-            <div class="flex items-center gap-4">
-                <button id="menuToggle" class="md:hidden text-gray-600 text-2xl">
-                    <i class="fas fa-bars"></i>
+
+        <!-- ===== TOP BAR ===== -->
+        <div class="bank-topbar">
+            <div class="greeting">
+                <h2>⚙️ <span>{{ user.get_full_name|default:user.username }}</span> · Settings</h2>
+                <p>Manage your account preferences and system configurations</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="date-display">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <div class="status-badge">
+                    <span class="dot"></span>
+                    System Online
+                </div>
+                <button class="notif-btn" id="notifBtn">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="notif-badge">{{ notifications.count|default:0 }}</span>
                 </button>
-                <h1 class="text-2xl font-bold text-gray-800">Settings</h1>
             </div>
         </div>
 
-        <div class="breadcrumb">
-            <span onclick="window.location.href='/dashboard/'">Dashboard</span>
-            <span> › </span>
-            <span class="active">Settings</span>
+        <!-- ===== BREADCRUMB ===== -->
+        <div class="bank-breadcrumb">
+            <span class="crumb" onclick="window.location.href='/dashboard/'">
+                <i class="fas fa-th-large"></i> Dashboard
+            </span>
+            <span class="sep">›</span>
+            <span class="crumb active">
+                <i class="fas fa-cog"></i> Settings
+            </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- ===== SETTINGS GRID ===== -->
+        <div class="settings-grid">
+
             <!-- Profile Settings -->
-            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">
-                    <i class="fas fa-user text-blue-500 mr-2"></i> Profile Settings
-                </h2>
-                <form method="POST">
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-icon blue">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3>Profile Settings</h3>
+                        <p>Update your personal information</p>
+                    </div>
+                </div>
+                <form method="POST" action="/settings/">
                     {% csrf_token %}
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                        <input type="text" value="{{ user.get_full_name|default:user.username }}" 
-                               class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    <div class="form-group">
+                        <label>Full Name <span class="required">*</span></label>
+                        <input type="text" name="first_name" value="{{ user.get_full_name|default:user.username }}" 
+                               class="form-control" placeholder="Enter your full name">
                     </div>
-                    <div class="mb-3">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <input type="email" value="{{ user.email|default:'user@archive.org' }}" 
-                               class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    <div class="form-group">
+                        <label>Email Address <span class="required">*</span></label>
+                        <input type="email" name="email" value="{{ user.email|default:'user@bankarchive.com' }}" 
+                               class="form-control" placeholder="Enter your email">
                     </div>
-                    <button type="submit" class="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
-                        <i class="fas fa-save mr-1"></i> Update Profile
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" value="{{ user.username }}" class="form-control" disabled>
+                        <div class="form-hint">Username cannot be changed</div>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Update Profile
                     </button>
                 </form>
             </div>
 
-            <!-- Notifications -->
-            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">
-                    <i class="fas fa-bell text-blue-500 mr-2"></i> Notifications
-                </h2>
-                <div class="space-y-3">
-                    {% for notification in notifications %}
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div>
-                            <p class="text-sm text-gray-700">{{ notification.message }}</p>
-                            <p class="text-xs text-gray-400">{{ notification.created_at|date:"d M Y H:i" }}</p>
+            <!-- Security Settings -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-icon red">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <h3>Security</h3>
+                        <p>Manage your account security</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <button onclick="showToast('🔑 Password change functionality coming soon', 'info')" 
+                            class="btn-outline" style="width: 100%;">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Two-Factor Authentication</label>
+                    <div class="toggle-container" style="border-bottom: none; padding: 4px 0;">
+                        <div class="toggle-info">
+                            <span class="toggle-label">Enable 2FA</span>
+                            <span class="toggle-desc">Add an extra layer of security</span>
                         </div>
-                        <button onclick="markAsRead({{ notification.id }})" 
-                                class="text-xs text-blue-500 hover:text-blue-700">
-                            Mark as read
-                        </button>
+                        <label class="toggle-switch">
+                            <input type="checkbox" disabled>
+                            <span class="slider"></span>
+                        </label>
                     </div>
-                    {% empty %}
-                    <div class="text-center py-8 text-gray-500">
-                        <i class="fas fa-bell-slash text-4xl text-gray-300 mb-3"></i>
-                        <p>No notifications</p>
-                    </div>
-                    {% endfor %}
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Session Management</label>
+                    <button onclick="showToast('🔄 Session refreshed successfully', 'success')" 
+                            class="btn-outline" style="width: 100%;">
+                        <i class="fas fa-sync-alt"></i> Refresh Session
+                    </button>
                 </div>
             </div>
 
-            <!-- System Settings -->
-            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">
-                    <i class="fas fa-cog text-blue-500 mr-2"></i> System Settings
-                </h2>
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-700">Dark Mode</span>
-                        <button class="relative inline-flex items-center h-6 rounded-full w-11 bg-gray-200 transition-colors focus:outline-none">
-                            <span class="translate-x-0 inline-block w-4 h-4 transform bg-white rounded-full transition-transform"></span>
-                        </button>
+            <!-- Notifications -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-icon gold">
+                        <i class="fas fa-bell"></i>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-700">Email Notifications</span>
-                        <button class="relative inline-flex items-center h-6 rounded-full w-11 bg-blue-500 transition-colors focus:outline-none">
-                            <span class="translate-x-6 inline-block w-4 h-4 transform bg-white rounded-full transition-transform"></span>
-                        </button>
+                    <div>
+                        <h3>Notifications</h3>
+                        <p>{{ notifications|length|default:0 }} unread notifications</p>
                     </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-700">Auto-backup</span>
-                        <button class="relative inline-flex items-center h-6 rounded-full w-11 bg-blue-500 transition-colors focus:outline-none">
-                            <span class="translate-x-6 inline-block w-4 h-4 transform bg-white rounded-full transition-transform"></span>
-                        </button>
+                </div>
+                <div style="max-height: 300px; overflow-y: auto;">
+                    {% if notifications %}
+                        {% for notification in notifications %}
+                        <div class="notification-item">
+                            <div class="notif-icon {% if notification.notification_type == 'success' %}success{% elif notification.notification_type == 'warning' %}warning{% elif notification.notification_type == 'error' %}error{% else %}info{% endif %}">
+                                <i class="fas {% if notification.notification_type == 'success' %}fa-check-circle{% elif notification.notification_type == 'warning' %}fa-exclamation-triangle{% elif notification.notification_type == 'error' %}fa-times-circle{% else %}fa-info-circle{% endif %}"></i>
+                            </div>
+                            <div class="notif-content">
+                                <p class="notif-message">{{ notification.message }}</p>
+                                <p class="notif-time">{{ notification.created_at|date:"d M Y, h:i A" }}</p>
+                            </div>
+                            <div class="notif-action">
+                                <button onclick="markAsRead({{ notification.id }})" class="btn-read">
+                                    Mark read
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <h4>No Notifications</h4>
+                            <p>You're all caught up!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Preferences -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-icon purple">
+                        <i class="fas fa-sliders-h"></i>
                     </div>
+                    <div>
+                        <h3>Preferences</h3>
+                        <p>Customize your experience</p>
+                    </div>
+                </div>
+                <div class="toggle-container">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Dark Mode</span>
+                        <span class="toggle-desc">Switch to dark theme</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Email Notifications</span>
+                        <span class="toggle-desc">Receive email updates</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Auto-backup</span>
+                        <span class="toggle-desc">Automatically backup documents</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container" style="border-bottom: none;">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Compact View</span>
+                        <span class="toggle-desc">Show more items per page</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
                 </div>
             </div>
 
             <!-- Account Actions -->
-            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">
-                    <i class="fas fa-shield-alt text-blue-500 mr-2"></i> Account Actions
-                </h2>
-                <div class="space-y-3">
-                    <button onclick="showToast('🔑 Password change functionality coming soon', 'info')" 
-                            class="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition text-sm">
-                        <i class="fas fa-key mr-1"></i> Change Password
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-icon red">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <h3>Account Actions</h3>
+                        <p>Danger zone - proceed with caution</p>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button onclick="if(confirm('Are you sure you want to delete your account? This action cannot be undone.')) showToast('⚠️ Account deletion requested. Please contact support.', 'error')" 
+                            class="btn-danger">
+                        <i class="fas fa-trash"></i> Delete Account
                     </button>
-                    <button onclick="if(confirm('Are you sure you want to delete your account?')) showToast('⚠️ Account deletion requested', 'error')" 
-                            class="w-full px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition text-sm">
-                        <i class="fas fa-trash mr-1"></i> Delete Account
-                    </button>
-                    <a href="/logout/" class="block w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-sm text-center">
-                        <i class="fas fa-sign-out-alt mr-1"></i> Sign Out
+                </div>
+                <div class="form-group">
+                    <a href="/logout/" class="btn-outline" style="width: 100%; justify-content: center; text-decoration: none; display: flex;">
+                        <i class="fas fa-sign-out-alt"></i> Sign Out
                     </a>
                 </div>
+                <div style="margin-top: 12px; padding: 12px; background: #fce8e5; border-radius: 8px; border-left: 3px solid var(--bank-danger);">
+                    <p style="margin: 0; font-size: 12px; color: var(--bank-danger);">
+                        <i class="fas fa-info-circle mr-1"></i> 
+                        Account deletion is permanent and cannot be undone.
+                    </p>
+                </div>
             </div>
+
+            <!-- System Info -->
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="card-icon green">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div>
+                        <h3>System Information</h3>
+                        <p>About this application</p>
+                    </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bank-gray-100);">
+                        <span style="font-size: 13px; color: var(--bank-gray-500);">Version</span>
+                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">v3.0.0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bank-gray-100);">
+                        <span style="font-size: 13px; color: var(--bank-gray-500);">Database</span>
+                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">SQLite</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bank-gray-100);">
+                        <span style="font-size: 13px; color: var(--bank-gray-500);">User Since</span>
+                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">{{ user.date_joined|date:"d M Y"|default:'N/A' }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 6px 0;">
+                        <span style="font-size: 13px; color: var(--bank-gray-500);">Storage Used</span>
+                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">0 MB</span>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; padding: 10px; background: var(--bank-gray-50); border-radius: 8px; text-align: center;">
+                    <p style="margin: 0; font-size: 12px; color: var(--bank-gray-500);">
+                        <i class="fas fa-shield-alt mr-1" style="color: var(--bank-secondary);"></i> 
+                        Secured with Django Security
+                    </p>
+                </div>
+            </div>
+
         </div>
 
-        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
-            <i class="fas fa-lock text-gray-300 mr-1"></i> Digital Archive System &middot; Secured &middot; v3.0
+        <!-- Footer -->
+        <div class="mt-10 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
+            <i class="fas fa-shield-alt text-gray-300 mr-1"></i> 
+            Bank Digital Archive System &middot; Secured &middot; v3.0 &middot; 
+            <span class="text-gray-300">Compliant with financial regulations</span>
         </div>
     </main>
 </div>
@@ -183,37 +968,98 @@
 
 {% block extra_js %}
 <script>
-    // Mobile menu toggle
-    document.getElementById('menuToggle').addEventListener('click', function() {
-        document.getElementById('sidebar').classList.toggle('open');
-    });
+    // ============================================================
+    // SET CURRENT DATE
+    // ============================================================
+    (function setDate() {
+        var now = new Date();
+        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        var dateEl = document.getElementById('currentDate');
+        if (dateEl) {
+            dateEl.textContent = now.toLocaleDateString('en-US', options);
+        }
+    })();
 
-    // Toast function
+    // ============================================================
+    // TOAST FUNCTION
+    // ============================================================
+    var toastTimer = null;
     function showToast(msg, type) {
-        const toast = document.getElementById('toast');
-        toast.textContent = msg;
+        var toast = document.getElementById('toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+        }
+        toast.innerHTML = msg;
         toast.className = 'toast';
-        toast.style.borderLeft = type === 'success' ? '4px solid #22c55e' : 
-                               type === 'error' ? '4px solid #ef4444' : '4px solid #3b82f6';
+        if (type === 'success') toast.classList.add('success');
+        else if (type === 'error') toast.classList.add('error');
+        else toast.classList.add('info');
         toast.classList.add('show');
-        clearTimeout(toast._timer);
-        toast._timer = setTimeout(function() {
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
             toast.classList.remove('show');
-        }, 3500);
+        }, 4000);
     }
 
-    // Mark notification as read
+    // ============================================================
+    // MARK NOTIFICATION AS READ
+    // ============================================================
     function markAsRead(notificationId) {
         fetch('/api/notification/' + notificationId + '/read/')
-            .then(response => response.json())
-            .then(data => {
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
                 if (data.status === 'success') {
                     showToast('✅ Notification marked as read', 'success');
                     setTimeout(function() {
                         window.location.reload();
                     }, 1000);
                 }
+            })
+            .catch(function(error) {
+                showToast('❌ Error marking notification as read', 'error');
             });
     }
+
+    // ============================================================
+    // DARK MODE TOGGLE
+    // ============================================================
+    function toggleDarkMode() {
+        var isChecked = document.getElementById('darkModeToggle').checked;
+        if (isChecked) {
+            document.body.classList.add('dark-mode');
+            showToast('🌙 Dark mode enabled', 'info');
+        } else {
+            document.body.classList.remove('dark-mode');
+            showToast('☀️ Light mode enabled', 'info');
+        }
+    }
+
+    // ============================================================
+    // MOBILE MENU
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var menuToggle = document.getElementById('menuToggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function() {
+                var sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    sidebar.classList.toggle('open');
+                }
+            });
+        }
+
+        // Notification button
+        var notifBtn = document.getElementById('notifBtn');
+        if (notifBtn) {
+            notifBtn.addEventListener('click', function() {
+                showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
+            });
+        }
+
+        console.log('⚙️ Settings page loaded successfully');
+    });
 </script>
 {% endblock %}

@@ -1,17 +1,691 @@
 {% extends 'archive_app/base.html' %}
 {% load static %}
 
-{% block title %}Parameter Settings - Digital Archive{% endblock %}
+{% block title %}Parameter Settings - Bank Archive{% endblock %}
 
 {% block content %}
+<style>
+    /* ============================================
+       BANKING THEME VARIABLES
+    ============================================ */
+    :root {
+        --bank-primary: #0a1e3c;
+        --bank-primary-light: #1a3a6b;
+        --bank-secondary: #1a5c9e;
+        --bank-accent: #d4a843;
+        --bank-gold: #c9a84c;
+        --bank-success: #0f8b4a;
+        --bank-danger: #c0392b;
+        --bank-gray-50: #f8f9fc;
+        --bank-gray-100: #eef0f5;
+        --bank-gray-200: #dce0e8;
+        --bank-gray-300: #b8c0cc;
+        --bank-gray-400: #8e96a8;
+        --bank-gray-500: #6b7385;
+        --bank-gray-600: #4a5268;
+        --bank-gray-700: #2c3448;
+        --bank-gray-800: #1a2236;
+        --bank-gray-900: #0a1224;
+        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
+        --bank-shadow-hover: 0 8px 32px rgba(10, 30, 60, 0.12);
+        --bank-radius: 12px;
+        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+    ============================================ */
+    .main-content {
+        padding: 28px 32px 40px;
+        background: var(--bank-gray-50);
+        min-height: 100vh;
+        margin-left: 280px;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* ============================================
+       TOP BAR
+    ============================================ */
+    .bank-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 16px;
+        background: white;
+        padding: 16px 24px;
+        border-radius: var(--bank-radius);
+        box-shadow: var(--bank-shadow);
+        border-left: 4px solid var(--bank-accent);
+    }
+    .bank-topbar .greeting h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+    .bank-topbar .greeting h2 span {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .greeting p {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        margin: 2px 0 0;
+    }
+    .bank-topbar .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .bank-topbar .topbar-actions .date-display {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        background: var(--bank-gray-50);
+        padding: 6px 16px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--bank-gray-200);
+    }
+    .bank-topbar .topbar-actions .date-display i {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .topbar-actions .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--bank-success);
+        background: #e8f5ed;
+        padding: 4px 14px;
+        border-radius: 20px;
+    }
+    .bank-topbar .topbar-actions .status-badge .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bank-success);
+        animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+    .bank-topbar .topbar-actions .notif-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        padding: 4px;
+        color: var(--bank-gray-500);
+        transition: var(--bank-transition);
+    }
+    .bank-topbar .topbar-actions .notif-btn:hover {
+        color: var(--bank-gray-900);
+    }
+    .bank-topbar .topbar-actions .notif-btn .notif-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: var(--bank-danger);
+        color: white;
+        font-size: 10px;
+        font-weight: 700;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+    }
+
+    /* ============================================
+       BREADCRUMB
+    ============================================ */
+    .bank-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        box-shadow: var(--bank-shadow);
+    }
+    .bank-breadcrumb .crumb {
+        color: var(--bank-gray-500);
+        cursor: pointer;
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        transition: var(--bank-transition);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .bank-breadcrumb .crumb:hover {
+        color: var(--bank-secondary);
+        background: #e3edfb;
+    }
+    .bank-breadcrumb .crumb.active {
+        color: var(--bank-gray-900);
+        font-weight: 600;
+        cursor: default;
+        background: transparent;
+    }
+    .bank-breadcrumb .crumb.active:hover {
+        background: transparent;
+    }
+    .bank-breadcrumb .sep {
+        color: var(--bank-gray-300);
+        font-size: 12px;
+    }
+
+    /* ============================================
+       SUBMENU TABS
+    ============================================ */
+    .tabs-container {
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        box-shadow: var(--bank-shadow);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .tabs-container .tabs-nav {
+        display: flex;
+        border-bottom: 1px solid var(--bank-gray-200);
+        overflow-x: auto;
+        background: var(--bank-gray-50);
+        padding: 0 4px;
+    }
+    .tabs-container .tabs-nav .tab-item {
+        padding: 14px 24px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--bank-gray-500);
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        background: transparent;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+    }
+    .tabs-container .tabs-nav .tab-item:hover {
+        color: var(--bank-gray-700);
+        background: var(--bank-gray-50);
+    }
+    .tabs-container .tabs-nav .tab-item.active {
+        color: var(--bank-secondary);
+        border-bottom-color: var(--bank-secondary);
+        background: white;
+    }
+    .tabs-container .tabs-nav .tab-item i {
+        font-size: 16px;
+    }
+    .tabs-container .tabs-nav .tab-item .tab-badge {
+        background: var(--bank-gray-200);
+        color: var(--bank-gray-600);
+        font-size: 11px;
+        padding: 1px 10px;
+        border-radius: 12px;
+        font-weight: 600;
+        margin-left: 4px;
+    }
+    .tabs-container .tabs-nav .tab-item.active .tab-badge {
+        background: #e3edfb;
+        color: var(--bank-secondary);
+    }
+
+    /* ============================================
+       CONTENT CARD
+    ============================================ */
+    .content-card {
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        box-shadow: var(--bank-shadow);
+        padding: 28px 30px;
+        margin-bottom: 24px;
+    }
+    .content-card .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .content-card .card-header h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .content-card .card-header h3 i {
+        color: var(--bank-secondary);
+    }
+    .content-card .card-header .header-count {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        background: var(--bank-gray-100);
+        padding: 2px 14px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    /* ============================================
+       ADD FORM
+    ============================================ */
+    .add-form {
+        background: var(--bank-gray-50);
+        border: 1px solid var(--bank-gray-200);
+        border-radius: var(--bank-radius);
+        padding: 18px 20px;
+        margin-bottom: 20px;
+    }
+    .add-form .form-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .add-form .form-row .form-group {
+        flex: 1;
+        min-width: 180px;
+    }
+    .add-form .form-row .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--bank-gray-600);
+        margin-bottom: 4px;
+    }
+    .add-form .form-row .form-group input,
+    .add-form .form-row .form-group select {
+        width: 100%;
+        padding: 8px 14px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: white;
+        color: var(--bank-gray-900);
+    }
+    .add-form .form-row .form-group input:focus,
+    .add-form .form-row .form-group select:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.08);
+    }
+    .add-form .form-row .btn-submit {
+        padding: 8px 24px;
+        background: var(--bank-secondary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        white-space: nowrap;
+    }
+    .add-form .form-row .btn-submit:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+
+    /* ============================================
+       ITEM GRID
+    ============================================ */
+    .item-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 14px;
+    }
+    .item-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: var(--bank-gray-50);
+        border: 1px solid var(--bank-gray-200);
+        border-radius: var(--bank-radius);
+        transition: var(--bank-transition);
+    }
+    .item-card:hover {
+        border-color: var(--bank-secondary);
+        background: #f8faff;
+        box-shadow: var(--bank-shadow);
+    }
+    .item-card .item-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+    .item-card .item-info .item-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    .item-card .item-info .item-icon.file-type {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+    .item-card .item-info .item-icon.department {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+    .item-card .item-info .item-icon.category {
+        background: #ede9fe;
+        color: #7c3aed;
+    }
+    .item-card .item-info .item-icon.folder {
+        background: #fef3c7;
+        color: #d97706;
+    }
+    .item-card .item-info .item-name {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--bank-gray-800);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .item-card .item-info .item-sub {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        display: block;
+    }
+    .item-card .item-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .item-card .item-actions .btn-delete {
+        padding: 4px 8px;
+        background: none;
+        border: none;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        border-radius: 6px;
+        transition: var(--bank-transition);
+        font-size: 14px;
+    }
+    .item-card .item-actions .btn-delete:hover {
+        color: var(--bank-danger);
+        background: #fce8e5;
+    }
+    .item-card .item-actions .btn-edit {
+        padding: 4px 8px;
+        background: none;
+        border: none;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        border-radius: 6px;
+        transition: var(--bank-transition);
+        font-size: 14px;
+    }
+    .item-card .item-actions .btn-edit:hover {
+        color: var(--bank-secondary);
+        background: #e3edfb;
+    }
+
+    /* ============================================
+       EMPTY STATE
+    ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--bank-gray-500);
+    }
+    .empty-state i {
+        font-size: 40px;
+        color: var(--bank-gray-300);
+        display: block;
+        margin-bottom: 12px;
+    }
+    .empty-state h4 {
+        font-size: 16px;
+        color: var(--bank-gray-700);
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+    .empty-state p {
+        font-size: 14px;
+        color: var(--bank-gray-400);
+        margin: 0;
+    }
+
+    /* ============================================
+       MESSAGES / ALERTS
+    ============================================ */
+    .alert {
+        padding: 12px 18px;
+        border-radius: var(--bank-radius);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        border: 1px solid transparent;
+    }
+    .alert-success {
+        background: #e4f3ea;
+        border-color: #a8d5ba;
+        color: var(--bank-success);
+    }
+    .alert-error {
+        background: #fce8e5;
+        border-color: #f5b7b1;
+        color: var(--bank-danger);
+    }
+    .alert-info {
+        background: #e3edfb;
+        border-color: #b8d4f0;
+        color: var(--bank-secondary);
+    }
+    .alert .alert-icon {
+        font-size: 18px;
+    }
+    .alert .alert-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        color: inherit;
+        opacity: 0.6;
+        padding: 0 4px;
+    }
+    .alert .alert-close:hover {
+        opacity: 1;
+    }
+
+    /* ============================================
+       TOAST
+    ============================================ */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        padding: 14px 24px;
+        background: var(--bank-gray-900);
+        color: white;
+        border-radius: var(--bank-radius);
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 32px rgba(10, 30, 60, 0.2);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10000;
+        max-width: 420px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-left: 4px solid var(--bank-secondary);
+    }
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    .toast i {
+        font-size: 17px;
+    }
+    .toast.success { border-left-color: var(--bank-success); }
+    .toast.error { border-left-color: var(--bank-danger); }
+    .toast.info { border-left-color: var(--bank-secondary); }
+
+    /* ============================================
+       INFO BOX
+    ============================================ */
+    .info-box {
+        margin-top: 20px;
+        padding: 16px 20px;
+        background: #e3edfb;
+        border-radius: var(--bank-radius);
+        border-left: 4px solid var(--bank-secondary);
+    }
+    .info-box .info-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .info-box .info-content i {
+        color: var(--bank-secondary);
+        font-size: 20px;
+        margin-top: 2px;
+    }
+    .info-box .info-content .info-title {
+        margin: 0;
+        font-size: 14px;
+        color: var(--bank-gray-700);
+        font-weight: 500;
+    }
+    .info-box .info-content .info-text {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--bank-gray-600);
+    }
+    .info-box .info-content .info-text strong {
+        color: var(--bank-secondary);
+    }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 1024px) {
+        .main-content {
+            padding: 20px 20px 30px;
+        }
+        .content-card {
+            padding: 20px;
+        }
+        .item-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        }
+    }
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 14px 14px 80px;
+            margin-left: 0;
+        }
+        .bank-topbar {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 14px 18px;
+        }
+        .bank-topbar .topbar-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .tabs-container .tabs-nav .tab-item {
+            padding: 10px 16px;
+            font-size: 13px;
+        }
+        .tabs-container .tabs-nav .tab-item .tab-badge {
+            display: none;
+        }
+        .content-card {
+            padding: 16px;
+        }
+        .content-card .card-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .add-form .form-row {
+            flex-direction: column;
+        }
+        .add-form .form-row .form-group {
+            width: 100%;
+            min-width: unset;
+        }
+        .add-form .form-row .btn-submit {
+            width: 100%;
+            justify-content: center;
+            margin-top: 4px;
+        }
+        .item-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 480px) {
+        .bank-topbar .topbar-actions .date-display {
+            font-size: 12px;
+            padding: 4px 12px;
+        }
+        .tabs-container .tabs-nav .tab-item {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+        .tabs-container .tabs-nav .tab-item i {
+            font-size: 14px;
+        }
+    }
+</style>
+
+<!-- ============================================
+     MAIN APP CONTAINER
+============================================ -->
 <div id="mainApp">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="p-6 border-b border-gray-700/50">
             <div class="flex items-center gap-3">
-                <i class="fas fa-archive text-blue-400 text-2xl"></i>
-                <span class="text-white text-xl font-bold">Digital Archive</span>
-                <span class="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">v3</span>
+                <i class="fas fa-university text-blue-400 text-2xl"></i>
+                <span class="text-white text-xl font-bold">Bank Archive</span>
+                <span class="text-[10px] bg-gold-500 text-white px-2 py-0.5 rounded-full" style="background: var(--bank-gold);">v3</span>
             </div>
         </div>
         <nav class="p-3">
@@ -20,6 +694,9 @@
             </a>
             <a href="/documents/" class="nav-item" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
+            </a>
+            <a href="/folders/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder"></i> <span>User Folders</span>
             </a>
             <a href="/upload/" class="nav-item" data-page="upload">
                 <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
@@ -38,7 +715,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@archive.org' }}</p>
+                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@bankarchive.com' }}</p>
                 </div>
                 <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
                     <i class="fas fa-sign-out-alt"></i>
@@ -56,223 +733,410 @@
         <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
     </div>
 
-    <!-- Main Content -->
+    <!-- ============================================
+         MAIN CONTENT - BANK STYLE
+    ============================================ -->
     <main class="main-content" id="mainContent">
-        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-            <div class="flex items-center gap-4">
-                <button id="menuToggle" class="md:hidden text-gray-600 text-2xl">
-                    <i class="fas fa-bars"></i>
+
+        <!-- ===== TOP BAR ===== -->
+        <div class="bank-topbar">
+            <div class="greeting">
+                <h2>⚙️ <span>{{ user.get_full_name|default:user.username }}</span> · Parameter Settings</h2>
+                <p>Manage system configurations and document parameters</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="date-display">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <div class="status-badge">
+                    <span class="dot"></span>
+                    System Online
+                </div>
+                <button class="notif-btn" id="notifBtn">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="notif-badge">{{ notifications.count|default:0 }}</span>
                 </button>
-                <h1 class="text-2xl font-bold text-gray-800">
-                    <i class="fas {{ page_icon|default:'fa-sliders-h' }} text-blue-500 mr-2"></i>
-                    {{ page_title|default:'Parameter Settings' }}
-                </h1>
             </div>
         </div>
 
-        <div class="breadcrumb">
-            <span onclick="window.location.href='/dashboard/'">Dashboard</span>
-            <span> › </span>
-            <span class="active">Parameter</span>
+        <!-- ===== BREADCRUMB ===== -->
+        <div class="bank-breadcrumb">
+            <span class="crumb" onclick="window.location.href='/dashboard/'">
+                <i class="fas fa-th-large"></i> Dashboard
+            </span>
+            <span class="sep">›</span>
+            <span class="crumb active">
+                <i class="fas fa-sliders-h"></i> Parameter
+            </span>
         </div>
 
-        <!-- Submenu Tabs -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-            <div class="border-b border-gray-200">
-                <nav class="flex -mb-px" aria-label="Tabs">
-                    <a href="/parameter/?submenu=file_type" 
-                       class="{% if active_submenu == 'file_type' %}border-blue-500 text-blue-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
-                        <i class="fas fa-file-alt mr-2"></i> File Type
-                    </a>
-                    <a href="/parameter/?submenu=department" 
-                       class="{% if active_submenu == 'department' %}border-blue-500 text-blue-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
-                        <i class="fas fa-building mr-2"></i> Department
-                    </a>
-                    <a href="/parameter/?submenu=category" 
-                       class="{% if active_submenu == 'category' %}border-blue-500 text-blue-600{% else %}border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300{% endif %} whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
-                        <i class="fas fa-tags mr-2"></i> Documents Category
-                    </a>
-                </nav>
-            </div>
-        </div>
-
-        <!-- Messages -->
+        <!-- ===== MESSAGES ===== -->
         {% if messages %}
             {% for message in messages %}
-                <div class="{% if message.tags == 'error' %}bg-red-100 border-red-400 text-red-700{% else %}bg-green-100 border-green-400 text-green-700{% endif %} border px-4 py-3 rounded mb-4">
+                <div class="alert alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                    <span class="alert-icon">
+                        {% if message.tags == 'error' %}
+                            <i class="fas fa-exclamation-circle"></i>
+                        {% else %}
+                            <i class="fas fa-check-circle"></i>
+                        {% endif %}
+                    </span>
                     {{ message }}
+                    <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
                 </div>
             {% endfor %}
         {% endif %}
 
-        <!-- Content based on active submenu -->
-        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-            {% if active_submenu == 'file_type' %}
-                <!-- File Type Management -->
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold text-gray-800">
-                        <i class="fas fa-file-alt text-blue-500 mr-2"></i> File Type Management
-                    </h2>
-                </div>
-                
-                <!-- Add File Type Form -->
-                <form method="POST" action="/parameter/add-file-type/" class="mb-6">
-                    {% csrf_token %}
-                    <div class="flex gap-3">
-                        <input type="text" name="file_type" placeholder="Enter file type (e.g., PDF)" 
-                               class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                        <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm whitespace-nowrap">
-                            <i class="fas fa-plus mr-1"></i> Add File Type
-                        </button>
-                    </div>
-                </form>
+        <!-- ===== TABS ===== -->
+        <div class="tabs-container">
+            <div class="tabs-nav">
+                <a href="/parameter/?submenu=file_type" 
+                   class="tab-item {% if active_submenu == 'file_type' %}active{% endif %}">
+                    <i class="fas fa-file-alt"></i> File Type
+                    <span class="tab-badge">{{ file_types|length|default:0 }}</span>
+                </a>
+                <a href="/parameter/?submenu=department" 
+                   class="tab-item {% if active_submenu == 'department' %}active{% endif %}">
+                    <i class="fas fa-building"></i> Department
+                    <span class="tab-badge">{{ departments|length|default:0 }}</span>
+                </a>
+                <a href="/parameter/?submenu=category" 
+                   class="tab-item {% if active_submenu == 'category' %}active{% endif %}">
+                    <i class="fas fa-tags"></i> Category
+                    <span class="tab-badge">{{ categories|length|default:0 }}</span>
+                </a>
+                <a href="/parameter/?submenu=folder" 
+                   class="tab-item {% if active_submenu == 'folder' %}active{% endif %}">
+                    <i class="fas fa-folder"></i> Folders
+                    <span class="tab-badge">{{ folders|length|default:0 }}</span>
+                </a>
+            </div>
+        </div>
 
-                <!-- File Type List -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {% for file_type in file_types %}
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-                        <span class="text-sm font-medium text-gray-700">
-                            <i class="fas fa-file text-blue-400 mr-2"></i> {{ file_type.name }}
-                        </span>
+        <!-- ============================================
+             FILE TYPE TAB
+        ============================================ -->
+        {% if active_submenu == 'file_type' %}
+        <div class="content-card">
+            <div class="card-header">
+                <h3><i class="fas fa-file-alt"></i> File Type Management</h3>
+                <span class="header-count">{{ file_types|length|default:0 }} types</span>
+            </div>
+
+            <!-- Add Form -->
+            <form method="POST" action="/parameter/add-file-type/" class="add-form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>File Type Name <span style="color: var(--bank-danger);">*</span></label>
+                        <input type="text" name="file_type" placeholder="e.g., PDF, DOCX, JPG" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Icon</label>
+                        <select name="icon">
+                            <option value="fa-file-pdf">PDF</option>
+                            <option value="fa-file-word">Word</option>
+                            <option value="fa-file-excel">Excel</option>
+                            <option value="fa-file-powerpoint">PowerPoint</option>
+                            <option value="fa-file-image">Image</option>
+                            <option value="fa-file-video">Video</option>
+                            <option value="fa-file-audio">Audio</option>
+                            <option value="fa-file-alt">Document</option>
+                            <option value="fa-file">Generic</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-plus"></i> Add File Type
+                    </button>
+                </div>
+            </form>
+
+            <!-- List -->
+            {% if file_types %}
+            <div class="item-grid">
+                {% for file_type in file_types %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-icon file-type">
+                            <i class="fas {{ file_type.icon|default:'fa-file' }}"></i>
+                        </div>
+                        <div>
+                            <span class="item-name">{{ file_type.name }}</span>
+                            <span class="item-sub">{{ file_type.extension|default:'' }}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
                         <form method="POST" action="/parameter/delete-file-type/{{ file_type.id }}/" 
                               onsubmit="return confirm('Are you sure you want to delete "{{ file_type.name }}"?')">
                             {% csrf_token %}
-                            <button type="submit" class="text-red-400 hover:text-red-600 text-sm">
+                            <button type="submit" class="btn-delete" title="Delete">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
                     </div>
-                    {% empty %}
-                    <div class="col-span-full text-center py-8 text-gray-500">
-                        <i class="fas fa-file-alt text-4xl text-gray-300 mb-3"></i>
-                        <p>No file types added yet</p>
-                    </div>
-                    {% endfor %}
                 </div>
-
-            {% elif active_submenu == 'department' %}
-                <!-- Department Management -->
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold text-gray-800">
-                        <i class="fas fa-building text-blue-500 mr-2"></i> Department Management
-                    </h2>
-                </div>
-                
-                <!-- Add Department Form -->
-                <form method="POST" action="/parameter/add-department/" class="mb-6">
-                    {% csrf_token %}
-                    <div class="flex gap-3">
-                        <input type="text" name="department" placeholder="Enter department name" 
-                               class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                        <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm whitespace-nowrap">
-                            <i class="fas fa-plus mr-1"></i> Add Department
-                        </button>
-                    </div>
-                </form>
-
-                <!-- Department List - IMPORTANT: Using dept.id -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {% for dept in departments %}
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-                        <span class="text-sm font-medium text-gray-700">
-                            <i class="fas fa-building text-green-400 mr-2"></i> {{ dept.name }}
-                            {% if dept.code %}
-                            <span class="text-xs text-gray-400 ml-1">({{ dept.code }})</span>
-                            {% endif %}
-                        </span>
-                        <form method="POST" action="/parameter/delete-department/{{ dept.id }}/" 
-                              onsubmit="return confirm('Are you sure you want to delete "{{ dept.name }}"?')">
-                            {% csrf_token %}
-                            <button type="submit" class="text-red-400 hover:text-red-600 text-sm">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
-                    </div>
-                    {% empty %}
-                    <div class="col-span-full text-center py-8 text-gray-500">
-                        <i class="fas fa-building text-4xl text-gray-300 mb-3"></i>
-                        <p>No departments added yet</p>
-                    </div>
-                    {% endfor %}
-                </div>
-
-            {% elif active_submenu == 'category' %}
-                <!-- Document Category Management -->
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-semibold text-gray-800">
-                        <i class="fas fa-tags text-blue-500 mr-2"></i> Document Category Management
-                    </h2>
-                </div>
-                
-                <!-- Add Category Form -->
-                <form method="POST" action="/parameter/add-category/" class="mb-6">
-                    {% csrf_token %}
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        <div>
-                            <input type="text" name="category_name" placeholder="Category name" 
-                                   class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                        </div>
-                        <div>
-                            <select name="category_icon" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                                <option value="fa-tag">Tag</option>
-                                <option value="fa-file-alt">File</option>
-                                <option value="fa-folder-open">Folder</option>
-                                <option value="fa-images">Images</option>
-                                <option value="fa-video">Video</option>
-                                <option value="fa-music">Music</option>
-                                <option value="fa-book">Book</option>
-                                <option value="fa-graduation-cap">Education</option>
-                            </select>
-                        </div>
-                        <div>
-                            <select name="category_color" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                                <option value="from-blue-400 to-blue-600">Blue</option>
-                                <option value="from-green-400 to-emerald-600">Green</option>
-                                <option value="from-purple-400 to-purple-600">Purple</option>
-                                <option value="from-red-400 to-red-600">Red</option>
-                                <option value="from-yellow-400 to-yellow-600">Yellow</option>
-                                <option value="from-pink-400 to-pink-600">Pink</option>
-                                <option value="from-indigo-400 to-indigo-600">Indigo</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="mt-3">
-                        <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
-                            <i class="fas fa-plus mr-1"></i> Add Category
-                        </button>
-                    </div>
-                </form>
-
-                <!-- Category List -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {% for category in categories %}
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg bg-gradient-to-r {{ category.color }} flex items-center justify-center text-white">
-                                <i class="fas {{ category.icon }}"></i>
-                            </div>
-                            <span class="text-sm font-medium text-gray-700">{{ category.name }}</span>
-                        </div>
-                        <form method="POST" action="/parameter/delete-category/{{ category.id }}/" 
-                              onsubmit="return confirm('Are you sure you want to delete "{{ category.name }}"?')">
-                            {% csrf_token %}
-                            <button type="submit" class="text-red-400 hover:text-red-600 text-sm">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
-                    </div>
-                    {% empty %}
-                    <div class="col-span-full text-center py-8 text-gray-500">
-                        <i class="fas fa-tags text-4xl text-gray-300 mb-3"></i>
-                        <p>No categories added yet</p>
-                    </div>
-                    {% endfor %}
-                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-file-alt"></i>
+                <h4>No File Types Added</h4>
+                <p>Add your first file type using the form above.</p>
+            </div>
             {% endif %}
         </div>
 
-        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
-            <i class="fas fa-lock text-gray-300 mr-1"></i> Digital Archive System &middot; Secured &middot; v3.0
+        <!-- ============================================
+             DEPARTMENT TAB
+        ============================================ -->
+        {% elif active_submenu == 'department' %}
+        <div class="content-card">
+            <div class="card-header">
+                <h3><i class="fas fa-building"></i> Department Management</h3>
+                <span class="header-count">{{ departments|length|default:0 }} departments</span>
+            </div>
+
+            <!-- Add Form -->
+            <form method="POST" action="/parameter/add-department/" class="add-form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Department Name <span style="color: var(--bank-danger);">*</span></label>
+                        <input type="text" name="department" placeholder="e.g., Loan, Credit, HR" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Code</label>
+                        <input type="text" name="code" placeholder="e.g., LOAN, CRD">
+                    </div>
+                    <div class="form-group">
+                        <label>Icon</label>
+                        <select name="icon">
+                            <option value="fa-building">Building</option>
+                            <option value="fa-university">University</option>
+                            <option value="fa-landmark">Landmark</option>
+                            <option value="fa-bank">Bank</option>
+                            <option value="fa-home">Home</option>
+                            <option value="fa-office">Office</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-plus"></i> Add Department
+                    </button>
+                </div>
+            </form>
+
+            <!-- List -->
+            {% if departments %}
+            <div class="item-grid">
+                {% for dept in departments %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-icon department">
+                            <i class="fas {{ dept.icon|default:'fa-building' }}"></i>
+                        </div>
+                        <div>
+                            <span class="item-name">{{ dept.name }}</span>
+                            <span class="item-sub">{{ dept.code|default:'' }}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <form method="POST" action="/parameter/delete-department/{{ dept.id }}/" 
+                              onsubmit="return confirm('Are you sure you want to delete "{{ dept.name }}"?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-building"></i>
+                <h4>No Departments Added</h4>
+                <p>Add your first department using the form above.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ============================================
+             CATEGORY TAB
+        ============================================ -->
+        {% elif active_submenu == 'category' %}
+        <div class="content-card">
+            <div class="card-header">
+                <h3><i class="fas fa-tags"></i> Document Category Management</h3>
+                <span class="header-count">{{ categories|length|default:0 }} categories</span>
+            </div>
+
+            <!-- Add Form -->
+            <form method="POST" action="/parameter/add-category/" class="add-form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category Name <span style="color: var(--bank-danger);">*</span></label>
+                        <input type="text" name="category_name" placeholder="e.g., Loan, Credit, HR" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Icon</label>
+                        <select name="category_icon">
+                            <option value="fa-tag">Tag</option>
+                            <option value="fa-folder-open">Folder</option>
+                            <option value="fa-file-alt">File</option>
+                            <option value="fa-images">Images</option>
+                            <option value="fa-video">Video</option>
+                            <option value="fa-book">Book</option>
+                            <option value="fa-graduation-cap">Education</option>
+                            <option value="fa-money-bill-wave">Finance</option>
+                            <option value="fa-gavel">Legal</option>
+                            <option value="fa-users">People</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <select name="category_color">
+                            <option value="#4f46e5">Blue</option>
+                            <option value="#16a34a">Green</option>
+                            <option value="#7c3aed">Purple</option>
+                            <option value="#dc2626">Red</option>
+                            <option value="#ea580c">Orange</option>
+                            <option value="#d97706">Yellow</option>
+                            <option value="#db2777">Pink</option>
+                            <option value="#4f46e5">Indigo</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-plus"></i> Add Category
+                    </button>
+                </div>
+            </form>
+
+            <!-- List -->
+            {% if categories %}
+            <div class="item-grid">
+                {% for category in categories %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-icon category" style="background: {{ category.color }}20; color: {{ category.color }};">
+                            <i class="fas {{ category.icon|default:'fa-tag' }}"></i>
+                        </div>
+                        <div>
+                            <span class="item-name">{{ category.name }}</span>
+                            <span class="item-sub">{{ category.category_type|default:'General' }}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <form method="POST" action="/parameter/delete-category/{{ category.id }}/" 
+                              onsubmit="return confirm('Are you sure you want to delete "{{ category.name }}"?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-tags"></i>
+                <h4>No Categories Added</h4>
+                <p>Add your first category using the form above.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ============================================
+             FOLDER TAB - ফোল্ডার ম্যানেজমেন্ট
+        ============================================ -->
+        {% elif active_submenu == 'folder' %}
+        <div class="content-card">
+            <div class="card-header">
+                <h3><i class="fas fa-folder"></i> Folder Management</h3>
+                <span class="header-count">{{ folders|length|default:0 }} folders</span>
+            </div>
+
+            <!-- Add Form - শুধু নাম এবং ডিপার্টমেন্ট -->
+            <form method="POST" action="/parameter/add-folder/" class="add-form">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Folder Name <span style="color: var(--bank-danger);">*</span></label>
+                        <input type="text" name="folder_name" placeholder="Enter folder name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Department <span style="color: var(--bank-danger);">*</span></label>
+                        <select name="department_id" required>
+                            <option value="">Select Department</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.id }}">{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-plus"></i> Add Folder
+                    </button>
+                </div>
+            </form>
+
+            <!-- Folder List - Database থেকে ফোল্ডার দেখানো হচ্ছে -->
+            {% if folders %}
+            <div class="item-grid">
+                {% for folder in folders %}
+                <div class="item-card">
+                    <div class="item-info">
+                        <div class="item-icon folder">
+                            <i class="fas {{ folder.icon|default:'fa-folder' }}"></i>
+                        </div>
+                        <div>
+                            <span class="item-name">{{ folder.name }}</span>
+                            <span class="item-sub">
+                                <i class="fas fa-building" style="font-size: 10px;"></i> 
+                                {{ folder.department.name|default:'No Dept' }}
+                                {% if folder.category %}
+                                • <i class="fas fa-tag" style="font-size: 10px;"></i> {{ folder.category.name }}
+                                {% endif %}
+                            </span>
+                            <span class="item-sub" style="color: var(--bank-gray-500);">
+                                📄 {{ folder.documents.count }} documents
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <a href="/folders/{{ folder.id }}/" class="btn-edit" title="View Folder">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <form method="POST" action="/parameter/delete-folder/{{ folder.id }}/" 
+                              onsubmit="return confirm('Are you sure you want to delete "{{ folder.name }}"?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-folder-open"></i>
+                <h4>No Folders Found</h4>
+                <p>Create folders from the <strong>Upload Documents</strong> page or use the form above.</p>
+                <p style="margin-top: 8px; font-size: 13px; color: var(--bank-gray-400);">
+                    <i class="fas fa-arrow-right"></i> Go to <a href="/upload/" style="color: var(--bank-secondary); font-weight: 600;">Upload Documents</a> to create folders while uploading files.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="mt-10 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
+            <i class="fas fa-shield-alt text-gray-300 mr-1"></i> 
+            Bank Digital Archive System &middot; Secured &middot; v3.0 &middot; 
+            <span class="text-gray-300">Compliant with financial regulations</span>
         </div>
     </main>
 </div>
@@ -283,23 +1147,74 @@
 
 {% block extra_js %}
 <script>
-    // Mobile menu toggle
-    document.getElementById('menuToggle').addEventListener('click', function() {
-        document.getElementById('sidebar').classList.toggle('open');
-    });
+    // ============================================================
+    // SET CURRENT DATE
+    // ============================================================
+    (function setDate() {
+        var now = new Date();
+        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        var dateEl = document.getElementById('currentDate');
+        if (dateEl) {
+            dateEl.textContent = now.toLocaleDateString('en-US', options);
+        }
+    })();
 
-    // Toast function
+    // ============================================================
+    // TOAST FUNCTION
+    // ============================================================
+    var toastTimer = null;
     function showToast(msg, type) {
-        const toast = document.getElementById('toast');
-        toast.textContent = msg;
+        var toast = document.getElementById('toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.className = 'toast';
+            document.body.appendChild(toast);
+        }
+        toast.innerHTML = msg;
         toast.className = 'toast';
-        toast.style.borderLeft = type === 'success' ? '4px solid #22c55e' : 
-                               type === 'error' ? '4px solid #ef4444' : '4px solid #3b82f6';
+        if (type === 'success') toast.classList.add('success');
+        else if (type === 'error') toast.classList.add('error');
+        else toast.classList.add('info');
         toast.classList.add('show');
-        clearTimeout(toast._timer);
-        toast._timer = setTimeout(function() {
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
             toast.classList.remove('show');
-        }, 3500);
+        }, 4000);
     }
+
+    // ============================================================
+    // MOBILE MENU
+    // ============================================================
+    document.addEventListener('DOMContentLoaded', function() {
+        var menuToggle = document.getElementById('menuToggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function() {
+                var sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    sidebar.classList.toggle('open');
+                }
+            });
+        }
+
+        // Notification button
+        var notifBtn = document.getElementById('notifBtn');
+        if (notifBtn) {
+            notifBtn.addEventListener('click', function() {
+                showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
+            });
+        }
+
+        // Auto close alerts
+        document.querySelectorAll('.alert .alert-close').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                this.parentElement.remove();
+            });
+        });
+
+        console.log('🏦 Parameter page loaded successfully');
+        console.log('📁 Active submenu: {{ active_submenu }}');
+        console.log('📁 Total folders: {{ folders|length|default:0 }}');
+    });
 </script>
 {% endblock %}

@@ -1,7 +1,8 @@
-
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
+from django.core.validators import FileExtensionValidator
+import json
 
 # ============================================
 # FILE TYPE MODEL
@@ -30,7 +31,6 @@ class FileType(models.Model):
         return self.name
     
     def save(self, *args, **kwargs):
-        # Auto-generate extension from name if not provided
         if not self.extension and self.name:
             self.extension = self.name.lower()
         super().save(*args, **kwargs)
@@ -52,7 +52,7 @@ class Department(models.Model):
     name = models.CharField(max_length=100, unique=True)
     code = models.CharField(max_length=20, blank=True, null=True)
     icon = models.CharField(max_length=50, default='fa-building')
-    color = models.CharField(max_length=50, default='from-green-400 to-emerald-600')
+    color = models.CharField(max_length=50, default='#1a5c9e')
     description = models.TextField(blank=True, null=True)
     head = models.CharField(max_length=100, blank=True, null=True)
     email = models.EmailField(blank=True, null=True)
@@ -74,7 +74,15 @@ class Department(models.Model):
     
     def get_document_count(self):
         """Get count of documents in this department"""
-        return Document.objects.filter(department=self).count()
+        return self.documents.count()
+    
+    def get_folder_count(self):
+        """Get count of folders in this department"""
+        return self.folders.count()
+    
+    def get_category_count(self):
+        """Get count of unique categories in this department"""
+        return self.documents.values('category').distinct().count()
 
 
 # ============================================
@@ -82,25 +90,30 @@ class Department(models.Model):
 # ============================================
 class DocumentCategory(models.Model):
     """
-    Model to store document categories like Documents, Photos, Records, etc.
+    Model to store document categories like Loan, Credit, HR, etc.
     """
     CATEGORY_TYPES = [
-        ('DOCUMENT', 'Document'),
-        ('PHOTO', 'Photo'),
-        ('RECORD', 'Record'),
-        ('VIDEO', 'Video'),
-        ('AUDIO', 'Audio'),
-        ('ARCHIVE', 'Archive'),
+        ('LOAN', 'Loan'),
+        ('CREDIT', 'Credit'),
+        ('HR', 'Human Resources'),
+        ('FINANCE', 'Finance'),
+        ('LEGAL', 'Legal'),
+        ('OPERATIONS', 'Operations'),
+        ('IT', 'Information Technology'),
+        ('COMPLIANCE', 'Compliance'),
+        ('RISK', 'Risk Management'),
+        ('AUDIT', 'Audit'),
         ('OTHER', 'Other'),
     ]
     
     name = models.CharField(max_length=100, unique=True)
-    category_type = models.CharField(max_length=20, choices=CATEGORY_TYPES, default='DOCUMENT')
+    category_type = models.CharField(max_length=20, choices=CATEGORY_TYPES, default='OTHER')
     icon = models.CharField(max_length=50, default='fa-tag')
-    color = models.CharField(max_length=50, default='from-blue-400 to-blue-600')
+    color = models.CharField(max_length=50, default='#4f46e5')
     description = models.TextField(blank=True, null=True)
     is_active = models.BooleanField(default=True)
     parent_category = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True, related_name='subcategories')
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True, related_name='categories')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_categories')
@@ -115,11 +128,51 @@ class DocumentCategory(models.Model):
     
     def get_document_count(self):
         """Get count of documents in this category"""
-        return Document.objects.filter(category=self.name).count()
+        return self.documents.count()
     
     def get_subcategories_count(self):
         """Get count of subcategories"""
         return self.subcategories.filter(is_active=True).count()
+
+
+# ============================================
+# FOLDER MODEL
+# ============================================
+class Folder(models.Model):
+    """
+    Model to store folders for organizing documents
+    """
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True, null=True)
+    icon = models.CharField(max_length=50, default='fa-folder')
+    color = models.CharField(max_length=50, default='#2563eb')
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, related_name='folders')
+    category = models.ForeignKey(DocumentCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name='folders')
+    parent_folder = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='subfolders')
+    is_active = models.BooleanField(default=True)
+    is_archived = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_folders')
+    
+    class Meta:
+        ordering = ['name']
+        verbose_name = 'Folder'
+        verbose_name_plural = 'Folders'
+        unique_together = ['name', 'department', 'parent_folder']
+    
+    def __str__(self):
+        if self.parent_folder:
+            return f"{self.parent_folder} / {self.name}"
+        return self.name
+    
+    def get_document_count(self):
+        """Get count of documents in this folder"""
+        return self.documents.count()
+    
+    def get_subfolder_count(self):
+        """Get count of subfolders"""
+        return self.subfolders.filter(is_active=True).count()
 
 
 # ============================================
@@ -150,6 +203,7 @@ class SystemParameter(models.Model):
         ('NOTIFICATION', 'Notification'),
         ('INTEGRATION', 'Integration'),
         ('USER', 'User'),
+        ('BANKING', 'Banking'),
     ]
     
     key = models.CharField(max_length=100, unique=True)
@@ -193,14 +247,8 @@ class SystemParameter(models.Model):
 # ============================================
 class Document(models.Model):
     """
-    Enhanced Document model with department and file type relationships
+    Enhanced Document model with department, folder, and category relationships
     """
-    CATEGORY_CHOICES = [
-        ('Documents', 'Documents'),
-        ('Photos', 'Photos'),
-        ('Records', 'Records'),
-    ]
-    
     STATUS_CHOICES = [
         ('DRAFT', 'Draft'),
         ('PENDING', 'Pending'),
@@ -210,33 +258,51 @@ class Document(models.Model):
     ]
     
     name = models.CharField(max_length=255)
-    file_type = models.CharField(max_length=10)  # This can be a foreign key to FileType
+    file_type = models.CharField(max_length=50, blank=True, null=True)  # PDF, JPG, etc.
     file_type_obj = models.ForeignKey(FileType, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
-    size = models.CharField(max_length=20)
+    size = models.CharField(max_length=20, blank=True, null=True)
     date = models.DateField(auto_now_add=True)
-    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES)
+    category = models.CharField(max_length=100, blank=True, null=True)  # Loan, Credit, etc.
     category_obj = models.ForeignKey(DocumentCategory, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
-    folder_name = models.CharField(max_length=100)
-    data = models.TextField(blank=True)
-    file = models.FileField(upload_to='documents/', null=True, blank=True)
+    folder = models.ForeignKey(Folder, on_delete=models.SET_NULL, null=True, blank=True, related_name='documents')
+    folder_name = models.CharField(max_length=200, blank=True, null=True)
+    data = models.TextField(blank=True, null=True)
+    file = models.FileField(
+        upload_to='documents/%Y/%m/%d/',
+        null=True, 
+        blank=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'mp4', 'mp3'])]
+    )
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='DRAFT')
     version = models.IntegerField(default=1)
+    is_confidential = models.BooleanField(default=False)
+    access_level = models.CharField(max_length=20, default='PUBLIC')
     uploaded_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='uploaded_documents')
     approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_documents')
     uploaded_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    last_accessed = models.DateTimeField(null=True, blank=True)
+    view_count = models.IntegerField(default=0)
+    download_count = models.IntegerField(default=0)
     
     class Meta:
         ordering = ['-uploaded_at']
         verbose_name = 'Document'
         verbose_name_plural = 'Documents'
+        indexes = [
+            models.Index(fields=['department', 'category']),
+            models.Index(fields=['uploaded_at']),
+            models.Index(fields=['status']),
+        ]
     
     def __str__(self):
         return self.name
     
     def get_file_size_display(self):
         """Convert file size to human readable format"""
+        if not self.size:
+            return '0 KB'
         try:
             size = float(self.size.replace(' MB', '').replace(' KB', '').replace(' GB', ''))
             if 'GB' in self.size:
@@ -248,6 +314,17 @@ class Document(models.Model):
             return self.size
         except:
             return self.size
+    
+    def increment_view_count(self):
+        """Increment view count"""
+        self.view_count += 1
+        self.last_accessed = timezone.now()
+        self.save(update_fields=['view_count', 'last_accessed'])
+    
+    def increment_download_count(self):
+        """Increment download count"""
+        self.download_count += 1
+        self.save(update_fields=['download_count'])
 
 
 # ============================================
@@ -299,12 +376,15 @@ class DocumentCollection(models.Model):
     COLLECTION_TYPES = [
         ('LOAN', 'Loan'),
         ('CREDIT', 'Credit'),
+        ('INSURANCE', 'Insurance'),
+        ('ACCOUNT', 'Account'),
+        ('TRANSACTION', 'Transaction'),
     ]
     
     name = models.CharField(max_length=100)
-    type = models.CharField(max_length=10, choices=COLLECTION_TYPES)
+    type = models.CharField(max_length=20, choices=COLLECTION_TYPES)
     icon = models.CharField(max_length=50, default='fa-folder')
-    color = models.CharField(max_length=50, default='from-blue-400 to-blue-600')
+    color = models.CharField(max_length=50, default='#4f46e5')
     description = models.TextField(blank=True)
     department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True, related_name='collections')
     is_active = models.BooleanField(default=True)
@@ -321,11 +401,11 @@ class DocumentCollection(models.Model):
     
     def get_document_count(self):
         """Get count of documents in this collection"""
-        return Document.objects.filter(collection=self).count()
+        return self.documents.count()
 
 
 # ============================================
-# AUDIT LOG MODEL (Optional)
+# AUDIT LOG MODEL
 # ============================================
 class AuditLog(models.Model):
     """
@@ -340,6 +420,10 @@ class AuditLog(models.Model):
         ('UPLOAD', 'Upload'),
         ('LOGIN', 'Login'),
         ('LOGOUT', 'Logout'),
+        ('EXPORT', 'Export'),
+        ('IMPORT', 'Import'),
+        ('APPROVE', 'Approve'),
+        ('REJECT', 'Reject'),
     ]
     
     user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='audit_logs')
@@ -356,6 +440,61 @@ class AuditLog(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Audit Log'
         verbose_name_plural = 'Audit Logs'
+        indexes = [
+            models.Index(fields=['user', 'action']),
+            models.Index(fields=['created_at']),
+        ]
     
     def __str__(self):
         return f"{self.get_action_display()} by {self.user} at {self.created_at}"
+
+
+# ============================================
+# USER ACTIVITY MODEL
+# ============================================
+class UserActivity(models.Model):
+    """
+    Track user activity and sessions
+    """
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='activities')
+    activity_type = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'User Activity'
+        verbose_name_plural = 'User Activities'
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.activity_type} at {self.created_at}"
+
+
+# ============================================
+# SYSTEM HEALTH CHECK MODEL
+# ============================================
+class SystemHealth(models.Model):
+    """
+    Track system health and performance metrics
+    """
+    STATUS_CHOICES = [
+        ('HEALTHY', 'Healthy'),
+        ('WARNING', 'Warning'),
+        ('CRITICAL', 'Critical'),
+    ]
+    
+    component = models.CharField(max_length=100)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='HEALTHY')
+    message = models.TextField(blank=True)
+    details = models.JSONField(default=dict, blank=True)
+    checked_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        ordering = ['-checked_at']
+        verbose_name = 'System Health'
+        verbose_name_plural = 'System Health Checks'
+    
+    def __str__(self):
+        return f"{self.component} - {self.status} at {self.checked_at}"

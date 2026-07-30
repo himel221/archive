@@ -1,133 +1,675 @@
 {% extends 'archive_app/base.html' %}
 {% load static %}
 
-{% block title %}Dashboard - Digital Archive{% endblock %}
+{% block title %}Bank Digital Archive - Dashboard{% endblock %}
 
 {% block content %}
 <style>
     /* ============================================
-       DEPARTMENT CARD STYLES
+       BANKING THEME VARIABLES
     ============================================ */
-    .dept-card {
+    :root {
+        --bank-primary: #0a1e3c;
+        --bank-primary-light: #1a3a6b;
+        --bank-secondary: #1a5c9e;
+        --bank-accent: #d4a843;
+        --bank-gold: #c9a84c;
+        --bank-success: #0f8b4a;
+        --bank-danger: #c0392b;
+        --bank-gray-50: #f8f9fc;
+        --bank-gray-100: #eef0f5;
+        --bank-gray-200: #dce0e8;
+        --bank-gray-300: #b8c0cc;
+        --bank-gray-400: #8e96a8;
+        --bank-gray-500: #6b7385;
+        --bank-gray-600: #4a5268;
+        --bank-gray-700: #2c3448;
+        --bank-gray-800: #1a2236;
+        --bank-gray-900: #0a1224;
+        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
+        --bank-shadow-hover: 0 8px 32px rgba(10, 30, 60, 0.12);
+        --bank-radius: 12px;
+        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+    ============================================ */
+    .main-content {
+        padding: 28px 32px 40px;
+        background: var(--bank-gray-50);
+        min-height: 100vh;
+        margin-left: 280px;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* ============================================
+       BANK HEADER / TOP BAR
+    ============================================ */
+    .bank-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 16px;
         background: white;
-        border-radius: 16px;
-        border: 1px solid #e2e8f0;
-        overflow: hidden;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        cursor: pointer;
-        position: relative;
+        padding: 16px 24px;
+        border-radius: var(--bank-radius);
+        box-shadow: var(--bank-shadow);
+        border-left: 4px solid var(--bank-accent);
     }
-    .dept-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 40px rgba(0,0,0,0.1);
-        border-color: #3b82f6;
-    }
-    .dept-card .header {
-        padding: 24px 24px 16px;
-        color: white;
-        position: relative;
-    }
-    .dept-card .header .bg-icon {
-        font-size: 4rem;
-        opacity: 0.15;
-        position: absolute;
-        right: 16px;
-        top: 50%;
-        transform: translateY(-50%);
-    }
-    .dept-card .header h3 {
+    .bank-topbar .greeting h2 {
         font-size: 20px;
         font-weight: 700;
+        color: var(--bank-gray-900);
         margin: 0;
-        position: relative;
-        z-index: 1;
+        letter-spacing: -0.3px;
     }
-    .dept-card .header p {
+    .bank-topbar .greeting h2 span {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .greeting p {
         font-size: 13px;
-        opacity: 0.85;
-        margin: 4px 0 0;
-        position: relative;
-        z-index: 1;
+        color: var(--bank-gray-500);
+        margin: 2px 0 0;
     }
-    .dept-card .header .badge {
-        position: absolute;
-        top: 16px;
-        right: 16px;
-        background: rgba(255,255,255,0.2);
-        padding: 4px 12px;
-        border-radius: 20px;
+    .bank-topbar .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .bank-topbar .topbar-actions .date-display {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        background: var(--bank-gray-50);
+        padding: 6px 16px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--bank-gray-200);
+    }
+    .bank-topbar .topbar-actions .date-display i {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .topbar-actions .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
         font-size: 12px;
         font-weight: 600;
-        backdrop-filter: blur(4px);
-        z-index: 1;
+        color: var(--bank-success);
+        background: #e8f5ed;
+        padding: 4px 14px;
+        border-radius: 20px;
     }
-    .dept-card .body {
-        padding: 16px 24px 24px;
-        background: white;
+    .bank-topbar .topbar-actions .status-badge .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bank-success);
+        animation: pulse-dot 2s infinite;
     }
-    .dept-card .body .count {
-        font-size: 32px;
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+    .bank-topbar .topbar-actions .notif-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        padding: 4px;
+        color: var(--bank-gray-500);
+        transition: var(--bank-transition);
+    }
+    .bank-topbar .topbar-actions .notif-btn:hover {
+        color: var(--bank-gray-900);
+    }
+    .bank-topbar .topbar-actions .notif-btn .notif-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: var(--bank-danger);
+        color: white;
+        font-size: 10px;
         font-weight: 700;
-        color: #0f172a;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
     }
-    .dept-card .body .count-label {
+
+    /* ============================================
+       KEY METRICS / KPI CARDS
+    ============================================ */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+    .kpi-card {
+        background: white;
+        padding: 20px 22px;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        box-shadow: var(--bank-shadow);
+        transition: var(--bank-transition);
+        position: relative;
+        overflow: hidden;
+    }
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--bank-secondary);
+        border-radius: 4px 0 0 4px;
+    }
+    .kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--bank-shadow-hover);
+        border-color: var(--bank-secondary);
+    }
+    .kpi-card .kpi-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+    .kpi-card .kpi-top .kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .kpi-card .kpi-top .kpi-icon.blue { background: #e3edfb; color: var(--bank-secondary); }
+    .kpi-card .kpi-top .kpi-icon.gold { background: #f5efe0; color: var(--bank-gold); }
+    .kpi-card .kpi-top .kpi-icon.green { background: #e4f3ea; color: var(--bank-success); }
+    .kpi-card .kpi-top .kpi-icon.purple { background: #f0e8fc; color: #6b3fa0; }
+    .kpi-card .kpi-top .trend {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 12px;
+        white-space: nowrap;
+    }
+    .kpi-card .kpi-top .trend.up { background: #e4f3ea; color: var(--bank-success); }
+    .kpi-card .kpi-top .trend.down { background: #fce8e5; color: var(--bank-danger); }
+    .kpi-card .kpi-top .trend.neutral { background: #f0f0f0; color: var(--bank-gray-500); }
+    .kpi-card .kpi-number {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--bank-gray-900);
+        margin: 8px 0 2px;
+        letter-spacing: -0.5px;
+    }
+    .kpi-card .kpi-label {
         font-size: 13px;
-        color: #94a3b8;
-        margin-left: 8px;
+        color: var(--bank-gray-500);
+        font-weight: 500;
     }
-    .dept-card .body .categories {
+    .kpi-card .kpi-sub {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        margin-top: 4px;
+    }
+
+    /* Upload Card Special Style */
+    .kpi-card.upload-card {
+        cursor: pointer;
+        background: linear-gradient(135deg, #f8faff, #e3edfb);
+        border: 2px dashed var(--bank-secondary);
+    }
+    .kpi-card.upload-card::before {
+        background: var(--bank-accent);
+    }
+    .kpi-card.upload-card:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: var(--bank-shadow-hover);
+        border-color: var(--bank-accent);
+        background: linear-gradient(135deg, #f0f5ff, #dbeafe);
+    }
+    .kpi-card.upload-card .upload-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 6px;
+    }
+    .kpi-card.upload-card .upload-content .upload-icon {
+        font-size: 32px;
+        color: var(--bank-secondary);
+        background: white;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(26, 92, 158, 0.15);
+        transition: var(--bank-transition);
+    }
+    .kpi-card.upload-card:hover .upload-content .upload-icon {
+        transform: scale(1.1) rotate(-5deg);
+        box-shadow: 0 8px 24px rgba(26, 92, 158, 0.25);
+    }
+    .kpi-card.upload-card .upload-content .upload-label {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--bank-primary);
+        margin-top: 4px;
+    }
+    .kpi-card.upload-card .upload-content .upload-sub {
+        font-size: 12px;
+        color: var(--bank-gray-500);
+    }
+    .kpi-card.upload-card .upload-content .upload-arrow {
+        font-size: 14px;
+        color: var(--bank-secondary);
+        margin-top: 4px;
+        animation: bounce-right 2s infinite;
+    }
+    @keyframes bounce-right {
+        0%, 100% { transform: translateX(0); }
+        50% { transform: translateX(6px); }
+    }
+
+    /* ============================================
+       SEARCH & FILTER BAR
+    ============================================ */
+    .search-filter-bar {
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        padding: 16px 22px;
+        margin-bottom: 26px;
+        box-shadow: var(--bank-shadow);
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid #f1f5f9;
+        gap: 14px;
+        align-items: center;
     }
-    .dept-card .body .categories span {
-        font-size: 12px;
-        color: #64748b;
-        background: #f8fafc;
-        padding: 4px 12px;
-        border-radius: 20px;
+    .search-filter-bar .search-wrap {
+        flex: 1;
+        min-width: 220px;
+        position: relative;
+    }
+    .search-filter-bar .search-wrap i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bank-gray-400);
+        font-size: 14px;
+    }
+    .search-filter-bar .search-wrap input {
+        width: 100%;
+        padding: 10px 16px 10px 42px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+        color: var(--bank-gray-900);
+    }
+    .search-filter-bar .search-wrap input:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.1);
+        background: white;
+    }
+    .search-filter-bar .filter-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .search-filter-bar .filter-group select {
+        padding: 10px 14px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        font-size: 13px;
+        background: var(--bank-gray-50);
+        color: var(--bank-gray-700);
+        outline: none;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        min-width: 130px;
+    }
+    .search-filter-bar .filter-group select:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.1);
+    }
+    .search-filter-bar .btn-search {
+        padding: 10px 24px;
+        background: var(--bank-secondary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
         display: inline-flex;
         align-items: center;
-        gap: 4px;
+        gap: 8px;
     }
-    .dept-card .body .categories span i {
-        font-size: 11px;
+    .search-filter-bar .btn-search:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.3);
     }
-    .dept-card .body .view-link {
+    .search-filter-bar .btn-clear-filter {
+        padding: 10px 16px;
+        background: var(--bank-gray-100);
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        color: var(--bank-gray-600);
+        font-weight: 500;
         font-size: 13px;
-        color: #3b82f6;
+        cursor: pointer;
+        transition: var(--bank-transition);
+    }
+    .search-filter-bar .btn-clear-filter:hover {
+        background: var(--bank-gray-200);
+        color: var(--bank-gray-900);
+    }
+
+    /* ============================================
+       BREADCRUMB
+    ============================================ */
+    .bank-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        box-shadow: var(--bank-shadow);
+    }
+    .bank-breadcrumb .crumb {
+        color: var(--bank-gray-500);
+        cursor: pointer;
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        transition: var(--bank-transition);
         font-weight: 500;
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        margin-top: 12px;
-        transition: all 0.2s;
     }
-    .dept-card .body .view-link:hover {
-        gap: 8px;
+    .bank-breadcrumb .crumb:hover {
+        color: var(--bank-secondary);
+        background: #e3edfb;
+    }
+    .bank-breadcrumb .crumb.active {
+        color: var(--bank-gray-900);
+        font-weight: 600;
+        cursor: default;
+        background: transparent;
+    }
+    .bank-breadcrumb .crumb.active:hover {
+        background: transparent;
+    }
+    .bank-breadcrumb .sep {
+        color: var(--bank-gray-300);
+        font-size: 12px;
     }
 
     /* ============================================
-       ITEM CARDS (Category, Folder, File)
+       SECTION HEADER
     ============================================ */
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .section-header .title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .section-header .title-group h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+    .section-header .title-group .badge-count {
+        background: var(--bank-gray-100);
+        color: var(--bank-gray-600);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 14px;
+        border-radius: 20px;
+    }
+    .section-header .actions {
+        display: flex;
+        gap: 10px;
+    }
+    .section-header .actions .btn-outline {
+        padding: 7px 18px;
+        border: 1px solid var(--bank-gray-300);
+        border-radius: 8px;
+        background: white;
+        color: var(--bank-gray-700);
+        font-weight: 500;
+        font-size: 13px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .section-header .actions .btn-outline:hover {
+        border-color: var(--bank-secondary);
+        color: var(--bank-secondary);
+        background: #f8faff;
+    }
+    .section-header .actions .btn-primary-sm {
+        padding: 7px 20px;
+        border: none;
+        border-radius: 8px;
+        background: var(--bank-secondary);
+        color: white;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .section-header .actions .btn-primary-sm:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+
+    /* ============================================
+       DEPARTMENT CARDS - SHOWING DEPARTMENT NAMES
+    ============================================ */
+    .grid-departments {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 22px;
+        margin-bottom: 10px;
+    }
+    .dept-card {
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        overflow: hidden;
+        transition: var(--bank-transition);
+        cursor: pointer;
+        position: relative;
+        box-shadow: var(--bank-shadow);
+    }
+    .dept-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--bank-shadow-hover);
+        border-color: var(--bank-secondary);
+    }
+    .dept-card .header {
+        padding: 20px 22px 14px;
+        color: white;
+        position: relative;
+        min-height: 90px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .dept-card .header .bg-icon {
+        font-size: 3.5rem;
+        opacity: 0.08;
+        position: absolute;
+        right: 12px;
+        bottom: 8px;
+        top: auto;
+        transform: none;
+    }
+    .dept-card .header .top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+    .dept-card .header h3 {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.2px;
+    }
+    .dept-card .header .badge {
+        background: rgba(255,255,255,0.15);
+        padding: 2px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        backdrop-filter: blur(4px);
+        position: relative;
+        z-index: 1;
+        white-space: nowrap;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dept-card .header p {
+        font-size: 12px;
+        opacity: 0.8;
+        margin: 4px 0 0;
+        position: relative;
+        z-index: 1;
+        font-weight: 400;
+    }
+    .dept-card .body {
+        padding: 14px 22px 18px;
+        background: white;
+    }
+    .dept-card .body .count-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .dept-card .body .count-row .count {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--bank-gray-900);
+        letter-spacing: -0.5px;
+    }
+    .dept-card .body .count-row .count-label {
+        font-size: 13px;
+        color: var(--bank-gray-400);
+        font-weight: 400;
+    }
+    .dept-card .body .categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding-top: 10px;
+        border-top: 1px solid var(--bank-gray-100);
+    }
+    .dept-card .body .categories span {
+        font-size: 11px;
+        color: var(--bank-gray-600);
+        background: var(--bank-gray-50);
+        padding: 3px 12px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 500;
+    }
+    .dept-card .body .categories span i {
+        font-size: 9px;
+        color: var(--bank-gray-400);
+    }
+    .dept-card .body .view-link {
+        font-size: 12px;
+        color: var(--bank-secondary);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        transition: var(--bank-transition);
+        padding: 4px 0;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+    }
+    .dept-card .body .view-link:hover {
+        gap: 12px;
+        color: var(--bank-primary-light);
+    }
+    .dept-card .body .view-link i {
+        font-size: 11px;
+        transition: var(--bank-transition);
+    }
+
+    /* ============================================
+       ITEM CARDS
+    ============================================ */
+    .grid-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+    }
     .item-card {
         background: white;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        padding: 16px 20px;
-        transition: all 0.25s ease;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        padding: 14px 18px;
+        transition: var(--bank-transition);
         cursor: pointer;
         display: flex;
         align-items: center;
         gap: 14px;
+        box-shadow: var(--bank-shadow);
     }
     .item-card:hover {
-        transform: translateX(4px);
-        border-color: #3b82f6;
-        box-shadow: 0 4px 12px rgba(59,130,246,0.08);
+        transform: translateX(5px);
+        border-color: var(--bank-secondary);
+        box-shadow: var(--bank-shadow-hover);
     }
     .item-card .icon-box {
         width: 44px;
@@ -136,111 +678,85 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.2rem;
+        font-size: 1.1rem;
         flex-shrink: 0;
+        transition: var(--bank-transition);
+    }
+    .item-card:hover .icon-box {
+        transform: scale(1.05);
     }
     .item-card .icon-box.category {
-        background: #ede9fe;
-        color: #7c3aed;
+        background: #e3edfb;
+        color: var(--bank-secondary);
     }
     .item-card .icon-box.folder {
-        background: #dbeafe;
-        color: #2563eb;
+        background: #e8f0fe;
+        color: #1a5c9e;
     }
     .item-card .icon-box.file-pdf {
-        background: #fee2e2;
-        color: #dc2626;
+        background: #fce8e5;
+        color: var(--bank-danger);
     }
     .item-card .icon-box.file-image {
-        background: #dcfce7;
-        color: #16a34a;
+        background: #e4f3ea;
+        color: var(--bank-success);
     }
     .item-card .icon-box.file-video {
-        background: #f3e8ff;
-        color: #9333ea;
+        background: #f0e8fc;
+        color: #6b3fa0;
     }
     .item-card .icon-box.file-word {
-        background: #dbeafe;
-        color: #2563eb;
+        background: #e3edfb;
+        color: var(--bank-secondary);
     }
     .item-card .icon-box.file-excel {
-        background: #d1fae5;
-        color: #059669;
+        background: #e4f3ea;
+        color: #0f8b4a;
     }
     .item-card .icon-box.file-ppt {
-        background: #ffedd5;
-        color: #ea580c;
+        background: #fef3e8;
+        color: #c97d2e;
     }
     .item-card .icon-box.file-default {
-        background: #f1f5f9;
-        color: #64748b;
+        background: var(--bank-gray-100);
+        color: var(--bank-gray-500);
     }
     .item-card .info {
         flex: 1;
         min-width: 0;
     }
     .item-card .info h4 {
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 600;
-        color: #0f172a;
+        color: var(--bank-gray-900);
         margin: 0;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .item-card .info p {
-        font-size: 13px;
-        color: #94a3b8;
+        font-size: 12px;
+        color: var(--bank-gray-400);
         margin: 2px 0 0;
     }
     .item-card .action {
         font-size: 13px;
-        color: #94a3b8;
+        color: var(--bank-gray-400);
         flex-shrink: 0;
-    }
-    .item-card:hover .action {
-        color: #3b82f6;
-    }
-
-    /* ============================================
-       BREADCRUMB
-    ============================================ */
-    .breadcrumb-nav {
+        transition: var(--bank-transition);
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
         display: flex;
         align-items: center;
-        gap: 6px;
-        padding: 12px 16px;
-        background: white;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
+        justify-content: center;
+        background: var(--bank-gray-50);
+        border: 1px solid var(--bank-gray-200);
     }
-    .breadcrumb-nav .crumb {
-        color: #64748b;
-        cursor: pointer;
-        font-size: 14px;
-        padding: 4px 10px;
-        border-radius: 6px;
-        transition: all 0.2s;
-        text-decoration: none;
-    }
-    .breadcrumb-nav .crumb:hover {
-        color: #3b82f6;
-        background: #eff6ff;
-    }
-    .breadcrumb-nav .crumb.active {
-        color: #0f172a;
-        font-weight: 600;
-        cursor: default;
-        background: transparent;
-    }
-    .breadcrumb-nav .crumb.active:hover {
-        background: transparent;
-    }
-    .breadcrumb-nav .sep {
-        color: #cbd5e1;
-        font-size: 12px;
+    .item-card:hover .action {
+        color: white;
+        background: var(--bank-secondary);
+        border-color: var(--bank-secondary);
     }
 
     /* ============================================
@@ -255,110 +771,47 @@
         gap: 12px;
     }
     .view-title {
-        font-size: 20px;
+        font-size: 19px;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--bank-gray-900);
         display: flex;
         align-items: center;
         gap: 10px;
+        letter-spacing: -0.3px;
     }
     .view-title i {
-        color: #3b82f6;
+        color: var(--bank-secondary);
+        font-size: 20px;
     }
     .view-title .count-badge {
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 500;
-        color: #94a3b8;
-        background: #f1f5f9;
-        padding: 2px 12px;
+        color: var(--bank-gray-500);
+        background: var(--bank-gray-100);
+        padding: 2px 14px;
         border-radius: 20px;
+        margin-left: 4px;
     }
     .back-btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 8px 16px;
-        background: #f1f5f9;
-        border: none;
+        padding: 7px 18px;
+        background: white;
+        border: 1px solid var(--bank-gray-200);
         border-radius: 8px;
-        color: #475569;
+        color: var(--bank-gray-600);
         cursor: pointer;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
-        transition: all 0.2s;
+        transition: var(--bank-transition);
+        box-shadow: var(--bank-shadow);
     }
     .back-btn:hover {
-        background: #e2e8f0;
-        color: #0f172a;
-    }
-
-    /* ============================================
-       SEARCH BAR
-    ============================================ */
-    .search-container {
-        background: white;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        padding: 16px 20px;
-        margin-bottom: 24px;
-    }
-    .search-container .search-input-wrap {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-    .search-container .search-input-wrap input {
-        flex: 1;
-        min-width: 200px;
-        padding: 10px 16px 10px 40px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 14px;
-        outline: none;
-        transition: all 0.2s;
-        background: #f8fafc;
-    }
-    .search-container .search-input-wrap input:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
-        background: white;
-    }
-    .search-container .search-input-wrap .search-icon-wrap {
-        position: relative;
-        flex: 1;
-    }
-    .search-container .search-input-wrap .search-icon-wrap i {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #94a3b8;
-        z-index: 2;
-    }
-    .search-container .search-input-wrap button {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 10px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s;
-        font-size: 14px;
-        white-space: nowrap;
-    }
-    .search-container .search-input-wrap .btn-search {
-        background: #3b82f6;
-        color: white;
-    }
-    .search-container .search-input-wrap .btn-search:hover {
-        background: #2563eb;
-    }
-    .search-container .search-input-wrap .btn-clear {
-        background: #f1f5f9;
-        color: #64748b;
-    }
-    .search-container .search-input-wrap .btn-clear:hover {
-        background: #e2e8f0;
+        background: var(--bank-gray-50);
+        border-color: var(--bank-gray-300);
+        color: var(--bank-gray-900);
+        transform: translateX(-2px);
     }
 
     /* ============================================
@@ -366,208 +819,377 @@
     ============================================ */
     .empty-state {
         text-align: center;
-        padding: 60px 20px;
-        color: #94a3b8;
+        padding: 60px 20px 50px;
+        color: var(--bank-gray-500);
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px dashed var(--bank-gray-300);
+        box-shadow: var(--bank-shadow);
     }
     .empty-state i {
-        font-size: 4rem;
+        font-size: 3.5rem;
         margin-bottom: 16px;
-        color: #cbd5e1;
+        color: var(--bank-gray-300);
+        display: block;
     }
     .empty-state h3 {
         font-size: 18px;
-        color: #475569;
+        color: var(--bank-gray-700);
         margin-bottom: 8px;
+        font-weight: 600;
     }
     .empty-state p {
         font-size: 14px;
+        color: var(--bank-gray-400);
+        max-width: 400px;
+        margin: 0 auto;
     }
     .empty-state a {
         display: inline-block;
-        margin-top: 16px;
-        padding: 10px 24px;
-        background: #3b82f6;
+        margin-top: 18px;
+        padding: 10px 28px;
+        background: var(--bank-secondary);
         color: white;
-        border-radius: 10px;
+        border-radius: 8px;
         text-decoration: none;
-        font-weight: 500;
-        transition: all 0.2s;
+        font-weight: 600;
+        transition: var(--bank-transition);
+        font-size: 14px;
     }
     .empty-state a:hover {
-        background: #2563eb;
+        background: var(--bank-primary-light);
         transform: translateY(-2px);
-    }
-
-    /* ============================================
-       GRID LAYOUTS
-    ============================================ */
-    .grid-departments {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-        gap: 24px;
-    }
-    .grid-items {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 16px;
+        box-shadow: 0 4px 20px rgba(26, 92, 158, 0.25);
     }
 
     /* ============================================
        MODAL
     ============================================ */
-    .modal-preview {
-        max-width: 700px;
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
         width: 100%;
+        height: 100%;
+        background: rgba(10, 30, 60, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
     }
-    .modal-preview .file-viewer {
-        background: #f8fafc;
-        border-radius: 12px;
-        padding: 30px;
+    .modal-overlay.active {
+        display: flex;
+    }
+    .modal-box {
+        background: white;
+        border-radius: var(--bank-radius);
+        max-width: 740px;
+        width: 100%;
+        padding: 28px 32px 24px;
+        box-shadow: 0 20px 60px rgba(10, 30, 60, 0.2);
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalFadeIn 0.3s ease;
+    }
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: scale(0.96) translateY(15px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-box .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--bank-gray-100);
+    }
+    .modal-box .modal-header h3 {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        flex: 1;
+        margin-right: 16px;
+    }
+    .modal-box .modal-header .close-btn {
+        background: none;
+        border: none;
+        font-size: 26px;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        transition: var(--bank-transition);
+        line-height: 1;
+        padding: 0 4px;
+    }
+    .modal-box .modal-header .close-btn:hover {
+        color: var(--bank-gray-900);
+        transform: rotate(90deg);
+    }
+    .modal-box .file-viewer {
+        background: var(--bank-gray-50);
+        border-radius: var(--bank-radius);
+        padding: 28px;
         text-align: center;
-        min-height: 250px;
+        min-height: 180px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        border: 1px solid var(--bank-gray-200);
     }
-    .modal-preview .file-viewer .big-icon {
-        font-size: 5rem;
-        margin-bottom: 12px;
+    .modal-box .file-viewer .big-icon {
+        font-size: 4.5rem;
+        margin-bottom: 10px;
     }
-    .modal-preview .file-viewer .big-icon.pdf { color: #dc2626; }
-    .modal-preview .file-viewer .big-icon.image { color: #16a34a; }
-    .modal-preview .file-viewer .big-icon.video { color: #9333ea; }
-    .modal-preview .file-viewer .big-icon.word { color: #2563eb; }
-    .modal-preview .file-viewer .big-icon.excel { color: #059669; }
-    .modal-preview .file-viewer .big-icon.ppt { color: #ea580c; }
-    .modal-preview .file-viewer .big-icon.default { color: #64748b; }
+    .modal-box .file-viewer .big-icon.pdf { color: var(--bank-danger); }
+    .modal-box .file-viewer .big-icon.image { color: var(--bank-success); }
+    .modal-box .file-viewer .big-icon.video { color: #6b3fa0; }
+    .modal-box .file-viewer .big-icon.word { color: var(--bank-secondary); }
+    .modal-box .file-viewer .big-icon.excel { color: #0f8b4a; }
+    .modal-box .file-viewer .big-icon.ppt { color: #c97d2e; }
+    .modal-box .file-viewer .big-icon.default { color: var(--bank-gray-400); }
     
-    .modal-preview .file-viewer img {
+    .modal-box .file-viewer img {
         max-width: 100%;
-        max-height: 400px;
+        max-height: 380px;
         object-fit: contain;
         border-radius: 8px;
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--bank-gray-200);
         background: white;
     }
-    .modal-preview .file-viewer video {
+    .modal-box .file-viewer video {
         max-width: 100%;
-        max-height: 400px;
+        max-height: 380px;
         border-radius: 8px;
-        background: #0f172a;
+        background: var(--bank-gray-900);
     }
-    .modal-preview .file-viewer .file-name-display {
-        font-size: 18px;
+    .modal-box .file-viewer .file-name-display {
+        font-size: 17px;
         font-weight: 600;
-        color: #0f172a;
-        margin-top: 12px;
+        color: var(--bank-gray-900);
+        margin-top: 10px;
     }
-    .modal-preview .file-viewer .file-meta-display {
-        font-size: 13px;
-        color: #94a3b8;
+    .modal-box .file-viewer .file-meta-display {
+        font-size: 12px;
+        color: var(--bank-gray-500);
         display: flex;
-        gap: 16px;
+        gap: 18px;
         flex-wrap: wrap;
         justify-content: center;
         margin-top: 4px;
     }
-    .modal-preview .file-viewer .file-desc {
+    .modal-box .file-viewer .file-meta-display span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .modal-box .file-viewer .file-desc {
         font-size: 14px;
-        color: #475569;
+        color: var(--bank-gray-700);
         background: white;
-        padding: 16px;
-        border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        margin-top: 16px;
+        padding: 14px 18px;
+        border-radius: 8px;
+        border: 1px solid var(--bank-gray-200);
+        margin-top: 14px;
         width: 100%;
-        max-height: 120px;
+        max-height: 110px;
         overflow-y: auto;
         text-align: left;
+        line-height: 1.6;
     }
-    .modal-preview .modal-actions {
+    .modal-box .modal-actions {
         display: flex;
         gap: 12px;
         justify-content: flex-end;
         padding-top: 16px;
-        border-top: 1px solid #e2e8f0;
         margin-top: 16px;
+        border-top: 1px solid var(--bank-gray-100);
     }
-    .modal-preview .modal-actions button {
-        padding: 10px 24px;
+    .modal-box .modal-actions button {
+        padding: 9px 22px;
         border: none;
-        border-radius: 10px;
-        font-weight: 500;
+        border-radius: 8px;
+        font-weight: 600;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: var(--bank-transition);
         font-size: 14px;
         display: inline-flex;
         align-items: center;
         gap: 8px;
     }
-    .modal-preview .modal-actions .btn-download {
-        background: #3b82f6;
+    .modal-box .modal-actions .btn-download {
+        background: var(--bank-secondary);
         color: white;
     }
-    .modal-preview .modal-actions .btn-download:hover {
-        background: #2563eb;
+    .modal-box .modal-actions .btn-download:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
     }
-    .modal-preview .modal-actions .btn-close {
-        background: #f1f5f9;
-        color: #475569;
+    .modal-box .modal-actions .btn-close {
+        background: var(--bank-gray-100);
+        color: var(--bank-gray-600);
     }
-    .modal-preview .modal-actions .btn-close:hover {
-        background: #e2e8f0;
+    .modal-box .modal-actions .btn-close:hover {
+        background: var(--bank-gray-200);
+        color: var(--bank-gray-900);
     }
+
+    /* ============================================
+       TOAST
+    ============================================ */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        padding: 14px 24px;
+        background: var(--bank-gray-900);
+        color: white;
+        border-radius: var(--bank-radius);
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 32px rgba(10, 30, 60, 0.2);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10000;
+        max-width: 420px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-left: 4px solid var(--bank-secondary);
+    }
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    .toast i {
+        font-size: 17px;
+    }
+    .toast.success { border-left-color: var(--bank-success); }
+    .toast.error { border-left-color: var(--bank-danger); }
+    .toast.info { border-left-color: var(--bank-secondary); }
 
     /* ============================================
        RESPONSIVE
     ============================================ */
+    @media (max-width: 1024px) {
+        .main-content {
+            padding: 20px 20px 30px;
+        }
+        .grid-departments {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+    }
     @media (max-width: 768px) {
+        .main-content {
+            padding: 14px 14px 80px;
+            margin-left: 0;
+        }
+        .bank-topbar {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 14px 18px;
+        }
+        .bank-topbar .topbar-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .kpi-card .kpi-number {
+            font-size: 22px;
+        }
+        .search-filter-bar {
+            flex-direction: column;
+            padding: 14px 16px;
+        }
+        .search-filter-bar .search-wrap {
+            width: 100%;
+        }
+        .search-filter-bar .filter-group {
+            width: 100%;
+        }
+        .search-filter-bar .filter-group select {
+            flex: 1;
+        }
         .grid-departments {
             grid-template-columns: 1fr;
         }
         .grid-items {
             grid-template-columns: 1fr;
         }
-        .search-container .search-input-wrap {
-            flex-direction: column;
-        }
-        .search-container .search-input-wrap input {
-            width: 100%;
-            min-width: unset;
-        }
-        .search-container .search-input-wrap button {
-            width: 100%;
-            justify-content: center;
-        }
         .view-header {
             flex-direction: column;
             align-items: flex-start;
         }
-        .breadcrumb-nav {
-            font-size: 13px;
-            padding: 10px 12px;
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
         }
-        .dept-card .header .bg-icon {
-            font-size: 2.5rem;
+        .section-header .actions {
+            width: 100%;
         }
-        .modal-preview {
+        .section-header .actions button {
+            flex: 1;
+            justify-content: center;
+        }
+        .modal-box {
+            padding: 18px;
             margin: 10px;
         }
-        .modal-preview .file-viewer {
+        .modal-box .file-viewer {
             padding: 16px;
+        }
+        .bank-breadcrumb {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+    }
+    @media (max-width: 480px) {
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+        .bank-topbar .topbar-actions .date-display {
+            font-size: 12px;
+            padding: 4px 12px;
+        }
+        .modal-box .modal-actions {
+            flex-direction: column;
+        }
+        .modal-box .modal-actions button {
+            justify-content: center;
+            width: 100%;
+        }
+        .search-filter-bar .filter-group {
+            flex-direction: column;
+        }
+        .search-filter-bar .filter-group select {
+            width: 100%;
+        }
+        .search-filter-bar .btn-search,
+        .search-filter-bar .btn-clear-filter {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>
 
+<!-- ============================================
+     MAIN APP CONTAINER
+============================================ -->
 <div id="mainApp">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="p-6 border-b border-gray-700/50">
             <div class="flex items-center gap-3">
-                <i class="fas fa-archive text-blue-400 text-2xl"></i>
-                <span class="text-white text-xl font-bold">Digital Archive</span>
-                <span class="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">v3</span>
+                <i class="fas fa-university text-blue-400 text-2xl"></i>
+                <span class="text-white text-xl font-bold">Bank Archive</span>
+                <span class="text-[10px] bg-gold-500 text-white px-2 py-0.5 rounded-full" style="background: var(--bank-gold);">v3</span>
             </div>
         </div>
         <nav class="p-3">
@@ -576,6 +1198,9 @@
             </a>
             <a href="/documents/" class="nav-item" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
+            </a>
+            <a href="/folders/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder"></i> <span>User Folders</span>
             </a>
             <a href="/upload/" class="nav-item" data-page="upload">
                 <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
@@ -594,7 +1219,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@archive.org' }}</p>
+                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@bankarchive.com' }}</p>
                 </div>
                 <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
                     <i class="fas fa-sign-out-alt"></i>
@@ -612,49 +1237,126 @@
         <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
     </div>
 
-    <!-- Main Content -->
+    <!-- ============================================
+         MAIN CONTENT - BANK DASHBOARD
+    ============================================ -->
     <main class="main-content" id="mainContent">
-        <!-- Header -->
-        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-            <div class="flex items-center gap-4">
-                <button id="menuToggle" class="md:hidden text-gray-600 text-2xl">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <h1 class="text-2xl font-bold text-gray-800" id="pageTitle">Dashboard</h1>
-                <span class="hidden sm:inline-block text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
-                    <i class="fas fa-circle text-[6px] text-green-500 mr-1"></i>Live
-                </span>
+
+        <!-- ===== TOP BAR ===== -->
+        <div class="bank-topbar">
+            <div class="greeting">
+                <h2>🏦 <span>{{ user.get_full_name|default:user.username }}</span> · Bank Digital Archive</h2>
+                <p>Secure document management for financial institutions</p>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="relative cursor-pointer" id="notifBtn">
-                    <i class="fas fa-bell text-gray-500 text-xl hover:text-gray-700"></i>
-                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                        {{ notifications.count|default:0 }}
-                    </span>
+            <div class="topbar-actions">
+                <div class="date-display">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <div class="status-badge">
+                    <span class="dot"></span>
+                    System Online
+                </div>
+                <button class="notif-btn" id="notifBtn">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="notif-badge">{{ notifications.count|default:0 }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== KPI METRICS - WITH UPLOAD BUTTON ===== -->
+        <div class="kpi-grid">
+            <!-- Total Departments -->
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon blue"><i class="fas fa-building"></i></div>
+                    <span class="trend up"><i class="fas fa-arrow-up"></i> {{ dept_growth|default:'0%' }}</span>
+                </div>
+                <div class="kpi-number">{{ departments.count|default:0 }}</div>
+                <div class="kpi-label">Total Departments</div>
+                <div class="kpi-sub">Active banking divisions</div>
+            </div>
+
+            <!-- Total Documents -->
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon gold"><i class="fas fa-file-alt"></i></div>
+                    <span class="trend up"><i class="fas fa-arrow-up"></i> {{ doc_growth|default:'0%' }}</span>
+                </div>
+                <div class="kpi-number">{{ total_documents|default:0 }}</div>
+                <div class="kpi-label">Total Documents</div>
+                <div class="kpi-sub">Archived &amp; indexed</div>
+            </div>
+
+            <!-- Active Folders -->
+            <div class="kpi-card">
+                <div class="kpi-top">
+                    <div class="kpi-icon green"><i class="fas fa-folder"></i></div>
+                    <span class="trend up"><i class="fas fa-arrow-up"></i> {{ folder_growth|default:'0%' }}</span>
+                </div>
+                <div class="kpi-number">{{ total_folders|default:0 }}</div>
+                <div class="kpi-label">Active Folders</div>
+                <div class="kpi-sub">Organized document structure</div>
+            </div>
+
+            <!-- UPLOAD BUTTON CARD - Replaces Pending Review -->
+            <div class="kpi-card upload-card" onclick="window.location.href='/upload/'">
+                <div class="upload-content">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-label">Upload Documents</div>
+                    <div class="upload-sub">Add new files to archive</div>
+                    <div class="upload-arrow">
+                        <i class="fas fa-arrow-right"></i> Click to upload
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- ============================================
-             SEARCH BAR
-        ============================================ -->
-        <div class="search-container">
-            <div class="search-input-wrap">
-                <div class="search-icon-wrap">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="globalSearchInput" placeholder="Search by Department, Category, Folder, or File name...">
-                </div>
-                <button onclick="performGlobalSearch()" class="btn-search">
-                    <i class="fas fa-search"></i> Search
-                </button>
-                <button onclick="clearGlobalSearch()" class="btn-clear">
-                    <i class="fas fa-times"></i> Clear
-                </button>
+        <!-- ===== SEARCH & FILTER ===== -->
+        <div class="search-filter-bar">
+            <div class="search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearchInput" placeholder="Search by document name, department, category, or folder...">
             </div>
-            <div id="searchResultsContainer" class="hidden mt-4">
+            <div class="filter-group">
+                <select id="filterDepartment">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}">{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                    {% for cat in all_categories|default:'' %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+                <select id="filterFileType">
+                    <option value="">All File Types</option>
+                    <option value="PDF">PDF</option>
+                    <option value="JPG">JPG/PNG</option>
+                    <option value="MP4">Video</option>
+                    <option value="DOCX">Word</option>
+                    <option value="XLSX">Excel</option>
+                    <option value="PPTX">PowerPoint</option>
+                </select>
+            </div>
+            <button onclick="performAdvancedSearch()" class="btn-search">
+                <i class="fas fa-search"></i> Search
+            </button>
+            <button onclick="clearAdvancedSearch()" class="btn-clear-filter">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+
+        <!-- Search Results -->
+        <div id="searchResultsContainer" class="hidden mb-4">
+            <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold text-gray-700">
-                        <i class="fas fa-search text-blue-500 mr-1"></i> Search Results
+                        <i class="fas fa-search text-blue-600 mr-1"></i> Search Results
                     </h3>
                     <span id="searchResultCount" class="text-xs text-gray-400"></span>
                 </div>
@@ -662,10 +1364,8 @@
             </div>
         </div>
 
-        <!-- ============================================
-             BREADCRUMB
-        ============================================ -->
-        <div class="breadcrumb-nav" id="breadcrumbNav">
+        <!-- ===== BREADCRUMB ===== -->
+        <div class="bank-breadcrumb" id="breadcrumbNav">
             <span class="crumb active" data-level="departments" onclick="goToDepartments()">
                 <i class="fas fa-th-large"></i> Departments
             </span>
@@ -675,18 +1375,35 @@
              DEPARTMENT VIEW (Level 1)
         ============================================ -->
         <div id="departmentView">
+            <div class="section-header">
+                <div class="title-group">
+                    <h2><i class="fas fa-building" style="color: var(--bank-secondary); margin-right: 8px;"></i> Banking Departments</h2>
+                    <span class="badge-count">{{ departments|length }} total</span>
+                </div>
+                <div class="actions">
+                    <button class="btn-outline" onclick="window.location.href='/parameter/?submenu=department'">
+                        <i class="fas fa-plus"></i> Add Department
+                    </button>
+                    <button class="btn-outline" onclick="window.location.href='/documents/'">
+                        <i class="fas fa-list"></i> View All
+                    </button>
+                </div>
+            </div>
+            
             {% if departments %}
             <div class="grid-departments">
                 {% for dept in departments %}
                 <div class="dept-card" onclick="showCategories({{ dept.id }}, '{{ dept.name|escapejs }}')">
-                    <div class="header" style="background: linear-gradient(135deg, {{ dept.color|default:'#3b82f6' }}, {{ dept.color|default:'#2563eb' }});">
-                        <i class="fas {{ dept.icon|default:'fa-building' }} bg-icon"></i>
-                        <h3>{{ dept.name }}</h3>
-                        <p>{{ dept.description|default:'Department Section' }}</p>
-                        <span class="badge">{{ dept.documents.count }} docs</span>
+                    <div class="header" style="background: linear-gradient(135deg, {{ dept.color|default:'#1a5c9e' }}, {{ dept.color|default:'#0a1e3c' }});">
+                        <div class="top-row">
+                            <h3>{{ dept.name }}</h3>
+                            <span class="badge">{{ dept.documents.count }} docs</span>
+                        </div>
+                        <p>{{ dept.description|default:'Banking division documents' }}</p>
+                        <i class="fas {{ dept.icon|default:'fa-university' }} bg-icon"></i>
                     </div>
                     <div class="body">
-                        <div>
+                        <div class="count-row">
                             <span class="count">{{ dept.documents.count }}</span>
                             <span class="count-label">Total Documents</span>
                         </div>
@@ -694,10 +1411,12 @@
                             {% regroup dept.documents.all by category as cat_list %}
                             {% for cat in cat_list %}
                             <span><i class="fas fa-tag"></i> {{ cat.grouper }}: {{ cat.list|length }}</span>
+                            {% empty %}
+                            <span><i class="fas fa-info-circle"></i> No categories yet</span>
                             {% endfor %}
                         </div>
                         <div class="view-link">
-                            Click to explore <i class="fas fa-chevron-right"></i>
+                            Explore <i class="fas fa-chevron-right"></i>
                         </div>
                     </div>
                 </div>
@@ -706,8 +1425,8 @@
             {% else %}
             <div class="empty-state">
                 <i class="fas fa-building"></i>
-                <h3>No Departments Available</h3>
-                <p>Please add departments in the Parameter section</p>
+                <h3>No Banking Departments Configured</h3>
+                <p>Set up your banking divisions to start organizing financial documents.</p>
                 <a href="/parameter/?submenu=department"><i class="fas fa-plus mr-1"></i> Add Department</a>
             </div>
             {% endif %}
@@ -719,7 +1438,8 @@
         <div id="categoryView" class="hidden">
             <div class="view-header">
                 <div class="view-title">
-                    <i class="fas fa-folder-open"></i> Categories in <span id="categoryDeptName"></span>
+                    <i class="fas fa-folder-open"></i> 
+                    <span>Categories in <span id="categoryDeptName" style="color: var(--bank-secondary);"></span></span>
                     <span class="count-badge" id="categoryCount">0</span>
                 </div>
                 <button onclick="goToDepartments()" class="back-btn">
@@ -735,7 +1455,8 @@
         <div id="folderView" class="hidden">
             <div class="view-header">
                 <div class="view-title">
-                    <i class="fas fa-folder"></i> Folders in <span id="folderCategoryName"></span>
+                    <i class="fas fa-folder"></i> 
+                    <span>Folders in <span id="folderCategoryName" style="color: var(--bank-secondary);"></span></span>
                     <span class="count-badge" id="folderCount">0</span>
                 </div>
                 <button onclick="goBackToCategories()" class="back-btn">
@@ -751,7 +1472,8 @@
         <div id="documentsView" class="hidden">
             <div class="view-header">
                 <div class="view-title">
-                    <i class="fas fa-file-alt"></i> Documents in <span id="docFolderName"></span>
+                    <i class="fas fa-file-alt"></i> 
+                    <span>Documents in <span id="docFolderName" style="color: var(--bank-secondary);"></span></span>
                     <span class="count-badge" id="docCount">0</span>
                 </div>
                 <button onclick="goBackToFolders()" class="back-btn">
@@ -761,8 +1483,11 @@
             <div id="documentsGrid" class="grid-items"></div>
         </div>
 
-        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
-            <i class="fas fa-lock text-gray-300 mr-1"></i> Digital Archive System &middot; Secured &middot; v3.0
+        <!-- Footer -->
+        <div class="mt-10 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
+            <i class="fas fa-shield-alt text-gray-300 mr-1"></i> 
+            Bank Digital Archive System &middot; Secured &middot; v3.0 &middot; 
+            <span class="text-gray-300">Compliant with financial regulations</span>
         </div>
     </main>
 </div>
@@ -771,10 +1496,10 @@
      DOCUMENT PREVIEW MODAL
 ============================================ -->
 <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-box modal-preview">
-        <div class="flex justify-between items-start mb-4">
-            <h3 class="text-xl font-bold text-gray-800" id="modalTitle">Document Preview</h3>
-            <button id="closeModal" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modalTitle">Document Preview</h3>
+            <button class="close-btn" id="closeModalBtn">&times;</button>
         </div>
         <div id="modalContent"></div>
     </div>
@@ -787,15 +1512,119 @@
 {% block extra_js %}
 <script>
     // ============================================================
-    // DOM REFS
+    // DOCUMENT READY - SAFE INITIALIZATION
     // ============================================================
-    var deptView = document.getElementById('departmentView');
-    var catView = document.getElementById('categoryView');
-    var folderView = document.getElementById('folderView');
-    var docView = document.getElementById('documentsView');
-    var catGrid = document.getElementById('categoryGrid');
-    var folderGrid = document.getElementById('folderGrid');
-    var docGrid = document.getElementById('documentsGrid');
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🏦 Bank Digital Archive Dashboard initializing...');
+        
+        // Set current date
+        setCurrentDate();
+        
+        // Initialize event listeners
+        initEventListeners();
+        
+        console.log('✅ Dashboard initialized successfully');
+        console.log('📊 Connected to database with', {{ departments|length|default:0 }}, 'departments');
+        console.log('📄 Total documents:', {{ total_documents|default:0 }});
+        console.log('📁 Total folders:', {{ total_folders|default:0 }});
+    });
+
+    // ============================================================
+    // SET CURRENT DATE
+    // ============================================================
+    function setCurrentDate() {
+        var dateEl = document.getElementById('currentDate');
+        if (dateEl) {
+            var now = new Date();
+            var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            dateEl.textContent = now.toLocaleDateString('en-US', options);
+        }
+    }
+
+    // ============================================================
+    // INITIALIZE EVENT LISTENERS
+    // ============================================================
+    function initEventListeners() {
+        // Notification button
+        var notifBtn = document.getElementById('notifBtn');
+        if (notifBtn) {
+            notifBtn.addEventListener('click', function() {
+                showDocToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
+            });
+        }
+
+        // Mobile menu toggle
+        var menuToggle = document.getElementById('menuToggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function() {
+                var sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    sidebar.classList.toggle('open');
+                }
+            });
+        }
+
+        // Modal close button
+        var closeModalBtn = document.getElementById('closeModalBtn');
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', closeModal);
+        }
+
+        // Modal overlay click
+        var modalOverlay = document.getElementById('modalOverlay');
+        if (modalOverlay) {
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        }
+
+        // Escape key for modal
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Search input enter key
+        var searchInput = document.getElementById('globalSearchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function(e) {
+                if (e.key === 'Enter') {
+                    performAdvancedSearch();
+                }
+            });
+        }
+
+        // Filter change triggers search
+        var filters = document.querySelectorAll('#filterDepartment, #filterCategory, #filterFileType');
+        filters.forEach(function(el) {
+            if (el) {
+                el.addEventListener('change', function() {
+                    var searchInput = document.getElementById('globalSearchInput');
+                    if (searchInput && searchInput.value.trim()) {
+                        performAdvancedSearch();
+                    }
+                });
+            }
+        });
+    }
+
+    // ============================================================
+    // DOM REFS WITH SAFE CHECKS
+    // ============================================================
+    function getElement(id) {
+        var el = document.getElementById(id);
+        if (!el) {
+            console.warn('⚠️ Element not found:', id);
+        }
+        return el;
+    }
+
+    var deptView = getElement('departmentView');
+    var catView = getElement('categoryView');
+    var folderView = getElement('folderView');
+    var docView = getElement('documentsView');
+    var catGrid = getElement('categoryGrid');
+    var folderGrid = getElement('folderGrid');
+    var docGrid = getElement('documentsGrid');
 
     // ============================================================
     // STATE
@@ -806,34 +1635,36 @@
     var currentFolder = '';
 
     // ============================================================
-    // TOAST FUNCTION - Renamed to avoid conflict
+    // TOAST FUNCTION
     // ============================================================
     var docToastTimer;
     function showDocToast(msg, type) {
-        var toast = document.getElementById('toast');
+        var toast = getElement('toast');
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'toast';
             toast.className = 'toast';
             document.body.appendChild(toast);
         }
-        toast.textContent = msg;
+        toast.innerHTML = msg;
         toast.className = 'toast';
-        if (type === 'success') toast.style.borderLeft = '4px solid #22c55e';
-        else if (type === 'error') toast.style.borderLeft = '4px solid #ef4444';
-        else toast.style.borderLeft = '4px solid #3b82f6';
+        if (type === 'success') toast.classList.add('success');
+        else if (type === 'error') toast.classList.add('error');
+        else toast.classList.add('info');
         toast.classList.add('show');
         clearTimeout(docToastTimer);
         docToastTimer = setTimeout(function() {
             toast.classList.remove('show');
-        }, 3500);
+        }, 4000);
     }
 
     // ============================================================
     // BREADCRUMB UPDATE
     // ============================================================
     function updateBreadcrumb(level, deptName, catName, folderName) {
-        var nav = document.getElementById('breadcrumbNav');
+        var nav = getElement('breadcrumbNav');
+        if (!nav) return;
+        
         nav.innerHTML = '';
         
         var home = document.createElement('span');
@@ -893,58 +1724,53 @@
     // LEVEL 1: SHOW DEPARTMENTS
     // ============================================================
     function goToDepartments() {
-        deptView.classList.remove('hidden');
-        catView.classList.add('hidden');
-        folderView.classList.add('hidden');
-        docView.classList.add('hidden');
+        if (deptView) deptView.classList.remove('hidden');
+        if (catView) catView.classList.add('hidden');
+        if (folderView) folderView.classList.add('hidden');
+        if (docView) docView.classList.add('hidden');
         updateBreadcrumb('departments');
-        document.getElementById('pageTitle').textContent = 'Dashboard';
         currentDepartmentId = null;
         currentDepartmentName = '';
         currentCategory = '';
         currentFolder = '';
-        console.log('🏠 Back to Departments');
     }
 
     // ============================================================
     // LEVEL 2: SHOW CATEGORIES
     // ============================================================
     function showCategories(deptId, deptName) {
-        console.log('🔍 showCategories called with:', deptId, deptName);
+        if (!catGrid) {
+            console.error('Category grid element not found');
+            return;
+        }
+        
         currentDepartmentId = deptId;
         currentDepartmentName = deptName;
         currentCategory = '';
         currentFolder = '';
 
-        deptView.classList.add('hidden');
-        catView.classList.remove('hidden');
-        folderView.classList.add('hidden');
-        docView.classList.add('hidden');
+        if (deptView) deptView.classList.add('hidden');
+        if (catView) catView.classList.remove('hidden');
+        if (folderView) folderView.classList.add('hidden');
+        if (docView) docView.classList.add('hidden');
         
         updateBreadcrumb('categories', deptName);
-        document.getElementById('pageTitle').textContent = deptName + ' - Categories';
-        document.getElementById('categoryDeptName').textContent = deptName;
+        var nameEl = getElement('categoryDeptName');
+        if (nameEl) nameEl.textContent = deptName;
 
         catGrid.innerHTML = `
             <div class="col-span-full text-center py-8">
-                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
-                <p class="text-gray-500 mt-2">Loading categories...</p>
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                <p class="text-gray-500 mt-2">Loading banking categories...</p>
             </div>
         `;
 
-        var apiUrl = '/api/documents/?department=' + deptId;
-        console.log('📡 Fetching:', apiUrl);
-
-        fetch(apiUrl)
+        fetch('/api/documents/?department=' + deptId)
             .then(function(response) {
-                console.log('📡 Response status:', response.status);
-                if (!response.ok) {
-                    throw new Error('Network response was not ok: ' + response.status);
-                }
+                if (!response.ok) throw new Error('Network response was not ok: ' + response.status);
                 return response.json();
             })
             .then(function(data) {
-                console.log('📄 Data received:', data);
                 if (data.documents && data.documents.length > 0) {
                     var categories = [];
                     var categorySet = {};
@@ -958,7 +1784,8 @@
                     
                     if (categories.length > 0) {
                         var html = '';
-                        document.getElementById('categoryCount').textContent = categories.length;
+                        var countEl = getElement('categoryCount');
+                        if (countEl) countEl.textContent = categories.length;
                         for (var j = 0; j < categories.length; j++) {
                             var cat = categories[j];
                             var count = data.documents.filter(function(d) { return d.category === cat; }).length;
@@ -974,20 +1801,17 @@
                             `;
                         }
                         catGrid.innerHTML = html;
-                        console.log('✅ Categories rendered:', categories.length);
                     } else {
                         catGrid.innerHTML = getEmptyState('categories');
-                        console.log('⚠️ No categories found');
                     }
                 } else {
                     catGrid.innerHTML = getEmptyState('documents');
-                    console.log('⚠️ No documents found for this department');
                 }
             })
             .catch(function(error) {
-                console.error('❌ Error fetching categories:', error);
+                console.error('Error fetching categories:', error);
                 catGrid.innerHTML = getErrorState(error.message);
-                showDocToast('❌ Error loading categories: ' + error.message, 'error');
+                showDocToast('❌ Error loading categories from database', 'error');
             });
     }
 
@@ -995,38 +1819,35 @@
     // LEVEL 3: SHOW FOLDERS
     // ============================================================
     function showFolders(category) {
-        console.log('📁 showFolders called with:', category);
+        if (!folderGrid) {
+            console.error('Folder grid element not found');
+            return;
+        }
+        
         currentCategory = category;
         currentFolder = '';
 
-        catView.classList.add('hidden');
-        folderView.classList.remove('hidden');
-        docView.classList.add('hidden');
+        if (catView) catView.classList.add('hidden');
+        if (folderView) folderView.classList.remove('hidden');
+        if (docView) docView.classList.add('hidden');
         
         updateBreadcrumb('folders', currentDepartmentName, category);
-        document.getElementById('pageTitle').textContent = category + ' - Folders';
-        document.getElementById('folderCategoryName').textContent = category;
+        var nameEl = getElement('folderCategoryName');
+        if (nameEl) nameEl.textContent = category;
 
         folderGrid.innerHTML = `
             <div class="col-span-full text-center py-8">
-                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
-                <p class="text-gray-500 mt-2">Loading folders...</p>
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                <p class="text-gray-500 mt-2">Loading banking folders...</p>
             </div>
         `;
 
-        var apiUrl = '/api/documents/?department=' + currentDepartmentId + '&category=' + encodeURIComponent(category);
-        console.log('📡 Fetching:', apiUrl);
-
-        fetch(apiUrl)
+        fetch('/api/documents/?department=' + currentDepartmentId + '&category=' + encodeURIComponent(category))
             .then(function(response) {
-                console.log('📡 Response status:', response.status);
-                if (!response.ok) {
-                    throw new Error('Network response was not ok: ' + response.status);
-                }
+                if (!response.ok) throw new Error('Network response was not ok: ' + response.status);
                 return response.json();
             })
             .then(function(data) {
-                console.log('📄 Data received:', data);
                 if (data.documents && data.documents.length > 0) {
                     var folders = [];
                     var folderSet = {};
@@ -1040,7 +1861,8 @@
                     
                     if (folders.length > 0) {
                         var html = '';
-                        document.getElementById('folderCount').textContent = folders.length;
+                        var countEl = getElement('folderCount');
+                        if (countEl) countEl.textContent = folders.length;
                         for (var j = 0; j < folders.length; j++) {
                             var folder = folders[j];
                             var count = data.documents.filter(function(d) { return d.folder === folder; }).length;
@@ -1056,20 +1878,17 @@
                             `;
                         }
                         folderGrid.innerHTML = html;
-                        console.log('✅ Folders rendered:', folders.length);
                     } else {
                         folderGrid.innerHTML = getEmptyState('folders');
-                        console.log('⚠️ No folders found');
                     }
                 } else {
                     folderGrid.innerHTML = getEmptyState('documents');
-                    console.log('⚠️ No documents found for this category');
                 }
             })
             .catch(function(error) {
-                console.error('❌ Error fetching folders:', error);
+                console.error('Error fetching folders:', error);
                 folderGrid.innerHTML = getErrorState(error.message);
-                showDocToast('❌ Error loading folders: ' + error.message, 'error');
+                showDocToast('❌ Error loading folders from database', 'error');
             });
     }
 
@@ -1077,42 +1896,40 @@
     // LEVEL 4: SHOW DOCUMENTS
     // ============================================================
     function showDocuments(folder) {
-        console.log('📄 showDocuments called with:', folder);
+        if (!docGrid) {
+            console.error('Document grid element not found');
+            return;
+        }
+        
         currentFolder = folder;
 
-        folderView.classList.add('hidden');
-        docView.classList.remove('hidden');
+        if (folderView) folderView.classList.add('hidden');
+        if (docView) docView.classList.remove('hidden');
         
         updateBreadcrumb('documents', currentDepartmentName, currentCategory, folder);
-        document.getElementById('pageTitle').textContent = folder + ' - Documents';
-        document.getElementById('docFolderName').textContent = folder;
+        var nameEl = getElement('docFolderName');
+        if (nameEl) nameEl.textContent = folder;
 
         docGrid.innerHTML = `
             <div class="col-span-full text-center py-8">
-                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
-                <p class="text-gray-500 mt-2">Loading documents...</p>
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                <p class="text-gray-500 mt-2">Loading banking documents...</p>
             </div>
         `;
 
-        var apiUrl = '/api/documents/?department=' + currentDepartmentId + '&category=' + encodeURIComponent(currentCategory);
-        console.log('📡 Fetching:', apiUrl);
-
-        fetch(apiUrl)
+        fetch('/api/documents/?department=' + currentDepartmentId + '&category=' + encodeURIComponent(currentCategory))
             .then(function(response) {
-                console.log('📡 Response status:', response.status);
-                if (!response.ok) {
-                    throw new Error('Network response was not ok: ' + response.status);
-                }
+                if (!response.ok) throw new Error('Network response was not ok: ' + response.status);
                 return response.json();
             })
             .then(function(data) {
-                console.log('📄 Data received:', data);
                 if (data.documents && data.documents.length > 0) {
                     var filteredDocs = data.documents.filter(function(d) { return d.folder === folder; });
                     
                     if (filteredDocs.length > 0) {
                         var html = '';
-                        document.getElementById('docCount').textContent = filteredDocs.length;
+                        var countEl = getElement('docCount');
+                        if (countEl) countEl.textContent = filteredDocs.length;
                         for (var i = 0; i < filteredDocs.length; i++) {
                             var doc = filteredDocs[i];
                             var iconClass = getFileIconClass(doc.file_type);
@@ -1128,20 +1945,17 @@
                             `;
                         }
                         docGrid.innerHTML = html;
-                        console.log('✅ Documents rendered:', filteredDocs.length);
                     } else {
                         docGrid.innerHTML = getEmptyState('documents');
-                        console.log('⚠️ No documents found in this folder');
                     }
                 } else {
                     docGrid.innerHTML = getEmptyState('documents');
-                    console.log('⚠️ No documents found for this category');
                 }
             })
             .catch(function(error) {
-                console.error('❌ Error fetching documents:', error);
+                console.error('Error fetching documents:', error);
                 docGrid.innerHTML = getErrorState(error.message);
-                showDocToast('❌ Error loading documents: ' + error.message, 'error');
+                showDocToast('❌ Error loading documents from database', 'error');
             });
     }
 
@@ -1201,7 +2015,7 @@
 
     function getEmptyState(type) {
         var messages = {
-            'categories': 'No categories found in this department',
+            'categories': 'No categories found in this banking department',
             'folders': 'No folders found in this category',
             'documents': 'No documents in this folder'
         };
@@ -1209,7 +2023,7 @@
             <div class="col-span-full empty-state">
                 <i class="fas fa-folder-open"></i>
                 <h3>${messages[type] || 'No items found'}</h3>
-                <p>Upload a document to get started</p>
+                <p>Upload a document to get started with banking records</p>
                 <a href="/upload/"><i class="fas fa-upload mr-1"></i> Upload Document</a>
             </div>
         `;
@@ -1217,10 +2031,13 @@
 
     function getErrorState(message) {
         return `
-            <div class="col-span-full empty-state" style="color: #ef4444;">
-                <i class="fas fa-exclamation-circle" style="color: #ef4444;"></i>
-                <h3 style="color: #dc2626;">Error loading data</h3>
-                <p>${message}</p>
+            <div class="col-span-full empty-state" style="border-color: #fca5a5; border-style: solid;">
+                <i class="fas fa-exclamation-circle" style="color: #c0392b;"></i>
+                <h3 style="color: #c0392b;">Database Error</h3>
+                <p style="color: #c0392b;">${message}</p>
+                <button onclick="location.reload()" style="margin-top: 12px; padding: 8px 24px; background: #1a5c9e; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    <i class="fas fa-sync-alt"></i> Retry
+                </button>
             </div>
         `;
     }
@@ -1229,18 +2046,24 @@
     // VIEW DOCUMENT CONTENT
     // ============================================================
     function viewDocumentContent(docId) {
-        var modalTitle = document.getElementById('modalTitle');
-        var modalContent = document.getElementById('modalContent');
+        var modalTitle = getElement('modalTitle');
+        var modalContent = getElement('modalContent');
+        var modalOverlay = getElement('modalOverlay');
         
-        modalTitle.textContent = 'Loading...';
+        if (!modalTitle || !modalContent || !modalOverlay) {
+            console.error('Modal elements not found');
+            return;
+        }
+        
+        modalTitle.textContent = 'Loading document...';
         modalContent.innerHTML = `
             <div class="text-center py-8">
-                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
-                <p class="text-gray-500 mt-2">Loading document...</p>
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                <p class="text-gray-500 mt-2">Retrieving document from archive...</p>
             </div>
         `;
         
-        document.getElementById('modalOverlay').classList.add('active');
+        modalOverlay.classList.add('active');
         document.body.style.overflow = 'hidden';
 
         fetch('/api/document-content/' + docId + '/')
@@ -1248,7 +2071,7 @@
             .then(function(data) {
                 if (data.status === 'success') {
                     var doc = data.document;
-                    modalTitle.textContent = doc.name;
+                    modalTitle.textContent = '📄 ' + doc.name;
                     
                     var fileExt = doc.file_ext || doc.name.split('.').pop().toLowerCase();
                     var isImage = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(fileExt);
@@ -1272,14 +2095,15 @@
                             <div class="file-name-display">${doc.name}</div>
                             <div class="file-meta-display">
                                 <span><i class="fas fa-file-pdf"></i> PDF Document</span>
+                                <span><i class="fas fa-shield-alt"></i> Secured</span>
                             </div>
-                            <a href="/api/download/${doc.id}/" target="_blank" class="text-blue-500 hover:text-blue-700 mt-2">
-                                <i class="fas fa-external-link-alt"></i> Open PDF
+                            <a href="/api/download/${doc.id}/" target="_blank" class="text-blue-600 hover:text-blue-800 mt-2" style="font-weight: 500;">
+                                <i class="fas fa-external-link-alt"></i> Open PDF in New Tab
                             </a>
                         `;
                     } else if (isVideo && doc.has_file) {
                         previewHtml += `
-                            <video controls style="max-width: 100%; max-height: 400px; border-radius: 8px;">
+                            <video controls style="max-width: 100%; max-height: 380px; border-radius: 8px;">
                                 <source src="/api/download/${doc.id}/">
                                 Your browser does not support the video tag.
                             </video>
@@ -1291,11 +2115,12 @@
                             <div class="file-meta-display">
                                 <span><i class="fas fa-file"></i> ${doc.file_type}</span>
                                 <span><i class="fas fa-weight-hanging"></i> ${doc.size}</span>
-                                <span><i class="fas fa-calendar"></i> ${doc.date}</span>
+                                <span><i class="fas fa-calendar-alt"></i> ${doc.date}</span>
                             </div>
                             <div class="file-meta-display">
                                 <span><i class="fas fa-folder"></i> ${doc.folder}</span>
                                 <span><i class="fas fa-tag"></i> ${doc.category}</span>
+                                <span><i class="fas fa-building"></i> ${doc.department}</span>
                             </div>
                         `;
                     }
@@ -1320,26 +2145,29 @@
                     
                     modalContent.innerHTML = previewHtml;
                 } else {
-                    modalTitle.textContent = 'Error';
+                    modalTitle.textContent = '⚠️ Error';
                     modalContent.innerHTML = `
-                        <div class="text-center py-8 text-red-500">
+                        <div class="text-center py-8 text-red-600">
                             <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
-                            <p class="text-lg font-medium">Error loading document</p>
-                            <p class="text-sm text-gray-400">${data.message || 'Unknown error'}</p>
+                            <p class="text-lg font-medium">Document Not Found</p>
+                            <p class="text-sm text-gray-400">${data.message || 'The requested document could not be retrieved from the database.'}</p>
                         </div>
                     `;
                 }
             })
             .catch(function(error) {
-                modalTitle.textContent = 'Error';
+                modalTitle.textContent = '⚠️ Database Error';
                 modalContent.innerHTML = `
-                    <div class="text-center py-8 text-red-500">
-                        <i class="fas fa-exclamation-circle text-6xl mb-4"></i>
-                        <p class="text-lg font-medium">Error loading document</p>
+                    <div class="text-center py-8 text-red-600">
+                        <i class="fas fa-database text-6xl mb-4"></i>
+                        <p class="text-lg font-medium">Error Accessing Database</p>
                         <p class="text-sm text-gray-400">${error.message}</p>
+                        <button onclick="closeModal()" class="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg">
+                            Close
+                        </button>
                     </div>
                 `;
-                showDocToast('❌ Error loading document', 'error');
+                showDocToast('❌ Database error loading document', 'error');
             });
     }
 
@@ -1347,7 +2175,7 @@
     // DOWNLOAD DOCUMENT
     // ============================================================
     function downloadDocument(docId) {
-        showDocToast('⬇️ Downloading document...', 'info');
+        showDocToast('⬇️ Preparing document for download...', 'info');
         var link = document.createElement('a');
         link.href = '/api/download/' + docId + '/';
         link.download = '';
@@ -1355,37 +2183,73 @@
         link.click();
         document.body.removeChild(link);
         setTimeout(function() {
-            showDocToast('✅ Download started!', 'success');
+            showDocToast('✅ Document downloaded successfully', 'success');
         }, 500);
     }
 
     // ============================================================
-    // SEARCH FUNCTIONALITY
+    // CLOSE MODAL
     // ============================================================
-    function performGlobalSearch() {
-        var query = document.getElementById('globalSearchInput').value.trim();
-        if (!query) {
-            showDocToast('⚠️ Please enter a search term', 'error');
+    function closeModal() {
+        var modalOverlay = getElement('modalOverlay');
+        if (modalOverlay) {
+            modalOverlay.classList.remove('active');
+        }
+        document.body.style.overflow = '';
+    }
+
+    // ============================================================
+    // ADVANCED SEARCH
+    // ============================================================
+    function performAdvancedSearch() {
+        var searchInput = getElement('globalSearchInput');
+        var deptFilter = getElement('filterDepartment');
+        var catFilter = getElement('filterCategory');
+        var fileFilter = getElement('filterFileType');
+        
+        if (!searchInput) {
+            console.error('Search input not found');
+            return;
+        }
+        
+        var query = searchInput.value.trim();
+        var deptVal = deptFilter ? deptFilter.value : '';
+        var catVal = catFilter ? catFilter.value : '';
+        var fileVal = fileFilter ? fileFilter.value : '';
+
+        if (!query && !deptVal && !catVal && !fileVal) {
+            showDocToast('⚠️ Please enter a search term or select filters', 'error');
             return;
         }
 
-        var container = document.getElementById('searchResultsContainer');
-        var grid = document.getElementById('searchResultsGrid');
-        var count = document.getElementById('searchResultCount');
+        var container = getElement('searchResultsContainer');
+        var grid = getElement('searchResultsGrid');
+        var count = getElement('searchResultCount');
+
+        if (!container || !grid) {
+            console.error('Search result elements not found');
+            return;
+        }
 
         container.classList.remove('hidden');
         grid.innerHTML = `
             <div class="col-span-full text-center py-8">
-                <i class="fas fa-spinner fa-spin text-3xl text-blue-500"></i>
-                <p class="text-gray-500 mt-2">Searching...</p>
+                <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                <p class="text-gray-500 mt-2">Searching banking archive...</p>
             </div>
         `;
 
-        fetch('/api/search-documents/?q=' + encodeURIComponent(query))
+        var params = new URLSearchParams();
+        if (query) params.append('q', query);
+        if (deptVal) params.append('department', deptVal);
+        if (catVal) params.append('category', catVal);
+        if (fileVal) params.append('file_type', fileVal);
+
+        fetch('/api/search-documents/?' + params.toString())
             .then(function(response) { return response.json(); })
             .then(function(data) {
                 if (data.documents && data.documents.length > 0) {
-                    count.textContent = data.documents.length + ' result(s) found';
+                    if (count) count.textContent = data.documents.length + ' result(s) found';
                     var html = '';
                     for (var i = 0; i < data.documents.length; i++) {
                         var doc = data.documents[i];
@@ -1402,66 +2266,42 @@
                         `;
                     }
                     grid.innerHTML = html;
+                    showDocToast('✅ Found ' + data.documents.length + ' results', 'success');
                 } else {
-                    count.textContent = 'No results found';
+                    if (count) count.textContent = 'No results found';
                     grid.innerHTML = `
                         <div class="col-span-full empty-state">
                             <i class="fas fa-search"></i>
-                            <h3>No results found</h3>
-                            <p>Try searching with different keywords</p>
+                            <h3>No Matching Documents</h3>
+                            <p>Try adjusting your search terms or filters</p>
                         </div>
                     `;
+                    showDocToast('🔍 No results found', 'info');
                 }
             })
             .catch(function(error) {
                 grid.innerHTML = getErrorState(error.message);
-                showDocToast('❌ Error performing search', 'error');
+                showDocToast('❌ Database search error', 'error');
             });
     }
 
-    function clearGlobalSearch() {
-        document.getElementById('globalSearchInput').value = '';
-        document.getElementById('searchResultsContainer').classList.add('hidden');
-        document.getElementById('searchResultsGrid').innerHTML = '';
+    function clearAdvancedSearch() {
+        var searchInput = getElement('globalSearchInput');
+        var deptFilter = getElement('filterDepartment');
+        var catFilter = getElement('filterCategory');
+        var fileFilter = getElement('filterFileType');
+        var container = getElement('searchResultsContainer');
+        var grid = getElement('searchResultsGrid');
+        
+        if (searchInput) searchInput.value = '';
+        if (deptFilter) deptFilter.value = '';
+        if (catFilter) catFilter.value = '';
+        if (fileFilter) fileFilter.value = '';
+        if (container) container.classList.add('hidden');
+        if (grid) grid.innerHTML = '';
+        showDocToast('🧹 Filters cleared', 'info');
     }
 
-    document.getElementById('globalSearchInput').addEventListener('keyup', function(e) {
-        if (e.key === 'Enter') {
-            performGlobalSearch();
-        }
-    });
-
-    // ============================================================
-    // MODAL CONTROLS
-    // ============================================================
-    function closeModal() {
-        document.getElementById('modalOverlay').classList.remove('active');
-        document.body.style.overflow = '';
-    }
-
-    document.getElementById('closeModal').addEventListener('click', closeModal);
-    document.getElementById('modalOverlay').addEventListener('click', function(e) {
-        if (e.target === this) closeModal();
-    });
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closeModal();
-    });
-
-    // ============================================================
-    // MOBILE MENU
-    // ============================================================
-    document.getElementById('menuToggle').addEventListener('click', function() {
-        document.getElementById('sidebar').classList.toggle('open');
-    });
-
-    // ============================================================
-    // NOTIFICATION BELL
-    // ============================================================
-    document.getElementById('notifBtn').addEventListener('click', function() {
-        showDocToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
-    });
-
-    console.log('✅ Dashboard loaded successfully');
-    console.log('📊 Total departments:', {{ departments|length }});
+    console.log('🏦 Bank Digital Archive Dashboard ready');
 </script>
 {% endblock %}

@@ -1,17 +1,930 @@
 {% extends 'archive_app/base.html' %}
 {% load static %}
 
-{% block title %}Upload Documents - Digital Archive{% endblock %}
+{% block title %}Upload Documents - Bank Archive{% endblock %}
 
 {% block content %}
+<style>
+    /* ============================================
+       BANKING THEME VARIABLES
+    ============================================ */
+    :root {
+        --bank-primary: #0a1e3c;
+        --bank-primary-light: #1a3a6b;
+        --bank-secondary: #1a5c9e;
+        --bank-accent: #d4a843;
+        --bank-gold: #c9a84c;
+        --bank-success: #0f8b4a;
+        --bank-danger: #c0392b;
+        --bank-gray-50: #f8f9fc;
+        --bank-gray-100: #eef0f5;
+        --bank-gray-200: #dce0e8;
+        --bank-gray-300: #b8c0cc;
+        --bank-gray-400: #8e96a8;
+        --bank-gray-500: #6b7385;
+        --bank-gray-600: #4a5268;
+        --bank-gray-700: #2c3448;
+        --bank-gray-800: #1a2236;
+        --bank-gray-900: #0a1224;
+        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
+        --bank-shadow-hover: 0 8px 32px rgba(10, 30, 60, 0.12);
+        --bank-radius: 12px;
+        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+    ============================================ */
+    .main-content {
+        padding: 28px 32px 40px;
+        background: var(--bank-gray-50);
+        min-height: 100vh;
+        margin-left: 280px;
+        transition: margin-left 0.3s ease;
+    }
+
+    /* ============================================
+       TOP BAR
+    ============================================ */
+    .bank-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 16px;
+        background: white;
+        padding: 16px 24px;
+        border-radius: var(--bank-radius);
+        box-shadow: var(--bank-shadow);
+        border-left: 4px solid var(--bank-accent);
+    }
+    .bank-topbar .greeting h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+    .bank-topbar .greeting h2 span {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .greeting p {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        margin: 2px 0 0;
+    }
+    .bank-topbar .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .bank-topbar .topbar-actions .date-display {
+        font-size: 13px;
+        color: var(--bank-gray-500);
+        background: var(--bank-gray-50);
+        padding: 6px 16px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--bank-gray-200);
+    }
+    .bank-topbar .topbar-actions .date-display i {
+        color: var(--bank-secondary);
+    }
+    .bank-topbar .topbar-actions .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--bank-success);
+        background: #e8f5ed;
+        padding: 4px 14px;
+        border-radius: 20px;
+    }
+    .bank-topbar .topbar-actions .status-badge .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--bank-success);
+        animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+    .bank-topbar .topbar-actions .notif-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        position: relative;
+        padding: 4px;
+        color: var(--bank-gray-500);
+        transition: var(--bank-transition);
+    }
+    .bank-topbar .topbar-actions .notif-btn:hover {
+        color: var(--bank-gray-900);
+    }
+    .bank-topbar .topbar-actions .notif-btn .notif-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: var(--bank-danger);
+        color: white;
+        font-size: 10px;
+        font-weight: 700;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+    }
+
+    /* ============================================
+       UPLOAD CONTAINER
+    ============================================ */
+    .upload-container {
+        background: white;
+        border-radius: var(--bank-radius);
+        border: 1px solid var(--bank-gray-200);
+        box-shadow: var(--bank-shadow);
+        padding: 30px 35px;
+        margin-bottom: 24px;
+    }
+    .upload-container .upload-header {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+    .upload-container .upload-header .upload-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e3edfb, #dbeafe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 32px;
+        color: var(--bank-secondary);
+    }
+    .upload-container .upload-header h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin: 0;
+    }
+    .upload-container .upload-header p {
+        font-size: 14px;
+        color: var(--bank-gray-500);
+        margin: 4px 0 0;
+    }
+
+    /* ============================================
+       STEP INDICATOR
+    ============================================ */
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        position: relative;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .step-indicator::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: var(--bank-gray-200);
+        z-index: 0;
+    }
+    .step-indicator .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        flex: 1;
+    }
+    .step-indicator .step .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--bank-gray-200);
+        color: var(--bank-gray-600);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        transition: var(--bank-transition);
+        border: 3px solid transparent;
+    }
+    .step-indicator .step.active .step-circle {
+        background: var(--bank-secondary);
+        color: white;
+        border-color: var(--bank-accent);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+    .step-indicator .step.completed .step-circle {
+        background: var(--bank-success);
+        color: white;
+    }
+    .step-indicator .step .step-label {
+        font-size: 11px;
+        color: var(--bank-gray-500);
+        margin-top: 6px;
+        text-align: center;
+        font-weight: 500;
+    }
+    .step-indicator .step .step-label span {
+        font-weight: 400;
+    }
+    .step-indicator .step.active .step-label {
+        color: var(--bank-secondary);
+        font-weight: 600;
+    }
+    .step-indicator .step.completed .step-label {
+        color: var(--bank-success);
+    }
+
+    /* ============================================
+       STEP CONTAINERS
+    ============================================ */
+    .step-container {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+    .step-container.active {
+        display: block;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .step-container h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--bank-gray-900);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .step-container h3 .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: var(--bank-secondary);
+        color: white;
+        border-radius: 50%;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* ============================================
+       SECTION CARDS
+    ============================================ */
+    .section-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+    .section-card {
+        background: white;
+        border: 2px solid var(--bank-gray-200);
+        border-radius: var(--bank-radius);
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        box-shadow: var(--bank-shadow);
+    }
+    .section-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--bank-shadow-hover);
+        border-color: var(--bank-secondary);
+    }
+    .section-card.selected {
+        border-color: var(--bank-secondary);
+        background: #f8faff;
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.1);
+    }
+    .section-card .card-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 20px;
+        color: white;
+    }
+    .section-card .card-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--bank-gray-900);
+        margin: 0;
+    }
+    .section-card .card-sub {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        margin: 2px 0 0;
+    }
+
+    /* ============================================
+       FOLDER SECTION
+    ============================================ */
+    .folder-search-box {
+        position: relative;
+        margin-bottom: 12px;
+    }
+    .folder-search-box i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bank-gray-400);
+        font-size: 14px;
+    }
+    .folder-search-box input {
+        width: 100%;
+        padding: 10px 16px 10px 40px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+    }
+    .folder-search-box input:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.1);
+        background: white;
+    }
+
+    .folder-create-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .folder-create-row input {
+        flex: 1;
+        padding: 10px 16px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+    }
+    .folder-create-row input:focus {
+        border-color: var(--bank-secondary);
+        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.1);
+        background: white;
+    }
+    .folder-create-row .btn-create {
+        padding: 10px 20px;
+        background: var(--bank-secondary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .folder-create-row .btn-create:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+
+    .folder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 4px 2px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        padding: 10px;
+        min-height: 60px;
+        background: var(--bank-gray-50);
+    }
+    .folder-item {
+        padding: 10px 14px;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+    }
+    .folder-item:hover {
+        border-color: var(--bank-secondary);
+        background: #f8faff;
+    }
+    .folder-item.selected {
+        border-color: var(--bank-secondary);
+        background: #e3edfb;
+    }
+    .folder-item i {
+        color: var(--bank-secondary);
+        font-size: 16px;
+    }
+    .folder-item .folder-name {
+        flex: 1;
+        font-size: 13px;
+        color: var(--bank-gray-700);
+    }
+    .folder-item .folder-check {
+        color: var(--bank-success);
+        font-size: 13px;
+        display: none;
+    }
+    .folder-item.selected .folder-check {
+        display: inline;
+    }
+
+    /* ============================================
+       CONFIRMATION BOX
+    ============================================ */
+    .confirm-box {
+        background: #f8faff;
+        border: 1px solid var(--bank-gray-200);
+        border-radius: var(--bank-radius);
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+    }
+    .confirm-box .confirm-item {
+        display: flex;
+        flex-direction: column;
+    }
+    .confirm-box .confirm-item .label {
+        font-size: 11px;
+        color: var(--bank-gray-400);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .confirm-box .confirm-item .value {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--bank-gray-900);
+        margin-top: 2px;
+    }
+    .confirm-box .confirm-item .value.empty {
+        color: var(--bank-gray-400);
+        font-weight: 400;
+        font-style: italic;
+    }
+
+    /* ============================================
+       DROP ZONE
+    ============================================ */
+    .drop-zone {
+        border: 2px dashed var(--bank-gray-300);
+        border-radius: var(--bank-radius);
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        background: var(--bank-gray-50);
+    }
+    .drop-zone:hover {
+        border-color: var(--bank-secondary);
+        background: #f8faff;
+    }
+    .drop-zone.dragover {
+        border-color: var(--bank-secondary);
+        background: #e3edfb;
+    }
+    .drop-zone i {
+        font-size: 48px;
+        color: var(--bank-gray-400);
+        display: block;
+        margin-bottom: 12px;
+    }
+    .drop-zone .drop-text {
+        font-size: 16px;
+        color: var(--bank-gray-600);
+        margin: 0;
+    }
+    .drop-zone .drop-text span {
+        color: var(--bank-secondary);
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .drop-zone .drop-sub {
+        font-size: 13px;
+        color: var(--bank-gray-400);
+        margin: 6px 0 0;
+    }
+
+    /* ============================================
+       FILE LIST
+    ============================================ */
+    .file-list-container {
+        margin-top: 16px;
+    }
+    .file-list-container .file-list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--bank-gray-200);
+        margin-bottom: 8px;
+    }
+    .file-list-container .file-list-header .count {
+        font-weight: 600;
+        color: var(--bank-gray-700);
+        font-size: 14px;
+    }
+    .file-list-container .file-list-header .size {
+        font-size: 13px;
+        color: var(--bank-gray-400);
+    }
+    .file-list-container .file-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: var(--bank-gray-50);
+        border-radius: 6px;
+        margin-bottom: 4px;
+        transition: var(--bank-transition);
+    }
+    .file-list-container .file-item:hover {
+        background: var(--bank-gray-100);
+    }
+    .file-list-container .file-item .file-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+    }
+    .file-list-container .file-item .file-info i {
+        color: var(--bank-gray-400);
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    .file-list-container .file-item .file-info .name {
+        font-size: 13px;
+        color: var(--bank-gray-700);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .file-list-container .file-item .file-info .file-size {
+        font-size: 12px;
+        color: var(--bank-gray-400);
+        flex-shrink: 0;
+    }
+    .file-list-container .file-item .btn-remove {
+        background: none;
+        border: none;
+        color: var(--bank-gray-400);
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: var(--bank-transition);
+        font-size: 14px;
+    }
+    .file-list-container .file-item .btn-remove:hover {
+        color: var(--bank-danger);
+        background: #fce8e5;
+    }
+
+    /* ============================================
+       STEP ACTIONS
+    ============================================ */
+    .step-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--bank-gray-200);
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .step-actions .btn-back {
+        padding: 10px 20px;
+        background: white;
+        border: 1px solid var(--bank-gray-300);
+        border-radius: 8px;
+        color: var(--bank-gray-600);
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .step-actions .btn-back:hover {
+        background: var(--bank-gray-50);
+        border-color: var(--bank-gray-400);
+    }
+    .step-actions .btn-next {
+        padding: 10px 24px;
+        background: var(--bank-secondary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .step-actions .btn-next:hover:not(:disabled) {
+        background: var(--bank-primary-light);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
+    }
+    .step-actions .btn-next:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    .step-actions .btn-next.upload {
+        background: var(--bank-success);
+    }
+    .step-actions .btn-next.upload:hover:not(:disabled) {
+        background: #0a6b3a;
+        box-shadow: 0 4px 16px rgba(15, 139, 74, 0.25);
+    }
+    .step-actions .btn-clear {
+        padding: 10px 18px;
+        background: var(--bank-gray-100);
+        border: 1px solid var(--bank-gray-200);
+        border-radius: 8px;
+        color: var(--bank-gray-600);
+        font-weight: 500;
+        font-size: 14px;
+        cursor: pointer;
+        transition: var(--bank-transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .step-actions .btn-clear:hover {
+        background: var(--bank-gray-200);
+    }
+
+    /* ============================================
+       EMPTY STATE
+    ============================================ */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--bank-gray-500);
+    }
+    .empty-state i {
+        font-size: 48px;
+        color: var(--bank-gray-300);
+        display: block;
+        margin-bottom: 12px;
+    }
+    .empty-state h3 {
+        font-size: 16px;
+        color: var(--bank-gray-700);
+        margin-bottom: 6px;
+        font-weight: 600;
+    }
+    .empty-state p {
+        font-size: 14px;
+        color: var(--bank-gray-400);
+        margin: 0;
+    }
+    .empty-state a {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 8px 20px;
+        background: var(--bank-secondary);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: var(--bank-transition);
+        font-size: 14px;
+    }
+    .empty-state a:hover {
+        background: var(--bank-primary-light);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(26, 92, 158, 0.25);
+    }
+
+    /* ============================================
+       TOAST
+    ============================================ */
+    .toast {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        padding: 14px 24px;
+        background: var(--bank-gray-900);
+        color: white;
+        border-radius: var(--bank-radius);
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 32px rgba(10, 30, 60, 0.2);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10000;
+        max-width: 420px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-left: 4px solid var(--bank-secondary);
+    }
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    .toast i {
+        font-size: 17px;
+    }
+    .toast.success { border-left-color: var(--bank-success); }
+    .toast.error { border-left-color: var(--bank-danger); }
+    .toast.info { border-left-color: var(--bank-secondary); }
+
+    /* ============================================
+       RESPONSIVE
+    ============================================ */
+    @media (max-width: 1024px) {
+        .main-content {
+            padding: 20px 20px 30px;
+        }
+        .upload-container {
+            padding: 24px 20px;
+        }
+        .section-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        }
+    }
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 14px 14px 80px;
+            margin-left: 0;
+        }
+        .bank-topbar {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 14px 18px;
+        }
+        .bank-topbar .topbar-actions {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .upload-container {
+            padding: 18px 16px;
+        }
+        .upload-container .upload-header .upload-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+        }
+        .upload-container .upload-header h2 {
+            font-size: 20px;
+        }
+        .step-indicator {
+            max-width: 100%;
+            padding: 0 4px;
+        }
+        .step-indicator .step .step-circle {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+        .step-indicator .step .step-label {
+            font-size: 10px;
+        }
+        .step-indicator::before {
+            top: 16px;
+            left: 5%;
+            right: 5%;
+        }
+        .section-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        .section-card {
+            padding: 14px;
+        }
+        .section-card .card-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+        }
+        .section-card .card-title {
+            font-size: 13px;
+        }
+        .folder-grid {
+            grid-template-columns: 1fr;
+            max-height: 150px;
+        }
+        .folder-create-row {
+            flex-direction: column;
+        }
+        .folder-create-row .btn-create {
+            width: 100%;
+            justify-content: center;
+        }
+        .confirm-box {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 12px 16px;
+        }
+        .step-actions {
+            flex-direction: column;
+        }
+        .step-actions .btn-back,
+        .step-actions .btn-next,
+        .step-actions .btn-clear {
+            width: 100%;
+            justify-content: center;
+        }
+        .step-actions .right-actions {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .drop-zone {
+            padding: 30px 16px;
+        }
+        .drop-zone i {
+            font-size: 36px;
+        }
+        .drop-zone .drop-text {
+            font-size: 14px;
+        }
+        .file-list-container .file-item .file-info .name {
+            font-size: 12px;
+        }
+    }
+    @media (max-width: 480px) {
+        .bank-topbar .topbar-actions .date-display {
+            font-size: 12px;
+            padding: 4px 12px;
+        }
+        .section-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        .confirm-box {
+            grid-template-columns: 1fr;
+        }
+        .step-indicator .step .step-label {
+            font-size: 8px;
+        }
+        .step-indicator .step .step-circle {
+            width: 28px;
+            height: 28px;
+            font-size: 10px;
+        }
+    }
+</style>
+
+<!-- ============================================
+     MAIN APP CONTAINER
+============================================ -->
 <div id="mainApp">
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="p-6 border-b border-gray-700/50">
             <div class="flex items-center gap-3">
-                <i class="fas fa-archive text-blue-400 text-2xl"></i>
-                <span class="text-white text-xl font-bold">Digital Archive</span>
-                <span class="text-[10px] bg-blue-500 text-white px-2 py-0.5 rounded-full">v3</span>
+                <i class="fas fa-university text-blue-400 text-2xl"></i>
+                <span class="text-white text-xl font-bold">Bank Archive</span>
+                <span class="text-[10px] bg-gold-500 text-white px-2 py-0.5 rounded-full" style="background: var(--bank-gold);">v3</span>
             </div>
         </div>
         <nav class="p-3">
@@ -20,6 +933,9 @@
             </a>
             <a href="/documents/" class="nav-item" data-page="collections">
                 <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
+            </a>
+            <a href="/folders/" class="nav-item" data-page="collections">
+                <i class="fas fa-folder"></i> <span>User Folders</span>
             </a>
             <a href="/upload/" class="nav-item active" data-page="upload">
                 <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
@@ -38,7 +954,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@archive.org' }}</p>
+                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@bankarchive.com' }}</p>
                 </div>
                 <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
                     <i class="fas fa-sign-out-alt"></i>
@@ -56,205 +972,233 @@
         <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
     </div>
 
-    <!-- Main Content -->
+    <!-- ============================================
+         MAIN CONTENT - BANK STYLE
+    ============================================ -->
     <main class="main-content" id="mainContent">
-        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-            <div class="flex items-center gap-4">
-                <button id="menuToggle" class="md:hidden text-gray-600 text-2xl">
-                    <i class="fas fa-bars"></i>
+
+        <!-- ===== TOP BAR ===== -->
+        <div class="bank-topbar">
+            <div class="greeting">
+                <h2>📤 <span>{{ user.get_full_name|default:user.username }}</span> · Upload Documents</h2>
+                <p>Upload and organize your banking documents</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="date-display">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <div class="status-badge">
+                    <span class="dot"></span>
+                    System Online
+                </div>
+                <button class="notif-btn" id="notifBtn">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="notif-badge">{{ notifications.count|default:0 }}</span>
                 </button>
-                <h1 class="text-2xl font-bold text-gray-800">Upload Documents</h1>
+                <a href="/documents/" style="padding: 10px 20px; background: var(--bank-gray-100); color: var(--bank-gray-700); border: 1px solid var(--bank-gray-200); border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: var(--bank-transition); display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                    <i class="fas fa-list"></i> View Documents
+                </a>
             </div>
         </div>
 
-        <div class="breadcrumb">
-            <span onclick="window.location.href='/dashboard/'">Dashboard</span>
-            <span> › </span>
-            <span class="active">Upload</span>
-        </div>
+        <!-- ===== UPLOAD CONTAINER ===== -->
+        <div class="upload-container">
 
-        <div class="upload-page">
-            <div class="upload-card">
-                <div class="text-center mb-6">
-                    <div class="upload-icon mb-3">
-                        <i class="fas fa-cloud-upload-alt"></i>
+            <!-- Header -->
+            <div class="upload-header">
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h2>Upload Documents</h2>
+                <p>Follow the steps below to upload your documents to the archive</p>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" id="step1Indicator">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Section</div>
+                </div>
+                <div class="step" id="step2Indicator">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Folder</div>
+                </div>
+                <div class="step" id="step3Indicator">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Category</div>
+                </div>
+                <div class="step" id="step4Indicator">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Upload</div>
+                </div>
+            </div>
+
+            <!-- ===== STEP 1: SELECT SECTION ===== -->
+            <div class="step-container active" id="step1">
+                <h3><span class="step-number">1</span> Select Section</h3>
+                <p style="color: var(--bank-gray-500); font-size: 14px; margin-bottom: 16px;">Choose the department or section where this document belongs.</p>
+                
+                {% if departments %}
+                <div class="section-grid" id="sectionGrid">
+                    {% for department in departments %}
+                    <div class="section-card" onclick="selectSection('{{ department.id }}', '{{ department.name|escapejs }}')" 
+                         data-section-id="{{ department.id }}" data-section-name="{{ department.name }}">
+                        <div class="card-icon" style="background: linear-gradient(135deg, {{ department.color|default:'#1a5c9e' }}, {{ department.color|default:'#0a1e3c' }});">
+                            <i class="fas {{ department.icon|default:'fa-building' }}"></i>
+                        </div>
+                        <p class="card-title">{{ department.name }}</p>
+                        <p class="card-sub">{{ department.description|default:'Banking division'|truncatechars:30 }}</p>
                     </div>
-                    <h2 class="text-2xl font-bold text-gray-800">Upload Files</h2>
-                    <p class="text-gray-500 mt-1">Follow the steps to upload your documents</p>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-building"></i>
+                    <h3>No Sections Available</h3>
+                    <p>Please add departments in the Parameter section first.</p>
+                    <a href="/parameter/?submenu=department"><i class="fas fa-plus mr-1"></i> Add Department</a>
+                </div>
+                {% endif %}
+
+                <div class="step-actions">
+                    <div></div>
+                    <button onclick="goToStep(2)" id="step1Next" class="btn-next" disabled>
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== STEP 2: FOLDER ===== -->
+            <div class="step-container" id="step2">
+                <h3><span class="step-number">2</span> Select or Create Folder</h3>
+                <p style="color: var(--bank-gray-500); font-size: 14px; margin-bottom: 16px;">Choose an existing folder or create a new one to organize your documents.</p>
+
+                <div class="folder-search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="folderSearchInput" placeholder="Search existing folders...">
                 </div>
 
-                <!-- Step Indicator -->
-                <div class="step-indicator">
-                    <div class="text-center">
-                        <div class="step-dot active" id="step1Dot"></div>
-                        <div class="step-label active" id="step1Label">Step 1<br><span class="text-xs">Section</span></div>
+                <div class="folder-create-row">
+                    <input type="text" id="newFolderInput" placeholder="Enter new folder name..." onkeypress="if(event.key==='Enter') createFolder();">
+                    <button onclick="createFolder()" class="btn-create">
+                        <i class="fas fa-plus"></i> Create Folder
+                    </button>
+                </div>
+
+                <div class="folder-grid" id="folderList">
+                    <!-- Folders will be rendered here by JavaScript -->
+                </div>
+
+                <div class="step-actions">
+                    <button onclick="goToStep(1)" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button onclick="goToStep(3)" id="step2Next" class="btn-next" disabled>
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== STEP 3: CATEGORY ===== -->
+            <div class="step-container" id="step3">
+                <h3><span class="step-number">3</span> Select Category</h3>
+                <p style="color: var(--bank-gray-500); font-size: 14px; margin-bottom: 16px;">Choose the category that best describes this document.</p>
+
+                {% if categories %}
+                <div class="section-grid" id="categoryGrid">
+                    {% for category in categories %}
+                    <div class="section-card" onclick="selectCategory('{{ category.id }}', '{{ category.name|escapejs }}')" 
+                         data-category-id="{{ category.id }}" data-category-name="{{ category.name }}">
+                        <div class="card-icon" style="background: linear-gradient(135deg, {{ category.color|default:'#7c3aed' }}, {{ category.color|default:'#5b21b6' }});">
+                            <i class="fas {{ category.icon|default:'fa-tag' }}"></i>
+                        </div>
+                        <p class="card-title">{{ category.name }}</p>
+                        <p class="card-sub">{{ category.category_type|default:'Category' }}</p>
                     </div>
-                    <div class="text-center">
-                        <div class="step-dot" id="step2Dot"></div>
-                        <div class="step-label" id="step2Label">Step 2<br><span class="text-xs">Folder</span></div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-tags"></i>
+                    <h3>No Categories Available</h3>
+                    <p>Please add categories in the Parameter section first.</p>
+                    <a href="/parameter/?submenu=category"><i class="fas fa-plus mr-1"></i> Add Category</a>
+                </div>
+                {% endif %}
+
+                <div class="step-actions">
+                    <button onclick="goToStep(2)" class="btn-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button onclick="goToStep(4)" id="step3Next" class="btn-next" disabled>
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== STEP 4: UPLOAD ===== -->
+            <div class="step-container" id="step4">
+                <h3><span class="step-number">4</span> Upload Files</h3>
+                <p style="color: var(--bank-gray-500); font-size: 14px; margin-bottom: 16px;">Confirm your selections and upload your files.</p>
+
+                <!-- Confirmation -->
+                <div class="confirm-box">
+                    <div class="confirm-item">
+                        <span class="label">Section</span>
+                        <span class="value empty" id="confirmSection">Not selected</span>
                     </div>
-                    <div class="text-center">
-                        <div class="step-dot" id="step3Dot"></div>
-                        <div class="step-label" id="step3Label">Step 3<br><span class="text-xs">Category</span></div>
+                    <div class="confirm-item">
+                        <span class="label">Folder</span>
+                        <span class="value empty" id="confirmFolder">Not selected</span>
                     </div>
-                    <div class="text-center">
-                        <div class="step-dot" id="step4Dot"></div>
-                        <div class="step-label" id="step4Label">Step 4<br><span class="text-xs">Upload</span></div>
+                    <div class="confirm-item">
+                        <span class="label">Category</span>
+                        <span class="value empty" id="confirmCategory">Not selected</span>
                     </div>
                 </div>
 
-                <!-- Step 1: Select Section -->
-                <div class="step-container active" id="step1">
-                    <h3 class="font-semibold text-gray-700 mb-4">Step 1: Select Section</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {% if departments %}
-                            {% for department in departments %}
-                            <div class="stat-card" onclick="selectSection('{{ department.id }}', '{{ department.name|escapejs }}')" 
-                                 data-section-id="{{ department.id }}" data-section-name="{{ department.name }}">
-                                <div class="w-12 h-12 rounded-lg bg-gradient-to-r {{ department.color|default:'from-blue-400 to-blue-600' }} flex items-center justify-center text-white text-xl mb-3">
-                                    <i class="fas {{ department.icon|default:'fa-building' }}"></i>
-                                </div>
-                                <p class="text-gray-800 font-medium">{{ department.name }}</p>
-                                <p class="text-xs text-gray-400">{{ department.description|default:'Department Section' }}</p>
-                            </div>
-                            {% endfor %}
-                        {% else %}
-                            <div class="col-span-full text-center py-8 text-gray-500">
-                                <i class="fas fa-building text-4xl text-gray-300 mb-3"></i>
-                                <p>No sections available. Please add departments in Parameter section.</p>
-                                <a href="/parameter/?submenu=department" class="mt-4 inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
-                                    <i class="fas fa-plus mr-1"></i> Add Department
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-                    <div class="mt-6 flex justify-end">
-                        <button onclick="goToStep(2)" id="step1Next" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm" disabled>
-                            Next <i class="fas fa-arrow-right ml-1"></i>
-                        </button>
-                    </div>
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="uploadDropZone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p class="drop-text">Drop files or <span id="browseText">browse</span></p>
+                    <p class="drop-sub">PDF, JPG, PNG, MP4, DOCX, PPTX, XLSX</p>
+                    <input type="file" id="uploadFileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.mp4,.docx,.doc,.xlsx,.xls,.pptx,.ppt" style="display:none;">
                 </div>
 
-                <!-- Step 2: Create or Search Folder -->
-                <div class="step-container" id="step2">
-                    <h3 class="font-semibold text-gray-700 mb-4">Step 2: Create or Search Folder</h3>
-                    <div class="mb-4">
-                        <label class="text-sm text-gray-600 font-medium">Search existing:</label>
-                        <div class="search-box mt-1">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="folderSearchInput" placeholder="Type to search..." 
-                                   class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                        </div>
+                <!-- File List -->
+                <div class="file-list-container" id="fileListContainer">
+                    <div class="file-list-header">
+                        <span class="count"><i class="fas fa-file mr-1"></i> No files selected</span>
+                        <span class="size"></span>
                     </div>
-                    <div class="flex gap-3 mb-4">
-                        <input type="text" id="newFolderInput" placeholder="Or create new folder..." 
-                               class="flex-1 px-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
-                        <button onclick="createFolder()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm whitespace-nowrap">
-                            <i class="fas fa-plus mr-1"></i> Create
-                        </button>
-                    </div>
-                    <div id="folderList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-                        {% for folder in folders %}
-                        <div class="folder-item" onclick="selectFolder('{{ folder }}')" data-folder="{{ folder }}">
-                            <div class="flex items-center gap-2">
-                                <i class="fas fa-folder text-blue-400"></i>
-                                <span>{{ folder }}</span>
-                            </div>
-                        </div>
-                        {% empty %}
-                        <div class="col-span-full text-center py-4 text-gray-400 text-sm">
-                            No folders available. Create a new folder above.
-                        </div>
-                        {% endfor %}
-                    </div>
-                    <div class="mt-6 flex justify-between">
-                        <button onclick="goToStep(1)" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
-                            <i class="fas fa-arrow-left mr-1"></i> Back
-                        </button>
-                        <button onclick="goToStep(3)" id="step2Next" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm" disabled>
-                            Next <i class="fas fa-arrow-right ml-1"></i>
-                        </button>
-                    </div>
+                    <div id="fileList"></div>
                 </div>
 
-                <!-- Step 3: Select Category -->
-                <div class="step-container" id="step3">
-                    <h3 class="font-semibold text-gray-700 mb-4">Step 3: Select Category</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        {% for category in categories %}
-                        <div class="stat-card" onclick="selectCategory('{{ category.id }}', '{{ category.name|escapejs }}')" 
-                             data-category-id="{{ category.id }}" data-category-name="{{ category.name }}">
-                            <div class="w-12 h-12 rounded-lg bg-gradient-to-r {{ category.color|default:'from-blue-400 to-blue-600' }} flex items-center justify-center text-white text-xl mb-3">
-                                <i class="fas {{ category.icon|default:'fa-tag' }}"></i>
-                            </div>
-                            <p class="text-gray-800 font-medium">{{ category.name }}</p>
-                            <p class="text-xs text-gray-400">{{ category.category_type|default:'Document' }}</p>
-                        </div>
-                        {% empty %}
-                        <div class="col-span-full text-center py-8 text-gray-500">
-                            <i class="fas fa-tags text-4xl text-gray-300 mb-3"></i>
-                            <p>No categories available. Please add categories in Parameter section.</p>
-                            <a href="/parameter/?submenu=category" class="mt-4 inline-block px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm">
-                                <i class="fas fa-plus mr-1"></i> Add Category
-                            </a>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    <div class="mt-6 flex justify-between">
-                        <button onclick="goToStep(2)" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
-                            <i class="fas fa-arrow-left mr-1"></i> Back
-                        </button>
-                        <button onclick="goToStep(4)" id="step3Next" class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm" disabled>
-                            Next <i class="fas fa-arrow-right ml-1"></i>
+                <div class="step-actions">
+                    <div>
+                        <button onclick="goToStep(3)" class="btn-back">
+                            <i class="fas fa-arrow-left"></i> Back
                         </button>
                     </div>
-                </div>
-
-                <!-- Step 4: Upload Files -->
-                <div class="step-container" id="step4">
-                    <h3 class="font-semibold text-gray-700 mb-4">Step 4: Upload Files</h3>
-                    <div class="bg-blue-50 rounded-lg p-4 mb-4">
-                        <div class="text-sm text-gray-700">
-                            <p><strong>Section:</strong> <span id="confirmSection">-</span></p>
-                            <p><strong>Folder:</strong> <span id="confirmFolder">-</span></p>
-                            <p><strong>Category:</strong> <span id="confirmCategory">-</span></p>
-                        </div>
-                    </div>
-
-                    <!-- Drop Zone -->
-                    <div class="drop-zone" id="uploadDropZone">
-                        <i class="fas fa-file-upload text-5xl text-gray-300 mb-4"></i>
-                        <p class="text-gray-600 text-lg">Drop files or <span class="text-blue-600 font-medium">browse</span></p>
-                        <p class="text-gray-400 text-sm mt-2">PDF, JPG, PNG, MP4, DOCX, PPTX, XLSX</p>
-                        <input type="file" id="uploadFileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.mp4,.docx,.doc,.xlsx,.xls,.pptx,.ppt" class="hidden">
-                    </div>
-
-                    <!-- File List -->
-                    <div id="uploadFileList" class="mt-4">
-                        <div class="text-center text-gray-400 text-sm py-4">
-                            <i class="fas fa-info-circle mr-1"></i> No files selected
-                        </div>
-                    </div>
-
-                    <div class="mt-6 flex justify-between">
-                        <button onclick="goToStep(3)" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
-                            <i class="fas fa-arrow-left mr-1"></i> Back
+                    <div class="right-actions" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button onclick="clearUploadFiles()" class="btn-clear">
+                            <i class="fas fa-times"></i> Clear All
                         </button>
-                        <div class="flex gap-3">
-                            <button onclick="clearUploadFiles()" class="px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition text-sm">
-                                <i class="fas fa-times mr-1"></i> Clear
-                            </button>
-                            <button onclick="finalUpload()" id="uploadBtn" class="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm">
-                                <i class="fas fa-upload mr-1"></i> Upload
-                            </button>
-                        </div>
+                        <button onclick="finalUpload()" id="uploadBtn" class="btn-next upload" disabled>
+                            <i class="fas fa-upload"></i> Upload Files
+                        </button>
                     </div>
                 </div>
             </div>
+
         </div>
 
-        <div class="mt-8 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
-            <i class="fas fa-lock text-gray-300 mr-1"></i> Digital Archive System &middot; Secured &middot; v3.0
+        <!-- Footer -->
+        <div class="mt-10 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
+            <i class="fas fa-shield-alt text-gray-300 mr-1"></i> 
+            Bank Digital Archive System &middot; Secured &middot; v3.0 &middot; 
+            <span class="text-gray-300">Compliant with financial regulations</span>
         </div>
     </main>
 </div>
@@ -265,6 +1209,18 @@
 
 {% block extra_js %}
 <script>
+    // ============================================================
+    // SET CURRENT DATE
+    // ============================================================
+    (function setDate() {
+        var now = new Date();
+        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+        var dateEl = document.getElementById('currentDate');
+        if (dateEl) {
+            dateEl.textContent = now.toLocaleDateString('en-US', options);
+        }
+    })();
+
     // ============================================================
     // CSRF TOKEN
     // ============================================================
@@ -294,13 +1250,6 @@
     var selectedCategoryName = '';
     var uploadFilesList = [];
     var createdFolders = [];
-    var folders = [];
-
-    // Get folders from server
-    {% for folder in folders %}
-        folders.push('{{ folder }}');
-    {% endfor %}
-    createdFolders = [...folders];
 
     // ============================================================
     // DOM REFS
@@ -318,16 +1267,16 @@
             toast.className = 'toast';
             document.body.appendChild(toast);
         }
-        toast.textContent = msg;
+        toast.innerHTML = msg;
         toast.className = 'toast';
-        if (type === 'success') toast.style.borderLeft = '4px solid #22c55e';
-        else if (type === 'error') toast.style.borderLeft = '4px solid #ef4444';
-        else toast.style.borderLeft = '4px solid #3b82f6';
+        if (type === 'success') toast.classList.add('success');
+        else if (type === 'error') toast.classList.add('error');
+        else toast.classList.add('info');
         toast.classList.add('show');
         clearTimeout(uploadToastTimer);
         uploadToastTimer = setTimeout(function() {
             toast.classList.remove('show');
-        }, 3500);
+        }, 4000);
     }
 
     // ============================================================
@@ -335,16 +1284,13 @@
     // ============================================================
     function goToStep(step) {
         uploadStep = step;
+        
         for (var i = 1; i <= 4; i++) {
-            var dot = document.getElementById('step' + i + 'Dot');
-            var label = document.getElementById('step' + i + 'Label');
+            var indicator = document.getElementById('step' + i + 'Indicator');
             var container = document.getElementById('step' + i);
             
-            if (dot) {
-                dot.className = 'step-dot' + (i < step ? ' completed' : '') + (i === step ? ' active' : '');
-            }
-            if (label) {
-                label.className = 'step-label' + (i === step ? ' active' : '');
+            if (indicator) {
+                indicator.className = 'step' + (i < step ? ' completed' : '') + (i === step ? ' active' : '');
             }
             if (container) {
                 container.className = 'step-container' + (i === step ? ' active' : '');
@@ -352,9 +1298,22 @@
         }
         
         if (step === 4) {
-            document.getElementById('confirmSection').textContent = selectedSectionName || '-';
-            document.getElementById('confirmFolder').textContent = selectedFolder || '-';
-            document.getElementById('confirmCategory').textContent = selectedCategoryName || '-';
+            var confirmSection = document.getElementById('confirmSection');
+            var confirmFolder = document.getElementById('confirmFolder');
+            var confirmCategory = document.getElementById('confirmCategory');
+            
+            if (confirmSection) confirmSection.textContent = selectedSectionName || 'Not selected';
+            if (confirmFolder) confirmFolder.textContent = selectedFolder || 'Not selected';
+            if (confirmCategory) confirmCategory.textContent = selectedCategoryName || 'Not selected';
+            
+            // Update confirm classes
+            document.querySelectorAll('.confirm-item .value').forEach(function(el) {
+                if (el.textContent === 'Not selected') {
+                    el.className = 'value empty';
+                } else {
+                    el.className = 'value';
+                }
+            });
         }
     }
 
@@ -367,44 +1326,111 @@
         
         document.querySelectorAll('[data-section-id]').forEach(function(el) {
             if (el.dataset.sectionId === sectionId) {
-                el.style.borderColor = '#3b82f6';
-                el.style.background = '#eff6ff';
+                el.classList.add('selected');
             } else {
-                el.style.borderColor = '#e2e8f0';
-                el.style.background = 'white';
+                el.classList.remove('selected');
             }
         });
         
-        document.getElementById('step1Next').disabled = false;
+        var nextBtn = document.getElementById('step1Next');
+        if (nextBtn) {
+            nextBtn.disabled = false;
+        }
         showToast('🏢 Section: ' + sectionName + ' selected', 'info');
     }
 
     // ============================================================
     // STEP 2: FOLDER MANAGEMENT
     // ============================================================
+    function renderFolderList() {
+        var list = document.getElementById('folderList');
+        if (!list) return;
+        
+        // Get folders from Django context
+        var foldersFromServer = [];
+        {% for folder in folders %}
+            foldersFromServer.push('{{ folder|escapejs }}');
+        {% endfor %}
+        
+        // Merge with created folders (avoid duplicates)
+        var allFolders = [];
+        var folderSet = {};
+        
+        // Add server folders
+        for (var i = 0; i < foldersFromServer.length; i++) {
+            if (!folderSet[foldersFromServer[i]]) {
+                folderSet[foldersFromServer[i]] = true;
+                allFolders.push(foldersFromServer[i]);
+            }
+        }
+        
+        // Add created folders
+        for (var j = 0; j < createdFolders.length; j++) {
+            if (!folderSet[createdFolders[j]]) {
+                folderSet[createdFolders[j]] = true;
+                allFolders.push(createdFolders[j]);
+            }
+        }
+        
+        if (allFolders.length === 0) {
+            list.innerHTML = '<div class="col-span-full text-center py-4 text-gray-400 text-sm"><i class="fas fa-folder-open mr-2"></i> No folders available. Create one above.</div>';
+            return;
+        }
+        
+        var html = '';
+        for (var k = 0; k < allFolders.length; k++) {
+            var f = allFolders[k];
+            var isSelected = (f === selectedFolder);
+            html += '<div class="folder-item' + (isSelected ? ' selected' : '') + '" onclick="selectFolder(\'' + f.replace(/'/g, "\\'") + '\')">';
+            html += '<i class="fas fa-folder"></i>';
+            html += '<span class="folder-name">' + f + '</span>';
+            html += '<span class="folder-check"><i class="fas fa-check-circle"></i></span>';
+            html += '</div>';
+        }
+        list.innerHTML = html;
+        
+        // Setup search after rendering
+        setupFolderSearch();
+    }
+
     function setupFolderSearch() {
         var inp = document.getElementById('folderSearchInput');
         if (!inp) return;
-        inp.addEventListener('keyup', function() {
+        
+        // Remove old event listeners
+        var newInp = inp.cloneNode(true);
+        inp.parentNode.replaceChild(newInp, inp);
+        
+        newInp.addEventListener('keyup', function() {
             var q = this.value.trim().toLowerCase();
-            document.querySelectorAll('#folderList .folder-item').forEach(function(el) {
-                var text = el.textContent.trim().toLowerCase();
-                el.style.display = text.includes(q) ? '' : 'none';
+            document.querySelectorAll('.folder-item').forEach(function(el) {
+                var nameEl = el.querySelector('.folder-name');
+                if (nameEl) {
+                    var text = nameEl.textContent.trim().toLowerCase();
+                    el.style.display = text.includes(q) ? '' : 'none';
+                }
             });
         });
     }
 
     function createFolder() {
         var inp = document.getElementById('newFolderInput');
+        if (!inp) return;
         var name = inp.value.trim();
         if (!name) {
-            showToast('⚠️ Enter a folder name', 'error');
+            showToast('⚠️ Please enter a folder name', 'error');
             return;
         }
-        if (createdFolders.indexOf(name) !== -1) {
-            showToast('⚠️ Folder "' + name + '" already exists', 'error');
-            return;
+        
+        // Check if folder already exists
+        var existingFolders = document.querySelectorAll('.folder-name');
+        for (var i = 0; i < existingFolders.length; i++) {
+            if (existingFolders[i].textContent.trim() === name) {
+                showToast('⚠️ Folder "' + name + '" already exists', 'error');
+                return;
+            }
         }
+        
         createdFolders.push(name);
         inp.value = '';
         renderFolderList();
@@ -412,32 +1438,13 @@
         selectFolder(name);
     }
 
-    function renderFolderList() {
-        var list = document.getElementById('folderList');
-        if (!list) return;
-        if (createdFolders.length === 0) {
-            list.innerHTML = '<div class="col-span-full text-center py-4 text-gray-400 text-sm">No folders available. Create a new folder above.</div>';
-            return;
-        }
-        var html = '';
-        for (var i = 0; i < createdFolders.length; i++) {
-            var f = createdFolders[i];
-            html += '<div class="folder-item' + (f === selectedFolder ? ' selected' : '') + '" onclick="selectFolder(\'' + f + '\')" data-folder="' + f + '">';
-            html += '<div class="flex items-center gap-2">';
-            html += '<i class="fas fa-folder text-blue-400"></i>';
-            html += '<span>' + f + '</span>';
-            if (f === selectedFolder) {
-                html += '<span class="ml-auto text-xs text-green-500"><i class="fas fa-check"></i> Selected</span>';
-            }
-            html += '</div></div>';
-        }
-        list.innerHTML = html;
-    }
-
     function selectFolder(folder) {
         selectedFolder = folder;
         renderFolderList();
-        document.getElementById('step2Next').disabled = false;
+        var nextBtn = document.getElementById('step2Next');
+        if (nextBtn) {
+            nextBtn.disabled = false;
+        }
         showToast('📁 Selected: ' + folder, 'info');
     }
 
@@ -450,15 +1457,16 @@
         
         document.querySelectorAll('[data-category-id]').forEach(function(el) {
             if (el.dataset.categoryId === categoryId) {
-                el.style.borderColor = '#3b82f6';
-                el.style.background = '#eff6ff';
+                el.classList.add('selected');
             } else {
-                el.style.borderColor = '#e2e8f0';
-                el.style.background = 'white';
+                el.classList.remove('selected');
             }
         });
         
-        document.getElementById('step3Next').disabled = false;
+        var nextBtn = document.getElementById('step3Next');
+        if (nextBtn) {
+            nextBtn.disabled = false;
+        }
         showToast('📂 Category: ' + categoryName + ' selected', 'info');
     }
 
@@ -468,30 +1476,41 @@
     function setupUploadDropZone() {
         var zone = document.getElementById('uploadDropZone');
         var inp = document.getElementById('uploadFileInput');
+        var browseText = document.getElementById('browseText');
         
         if (zone) {
-            zone.addEventListener('click', function() {
+            zone.addEventListener('click', function(e) {
                 if (inp) inp.click();
             });
+            
             zone.addEventListener('dragover', function(e) {
                 e.preventDefault();
                 zone.classList.add('dragover');
             });
+            
             zone.addEventListener('dragleave', function() {
                 zone.classList.remove('dragover');
             });
+            
             zone.addEventListener('drop', function(e) {
                 e.preventDefault();
                 zone.classList.remove('dragover');
-                if (e.dataTransfer.files.length) {
+                if (e.dataTransfer.files && e.dataTransfer.files.length) {
                     handleUploadFiles(e.dataTransfer.files);
                 }
             });
         }
         
+        if (browseText) {
+            browseText.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (inp) inp.click();
+            });
+        }
+        
         if (inp) {
             inp.addEventListener('change', function() {
-                if (this.files.length) {
+                if (this.files && this.files.length) {
                     handleUploadFiles(this.files);
                 }
                 this.value = '';
@@ -504,55 +1523,97 @@
             uploadFilesList.push(files[i]);
         }
         updateUploadFileList();
+        updateUploadButton();
         showToast('📎 ' + files.length + ' file(s) added', 'info');
     }
 
     function updateUploadFileList() {
-        var list = document.getElementById('uploadFileList');
+        var list = document.getElementById('fileList');
+        var header = document.querySelector('.file-list-header');
         if (!list) return;
         
         if (!uploadFilesList.length) {
-            list.innerHTML = '<div class="text-center text-gray-400 text-sm py-4"><i class="fas fa-info-circle mr-1"></i> No files selected</div>';
+            if (header) {
+                var countEl = header.querySelector('.count');
+                var sizeEl = header.querySelector('.size');
+                if (countEl) countEl.innerHTML = '<i class="fas fa-file mr-1"></i> No files selected';
+                if (sizeEl) sizeEl.textContent = '';
+            }
+            list.innerHTML = '';
             return;
         }
         
-        var html = '<div class="bg-gray-50 rounded-lg p-4">';
-        html += '<div class="flex justify-between items-center mb-2">';
-        html += '<span class="font-medium text-gray-700">' + uploadFilesList.length + ' file(s)</span>';
         var totalSize = 0;
         for (var i = 0; i < uploadFilesList.length; i++) {
             totalSize += uploadFilesList[i].size;
         }
-        html += '<span class="text-xs text-gray-500">Total: ' + formatFileSize(totalSize) + '</span>';
-        html += '</div>';
-        html += '<div class="max-h-48 overflow-y-auto space-y-1">';
+        
+        if (header) {
+            var countEl = header.querySelector('.count');
+            var sizeEl = header.querySelector('.size');
+            if (countEl) countEl.textContent = uploadFilesList.length + ' file(s) selected';
+            if (sizeEl) sizeEl.textContent = 'Total: ' + formatFileSize(totalSize);
+        }
+        
+        var html = '';
         for (var j = 0; j < uploadFilesList.length; j++) {
             var f = uploadFilesList[j];
-            html += '<div class="flex justify-between items-center text-sm bg-white p-2 rounded border border-gray-100">';
-            html += '<div class="flex items-center gap-2">';
-            html += '<i class="fas fa-file text-gray-400"></i>';
-            html += '<span class="text-gray-700 truncate max-w-[200px]">' + f.name + '</span>';
-            html += '<span class="text-xs text-gray-400">' + formatFileSize(f.size) + '</span>';
+            var icon = getFileIcon(f.name);
+            html += '<div class="file-item">';
+            html += '<div class="file-info">';
+            html += '<i class="' + icon + '"></i>';
+            html += '<span class="name">' + f.name + '</span>';
+            html += '<span class="file-size">' + formatFileSize(f.size) + '</span>';
             html += '</div>';
-            html += '<button onclick="removeUploadFile(' + j + ')" class="text-red-400 hover:text-red-600">';
-            html += '<i class="fas fa-times"></i>';
-            html += '</button>';
+            html += '<button class="btn-remove" onclick="removeUploadFile(' + j + ')"><i class="fas fa-times"></i></button>';
             html += '</div>';
         }
-        html += '</div></div>';
         list.innerHTML = html;
+    }
+
+    function getFileIcon(filename) {
+        var ext = filename.split('.').pop().toLowerCase();
+        var icons = {
+            'pdf': 'fas fa-file-pdf',
+            'jpg': 'fas fa-file-image',
+            'jpeg': 'fas fa-file-image',
+            'png': 'fas fa-file-image',
+            'gif': 'fas fa-file-image',
+            'mp4': 'fas fa-file-video',
+            'doc': 'fas fa-file-word',
+            'docx': 'fas fa-file-word',
+            'xls': 'fas fa-file-excel',
+            'xlsx': 'fas fa-file-excel',
+            'ppt': 'fas fa-file-powerpoint',
+            'pptx': 'fas fa-file-powerpoint',
+            'txt': 'fas fa-file-alt'
+        };
+        return icons[ext] || 'fas fa-file';
     }
 
     function removeUploadFile(index) {
         uploadFilesList.splice(index, 1);
         updateUploadFileList();
-        showToast('🗑️ Removed', 'info');
+        updateUploadButton();
+        showToast('🗑️ File removed', 'info');
     }
 
     function clearUploadFiles() {
+        if (uploadFilesList.length === 0) {
+            showToast('ℹ️ No files to clear', 'info');
+            return;
+        }
         uploadFilesList = [];
         updateUploadFileList();
-        showToast('🗑️ Cleared', 'info');
+        updateUploadButton();
+        showToast('🗑️ All files cleared', 'info');
+    }
+
+    function updateUploadButton() {
+        var btn = document.getElementById('uploadBtn');
+        if (btn) {
+            btn.disabled = uploadFilesList.length === 0;
+        }
     }
 
     function formatFileSize(bytes) {
@@ -564,24 +1625,24 @@
     }
 
     // ============================================================
-    // FINAL UPLOAD - COMPLETE FUNCTION
+    // FINAL UPLOAD
     // ============================================================
     function finalUpload() {
         // Validation
         if (!uploadFilesList.length) {
-            showToast('⚠️ Select files to upload', 'error');
+            showToast('⚠️ Please select files to upload', 'error');
             return;
         }
         if (!selectedFolder) {
-            showToast('⚠️ Select a folder', 'error');
+            showToast('⚠️ Please select or create a folder', 'error');
             return;
         }
         if (!selectedCategoryId) {
-            showToast('⚠️ Select a category', 'error');
+            showToast('⚠️ Please select a category', 'error');
             return;
         }
         if (!selectedSectionId) {
-            showToast('⚠️ Select a section', 'error');
+            showToast('⚠️ Please select a section', 'error');
             return;
         }
 
@@ -591,6 +1652,8 @@
 
         var uploadedCount = 0;
         var totalFiles = uploadFilesList.length;
+        var successCount = 0;
+        var failCount = 0;
 
         for (var i = 0; i < uploadFilesList.length; i++) {
             var file = uploadFilesList[i];
@@ -613,6 +1676,9 @@
                 formData.append('csrfmiddlewaretoken', csrfToken);
             }
 
+            // Create a closure to capture the current file name
+            var currentFileName = file.name;
+
             fetch('/upload/', {
                 method: 'POST',
                 body: formData,
@@ -631,97 +1697,113 @@
             .then(function(data) {
                 uploadedCount++;
                 if (data.status === 'success') {
-                    showToast('✅ ' + file.name + ' uploaded!', 'success');
+                    successCount++;
+                    showToast('✅ ' + currentFileName + ' uploaded successfully', 'success');
                 } else {
-                    showToast('❌ Error uploading ' + file.name, 'error');
+                    failCount++;
+                    showToast('❌ Error uploading ' + currentFileName, 'error');
                 }
                 
                 if (uploadedCount === totalFiles) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-upload mr-1"></i> Upload';
-                    uploadFilesList = [];
-                    updateUploadFileList();
-                    
-                    setTimeout(function() {
-                        goToStep(1);
-                        selectedFolder = '';
-                        selectedCategoryId = '';
-                        selectedCategoryName = '';
-                        selectedSectionId = '';
-                        selectedSectionName = '';
-                        renderFolderList();
-                        
-                        var nextBtn1 = document.getElementById('step1Next');
-                        var nextBtn2 = document.getElementById('step2Next');
-                        var nextBtn3 = document.getElementById('step3Next');
-                        if (nextBtn1) {
-                            nextBtn1.disabled = true;
-                            nextBtn1.style.opacity = '0.5';
-                            nextBtn1.style.cursor = 'not-allowed';
-                        }
-                        if (nextBtn2) {
-                            nextBtn2.disabled = true;
-                            nextBtn2.style.opacity = '0.5';
-                            nextBtn2.style.cursor = 'not-allowed';
-                        }
-                        if (nextBtn3) {
-                            nextBtn3.disabled = true;
-                            nextBtn3.style.opacity = '0.5';
-                            nextBtn3.style.cursor = 'not-allowed';
-                        }
-                        
-                        // Clear selections
-                        document.querySelectorAll('[data-section-id]').forEach(function(el) {
-                            el.style.borderColor = '#e2e8f0';
-                            el.style.background = 'white';
-                        });
-                        document.querySelectorAll('[data-category-id]').forEach(function(el) {
-                            el.style.borderColor = '#e2e8f0';
-                            el.style.background = 'white';
-                        });
-                        
-                        var inp = document.getElementById('folderSearchInput');
-                        if (inp) inp.value = '';
-                        
-                        showToast('🎉 All ' + totalFiles + ' files uploaded successfully!', 'success');
-                    }, 1000);
+                    completeUpload(successCount, failCount, totalFiles);
                 }
             })
             .catch(function(error) {
                 uploadedCount++;
+                failCount++;
                 console.error('Upload error:', error);
-                showToast('❌ Error uploading ' + file.name + ': ' + error.message, 'error');
+                showToast('❌ Error uploading ' + currentFileName + ': ' + error.message, 'error');
                 
                 if (uploadedCount === totalFiles) {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-upload mr-1"></i> Upload';
+                    completeUpload(successCount, failCount, totalFiles);
                 }
             });
         }
+    }
+
+    function completeUpload(successCount, failCount, totalFiles) {
+        var btn = document.getElementById('uploadBtn');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-upload"></i> Upload Files';
+
+        // Reset everything
+        uploadFilesList = [];
+        updateUploadFileList();
+        updateUploadButton();
+        
+        // Show summary
+        if (failCount === 0) {
+            showToast('🎉 All ' + totalFiles + ' files uploaded successfully!', 'success');
+        } else {
+            showToast('⚠️ ' + successCount + ' uploaded, ' + failCount + ' failed', 'error');
+        }
+
+        // Reset selections after delay
+        setTimeout(function() {
+            // Clear section selections
+            document.querySelectorAll('[data-section-id]').forEach(function(el) {
+                el.classList.remove('selected');
+            });
+            document.querySelectorAll('[data-category-id]').forEach(function(el) {
+                el.classList.remove('selected');
+            });
+            
+            selectedSectionId = '';
+            selectedSectionName = '';
+            selectedCategoryId = '';
+            selectedCategoryName = '';
+            selectedFolder = '';
+            
+            // Reset buttons
+            var btn1 = document.getElementById('step1Next');
+            var btn2 = document.getElementById('step2Next');
+            var btn3 = document.getElementById('step3Next');
+            if (btn1) btn1.disabled = true;
+            if (btn2) btn2.disabled = true;
+            if (btn3) btn3.disabled = true;
+            
+            // Render folder list
+            renderFolderList();
+            
+            // Go to step 1
+            goToStep(1);
+            
+            showToast('🔄 All selections cleared. Ready for next upload.', 'info');
+        }, 2000);
     }
 
     // ============================================================
     // INITIALIZATION
     // ============================================================
     document.addEventListener('DOMContentLoaded', function() {
+        console.log('🏦 Upload page initializing...');
+        
         // Mobile menu toggle
-        document.getElementById('menuToggle').addEventListener('click', function() {
-            document.getElementById('sidebar').classList.toggle('open');
-        });
+        var menuToggle = document.getElementById('menuToggle');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', function() {
+                var sidebar = document.getElementById('sidebar');
+                if (sidebar) {
+                    sidebar.classList.toggle('open');
+                }
+            });
+        }
 
-        // Setup folder search
-        setupFolderSearch();
-        
-        // Setup upload drop zone
-        setupUploadDropZone();
-        
-        // Render folder list
+        // Notification button
+        var notifBtn = document.getElementById('notifBtn');
+        if (notifBtn) {
+            notifBtn.addEventListener('click', function() {
+                showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
+            });
+        }
+
+        // Initialize: Render folders, setup upload, go to step 1
         renderFolderList();
-        
-        // Initialize step
+        setupUploadDropZone();
         goToStep(1);
+        updateUploadButton();
         
-        console.log('✅ Upload page loaded');
+        console.log('✅ Upload page loaded successfully');
     });
 </script>
 {% endblock %}
