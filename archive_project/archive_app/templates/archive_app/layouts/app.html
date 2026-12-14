@@ -1,0 +1,182 @@
+{% extends 'archive_app/base.html' %}
+{% load archive_tags %}
+
+{% block body %}
+<div class="app">
+    <!-- ======================= Sidebar ======================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="sidebar-brand" href="/dashboard/">
+            <span class="brand-mark"><i class="fa-solid fa-building-columns"></i></span>
+            <span class="brand-text">
+                <span class="brand-name">{{ BRAND_NAME }}</span>
+                <span class="brand-org">{{ ORG_NAME }}</span>
+            </span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-heading">Workspace</div>
+                {% if can.dashboard_view %}
+                <a href="/dashboard/" class="nav-link {% if nav == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                {% endif %}
+                {% if can.document_view %}
+                <a href="/documents/" class="nav-link {% if nav == 'documents' %}active{% endif %}"><i class="fa-solid fa-file-lines"></i> Documents</a>
+                {% endif %}
+                {% if can.folder_view %}
+                <a href="/folders/" class="nav-link {% if nav == 'folders' %}active{% endif %}"><i class="fa-solid fa-folder-tree"></i> Folders</a>
+                {% endif %}
+                {% if can.document_upload %}
+                <a href="/upload/" class="nav-link {% if nav == 'upload' %}active{% endif %}"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</a>
+                {% endif %}
+            </div>
+
+            {% if can.any_master_data %}
+            <div class="nav-section">
+                <div class="nav-heading">Administration</div>
+                <a href="/parameter/" class="nav-link {% if nav == 'parameter' %}active{% endif %}"><i class="fa-solid fa-sliders"></i> Master Data</a>
+            </div>
+            {% endif %}
+
+            {% if can.any_access %}
+            <div class="nav-section">
+                <div class="nav-heading">Access Control</div>
+                {% if can.access_view or can.role_view %}
+                <a href="/access/" class="nav-link {% if nav == 'access_overview' %}active{% endif %}"><i class="fa-solid fa-shield-halved"></i> Overview</a>
+                {% endif %}
+                {% if can.user_view %}
+                <a href="/users/" class="nav-link {% if nav == 'users' %}active{% endif %}"><i class="fa-solid fa-users"></i> Users</a>
+                {% endif %}
+                {% if can.role_view %}
+                <a href="/roles/" class="nav-link {% if nav == 'roles' %}active{% endif %}"><i class="fa-solid fa-user-shield"></i> Roles &amp; Permissions</a>
+                <a href="/access/matrix/" class="nav-link {% if nav == 'access_matrix' %}active{% endif %}"><i class="fa-solid fa-table-cells"></i> Permission Matrix</a>
+                {% endif %}
+                {% if can.access_view %}
+                <a href="/access/grants/" class="nav-link {% if nav == 'access_grants' %}active{% endif %}"><i class="fa-solid fa-key"></i> Department Access</a>
+                {% endif %}
+                {% if can.access_review %}
+                <a href="/access/review/" class="nav-link {% if nav == 'access_review' %}active{% endif %}"><i class="fa-solid fa-clipboard-check"></i> Access Review</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if can.any_logs %}
+            <div class="nav-section">
+                <div class="nav-heading">Audit &amp; Compliance</div>
+                {% if can.log_activity_view %}
+                <a href="/logs/activity/" class="nav-link {% if nav == 'activity_log' %}active{% endif %}"><i class="fa-solid fa-clock-rotate-left"></i> Activity Log</a>
+                {% endif %}
+                {% if can.log_login_view %}
+                <a href="/logs/login/" class="nav-link {% if nav == 'login_log' %}active{% endif %}"><i class="fa-solid fa-right-to-bracket"></i> Login Log</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="nav-section">
+                <div class="nav-heading">Account</div>
+                <a href="/notifications/" class="nav-link {% if nav == 'notifications' %}active{% endif %}">
+                    <i class="fa-solid fa-bell"></i> Notifications
+                    <span class="nav-badge {% if not unread_notifications_count %}hidden{% endif %}" data-notif-count>{{ unread_notifications_count }}</span>
+                </a>
+                <a href="/settings/" class="nav-link {% if nav == 'settings' %}active{% endif %}"><i class="fa-solid fa-user-gear"></i> My Account</a>
+                {% if user.is_staff %}
+                <a href="/admin/" class="nav-link"><i class="fa-solid fa-screwdriver-wrench"></i> System Admin</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            {% avatar user %}
+            <div class="user-meta">
+                <span class="user-name truncate">{{ user.get_full_name|default:user.username }}</span>
+                <span class="user-role truncate">{% if user.is_superuser %}Superuser{% else %}{{ current_role.name|default:'No role assigned' }}{% endif %}</span>
+            </div>
+            <form method="post" action="/logout/">{% csrf_token %}
+                <button type="submit" class="icon-btn" title="Sign out" data-no-busy><i class="fa-solid fa-right-from-bracket"></i></button>
+            </form>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop"></div>
+
+    <!-- ======================= Main ======================= -->
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-toggle" data-sidebar-toggle aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+
+            {% if can.document_view %}
+            <form class="topbar-search" action="/documents/" method="get" role="search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="globalSearch" name="q" placeholder="Search documents, folders, departments…" value="{{ request.GET.q|default:'' }}" autocomplete="off">
+                <kbd>/</kbd>
+            </form>
+            {% endif %}
+
+            <div class="topbar-actions">
+                <button class="icon-btn" data-theme-toggle title="Toggle light / dark theme"><i class="fa-solid fa-moon" data-theme-icon></i></button>
+
+                <div class="dropdown">
+                    <button class="icon-btn" data-dropdown-toggle title="Notifications" aria-label="Notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="dot-count {% if not unread_notifications_count %}hidden{% endif %}" data-notif-count>{{ unread_notifications_count }}</span>
+                    </button>
+                    <div class="dropdown-menu notif-menu">
+                        <div class="notif-head">
+                            <strong>Notifications</strong>
+                            <a href="#" class="text-sm" data-mark-all-read>Mark all as read</a>
+                        </div>
+                        <div class="notif-list">
+                            {% for n in recent_notifications %}
+                            <a class="notif-item {% if not n.is_read %}unread{% endif %}" href="{{ n.link|default:'/notifications/' }}" data-notification="{{ n.id }}">
+                                <span class="feed-icon" style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--surface-3);color:{% if n.notification_type == 'WARNING' or n.notification_type == 'ERROR' %}var(--danger){% elif n.notification_type == 'SUCCESS' %}var(--success){% else %}var(--primary){% endif %}">
+                                    <i class="fa-solid {% if n.notification_type == 'WARNING' or n.notification_type == 'ERROR' %}fa-triangle-exclamation{% elif n.notification_type == 'SUCCESS' %}fa-check{% else %}fa-info{% endif %}" style="font-size:12px"></i>
+                                </span>
+                                <span>
+                                    <span class="msg d-block">{{ n.message|truncatechars:120 }}</span>
+                                    <span class="time d-block">{{ n.created_at|timesince }} ago</span>
+                                </span>
+                            </a>
+                            {% empty %}
+                            <div class="empty" style="padding:32px 16px"><div class="empty-icon"><i class="fa-regular fa-bell-slash"></i></div><p>You're all caught up.</p></div>
+                            {% endfor %}
+                        </div>
+                        <div class="notif-foot"><a href="/notifications/">View all notifications</a></div>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button class="icon-btn" data-dropdown-toggle style="width:auto;padding:0 6px;gap:8px;display:inline-flex" aria-label="Account menu">
+                        {% avatar user 'avatar-sm' %}
+                        <i class="fa-solid fa-chevron-down text-muted" style="font-size:10px"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <div class="dropdown-header">
+                            <div class="fw-600">{{ user.get_full_name|default:user.username }}</div>
+                            <div class="text-xs text-muted">{{ user.email|default:user.username }}</div>
+                            <div class="mt-2"><span class="badge badge-primary">{% if user.is_superuser %}Superuser{% else %}{{ current_role.name|default:'No role' }}{% endif %}</span></div>
+                        </div>
+                        <a class="dropdown-item" href="/settings/"><i class="fa-solid fa-user"></i> My profile</a>
+                        <a class="dropdown-item" href="/settings/?tab=security"><i class="fa-solid fa-shield-halved"></i> Security &amp; password</a>
+                        <a class="dropdown-item" href="/notifications/"><i class="fa-solid fa-bell"></i> Notifications</a>
+                        <div class="dropdown-divider"></div>
+                        <form method="post" action="/logout/">{% csrf_token %}
+                            <button type="submit" class="dropdown-item danger" data-no-busy><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="content" id="content">
+            {% include 'archive_app/partials/messages.html' %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <span><i class="fa-solid fa-shield-halved"></i> {{ BRAND_NAME }} · v{{ APP_VERSION }} · All activity on this system is monitored and recorded.</span>
+            <span>&copy; {% now 'Y' %} {{ ORG_NAME }}</span>
+        </footer>
+    </div>
+</div>
+
+{% include 'archive_app/partials/preview_modal.html' %}
+{% include 'archive_app/partials/confirm_modal.html' %}
+{% endblock %}

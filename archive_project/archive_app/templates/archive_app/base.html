@@ -1,17 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}Digital Archive System{% endblock %}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'archive/css/style.css' %}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}{% if page_title %}{{ page_title }} · {% endif %}{{ BRAND_NAME }}{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('archive-theme');
+                if (t) document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'archive/css/app.css' %}?v={{ APP_VERSION }}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a5c9e'/%3E%3Cpath d='M8 13h16M10 13v9M14 13v9M18 13v9M22 13v9M7 24h18M16 6l9 5H7z' stroke='white' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+    {% block extra_head %}{% endblock %}
 </head>
-<body>
-    {% block content %}{% endblock %}
-    <script src="{% static 'archive/js/main.js' %}"></script>
+<body class="{% block body_class %}{% endblock %}">
+    {% block body %}{% endblock %}
+    <div class="toast-stack" aria-live="polite"></div>
+    <script src="{% static 'archive/js/app.js' %}?v={{ APP_VERSION }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

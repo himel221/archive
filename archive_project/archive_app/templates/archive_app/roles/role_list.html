@@ -1,0 +1,138 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load static archive_tags %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Roles &amp; Permissions</h1>
+        <p class="page-subtitle">Choose a role, then tick which modules it can <strong>view</strong>, <strong>create</strong>, <strong>edit</strong> and <strong>delete</strong>. Changes apply to every member as soon as you save.</p>
+    </div>
+    <div class="page-actions">
+        <a href="/access/matrix/" class="btn btn-secondary"><i class="fa-solid fa-table-cells"></i> Compare all roles</a>
+        {% if can.role_create %}<button class="btn btn-primary" data-modal-open="newRoleModal"><i class="fa-solid fa-plus"></i> New role</button>{% endif %}
+    </div>
+</div>
+
+<div class="role-tabs" role="tablist" aria-label="Roles">
+    {% for r in roles %}
+    <a href="?role={{ r.id }}" class="role-tab {% if selected and r.id == selected.id %}active{% endif %} {% if not r.is_active %}disabled{% endif %}" role="tab">
+        <span class="rt-name">{{ r.name }}{% if r.is_system %} <i class="fa-solid fa-lock rt-lock" title="Built-in role"></i>{% endif %}</span>
+        <span class="rt-sub"><i class="fa-solid fa-user"></i> {{ r.members_count }} · <i class="fa-solid fa-key"></i> {{ r.permissions|length }}{% if not r.is_active %} · <span class="text-danger">disabled</span>{% endif %}</span>
+    </a>
+    {% endfor %}
+</div>
+
+{% if selected %}
+<form method="post" action="/roles/{{ selected.id }}/" id="roleForm">
+    {% csrf_token %}
+    <div class="role-editor-grid">
+        <div class="card" style="min-width:0">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">{{ selected.name }} <code class="text-muted" style="font-weight:400">{{ selected.code }}</code>
+                        {% if not selected.is_active %}<span class="badge badge-danger">Disabled</span>{% endif %}</div>
+                    <div class="card-subtitle">{{ selected.description|default:'No description' }}</div>
+                </div>
+                <div class="flex gap-2">
+                    {% if can.role_create %}<button type="submit" form="cloneRoleForm" class="btn btn-secondary btn-sm" title="Create a copy you can adjust"><i class="fa-regular fa-copy"></i> Duplicate</button>{% endif %}
+                    {% if can_edit and selected.code != 'SUPER_ADMIN' %}
+                    <button type="submit" form="toggleRoleForm" class="btn btn-sm {% if selected.is_active %}btn-danger-outline{% else %}btn-success{% endif %}">
+                        <i class="fa-solid {% if selected.is_active %}fa-ban{% else %}fa-check{% endif %}"></i> {% if selected.is_active %}Disable{% else %}Enable{% endif %}</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if not selected.is_active %}<div class="alert alert-warning" style="margin:16px 20px 0"><i class="fa-solid fa-ban"></i><div class="alert-body">This role is disabled. Its {{ selected.members_count }} member(s) currently have <strong>no permissions</strong>.</div></div>{% endif %}
+            {% if selected.code == 'SUPER_ADMIN' %}
+            <div class="alert alert-info" style="margin:16px 20px 0"><i class="fa-solid fa-lock"></i><div class="alert-body">The System Administrator role always has every right, so the system can never be locked out. It cannot be changed.</div></div>
+            {% elif not can_edit %}
+            <div class="alert alert-info" style="margin:16px 20px 0"><i class="fa-solid fa-eye"></i><div class="alert-body">You can view this role but not change it.</div></div>
+            {% endif %}
+
+            <div class="card-body" style="padding-bottom:8px">
+                <fieldset {% if not can_edit %}disabled{% endif %} style="border:0;padding:0;margin:0">
+                <div class="form-grid" style="grid-template-columns:2fr 3fr 120px">
+                    <div class="form-group"><label class="form-label">Role name<span class="req">*</span></label>
+                        <input name="name" class="form-control" value="{{ selected.name }}" required maxlength="100"></div>
+                    <div class="form-group"><label class="form-label">Description</label>
+                        <input name="description" class="form-control" value="{{ selected.description }}" placeholder="What is this role for?"></div>
+                    <div class="form-group"><label class="form-label" title="Higher = more senior. Used for ordering only.">Level</label>
+                        <input name="level" type="number" min="1" max="99" class="form-control" value="{{ selected.level }}" {% if selected.code == 'SUPER_ADMIN' %}disabled{% endif %}></div>
+                </div>
+                </fieldset>
+            </div>
+
+            {% include 'archive_app/partials/perm_grid.html' with grid=grid %}
+
+            <div class="card-footer flex justify-between items-center wrap gap-2">
+                <div class="flex items-center gap-3">
+                    {% if can.role_delete and not selected.is_system %}
+                    <button type="submit" form="deleteRoleForm" class="btn btn-danger-outline btn-sm" {% if selected.members_count %}disabled title="Reassign its users first"{% endif %}><i class="fa-solid fa-trash"></i> Delete role</button>
+                    {% endif %}
+                    <span class="text-sm text-muted"><i class="fa-solid fa-circle-info"></i> Ticking Create, Edit or Delete turns on View automatically.</span>
+                </div>
+                {% if can_edit and selected.code != 'SUPER_ADMIN' %}
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-muted" data-pg-dirty>No unsaved changes</span>
+                    <button type="button" class="btn btn-ghost" data-pg-discard disabled>Discard</button>
+                    <button type="submit" class="btn btn-primary" data-busy="Saving…"><i class="fa-solid fa-check"></i> Save role</button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="sticky-side">
+            {% include 'archive_app/partials/menu_preview.html' with grid=grid preview_title='Members will see' %}
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fa-solid fa-users"></i> Members</div><span class="count-pill">{{ selected.members_count }}</span></div>
+                {% if members %}
+                <div class="member-stack">
+                    {% for p in members %}
+                    <a href="/users/{{ p.user.id }}/">{% avatar p.user 'avatar-sm' %}<span class="truncate">{{ p.user|display_name }}</span>
+                        {% if p.extra_permissions or p.revoked_permissions %}<span class="badge badge-warning" style="margin-left:auto" title="Has individual permission changes">custom</span>{% endif %}</a>
+                    {% endfor %}
+                </div>
+                {% if selected.members_count > 8 %}<div class="card-footer"><a href="/users/?role={{ selected.id }}" class="text-sm">View all {{ selected.members_count }} members</a></div>{% endif %}
+                {% else %}
+                <div class="card-body text-sm text-muted">Nobody has this role yet. Assign it from a user's profile.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</form>
+<form id="cloneRoleForm" method="post" action="/roles/{{ selected.id }}/clone/">{% csrf_token %}</form>
+<form id="toggleRoleForm" method="post" action="/roles/{{ selected.id }}/toggle/"
+      data-confirm="{% if selected.is_active %}Disable “{{ selected.name }}”? Its {{ selected.members_count }} member(s) will immediately lose all permissions.{% else %}Re-enable “{{ selected.name }}”? Its members regain the role's permissions.{% endif %}"
+      data-confirm-button="{% if selected.is_active %}Disable role{% else %}Enable role{% endif %}" {% if not selected.is_active %}data-confirm-variant="primary"{% endif %}>{% csrf_token %}</form>
+{% if not selected.is_system %}
+<form id="deleteRoleForm" method="post" action="/roles/{{ selected.id }}/delete/" data-confirm="Delete the role “{{ selected.name }}”?" data-confirm-button="Delete role">{% csrf_token %}</form>
+{% endif %}
+{% endif %}
+
+{% if can.role_create %}
+<div class="modal" id="newRoleModal" role="dialog" aria-modal="true">
+    <form class="modal-dialog" method="post" action="/roles/new/">
+        {% csrf_token %}
+        <div class="modal-header"><h3 class="modal-title">Create role</h3><button type="button" class="icon-btn" data-modal-close><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body">
+            <div class="form-group"><label class="form-label">Role name<span class="req">*</span></label><input name="name" class="form-control" required maxlength="100" placeholder="e.g. Branch Supervisor"></div>
+            <div class="form-group"><label class="form-label">Description</label><input name="description" class="form-control" placeholder="What is this role for?"></div>
+            <div class="form-grid">
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">Start from</label>
+                    <select name="copy_from" class="form-select">
+                        <option value="">Empty (dashboard only)</option>
+                        {% for r in roles %}{% if r.code != 'SUPER_ADMIN' %}<option value="{{ r.id }}">Copy of {{ r.name }}</option>{% endif %}{% endfor %}
+                    </select></div>
+                <div class="form-group" style="margin-bottom:0"><label class="form-label">Level</label><input name="level" type="number" min="1" max="99" value="20" class="form-control"></div>
+            </div>
+            <p class="text-sm text-muted" style="margin:12px 0 0">After creating it you will tick exactly what the role can view, create, edit and delete.</p>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-modal-close>Cancel</button><button type="submit" class="btn btn-primary">Create role</button></div>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'archive/js/perm-grid.js' %}?v={{ APP_VERSION }}"></script>
+{% endblock %}

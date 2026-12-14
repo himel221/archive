@@ -1,0 +1,9 @@
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}" role="alert"{% if message.tags == 'success' or message.tags == 'info' %} data-autodismiss{% endif %}>
+    <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'warning' %}fa-triangle-exclamation{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+    <div class="alert-body">{{ message }}</div>
+    <button type="button" class="alert-close" aria-label="Dismiss">&times;</button>
+</div>
+{% endfor %}
+{% endif %}

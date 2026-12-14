@@ -1,0 +1,105 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Activity Log</h1>
+        <p class="page-subtitle">Tamper-evident record of every significant action performed in the system.</p>
+    </div>
+    <div class="page-actions">
+        {% if can.log_activity_export %}<a href="{% querystring export='csv' page=None %}" class="btn btn-secondary"><i class="fa-solid fa-file-csv"></i> Export CSV</a>{% endif %}
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="card kpi"><div class="kpi-icon"><i class="fa-solid fa-list-check"></i></div><div><div class="kpi-label">Events · 24h</div><div class="kpi-value">{{ stats.today }}</div></div></div>
+    <div class="card kpi"><div class="kpi-icon green"><i class="fa-solid fa-upload"></i></div><div><div class="kpi-label">Uploads · 24h</div><div class="kpi-value">{{ stats.uploads }}</div></div></div>
+    <div class="card kpi"><div class="kpi-icon amber"><i class="fa-solid fa-download"></i></div><div><div class="kpi-label">Downloads · 24h</div><div class="kpi-value">{{ stats.downloads }}</div></div></div>
+    <a class="card kpi" href="?action=ACCESS_DENIED" style="text-decoration:none;color:inherit"><div class="kpi-icon red"><i class="fa-solid fa-ban"></i></div><div><div class="kpi-label">Access denied · 24h</div><div class="kpi-value">{{ stats.denied }}</div></div></a>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="q" value="{{ request.GET.q|default:'' }}" class="form-control" placeholder="Description, object, user or IP…"></div>
+        <select name="user" class="form-select" onchange="this.form.submit()">
+            <option value="">All users</option>
+            {% for u in users %}<option value="{{ u.id }}" {% if request.GET.user == u.id|stringformat:'s' %}selected{% endif %}>{{ u.username }}</option>{% endfor %}
+        </select>
+        <select name="action" class="form-select" onchange="this.form.submit()">
+            <option value="">All actions</option>
+            {% for v, l in actions %}<option value="{{ v }}" {% if request.GET.action == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+        <select name="module" class="form-select" onchange="this.form.submit()">
+            <option value="">All modules</option>
+            {% for m in modules %}<option value="{{ m }}" {% if request.GET.module == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        </select>
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">Any result</option>
+            <option value="SUCCESS" {% if request.GET.status == 'SUCCESS' %}selected{% endif %}>Success</option>
+            <option value="FAILED" {% if request.GET.status == 'FAILED' %}selected{% endif %}>Failed</option>
+        </select>
+        <input type="date" name="date_from" value="{{ request.GET.date_from|default:'' }}" class="form-control" title="From">
+        <input type="date" name="date_to" value="{{ request.GET.date_to|default:'' }}" class="form-control" title="To">
+        <button class="btn btn-primary btn-sm" data-no-busy><i class="fa-solid fa-filter"></i> Apply</button>
+        {% if filters_active %}<a href="/logs/activity/" class="btn btn-ghost btn-sm">Reset</a>{% endif %}
+    </form>
+
+    {% if page.object_list %}
+    <div class="table-wrap"><table class="table table-compact">
+        <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>Description</th><th>Result</th><th>IP address</th><th></th></tr></thead>
+        <tbody>
+        {% for log in page.object_list %}
+        <tr>
+            <td class="nowrap"><div>{{ log.created_at|date:'d M Y' }}</div><div class="cell-sub mono">{{ log.created_at|date:'H:i:s' }}</div></td>
+            <td class="nowrap">{% if log.user %}<a href="/users/{{ log.user_id }}/">{{ log.username|default:log.user.username }}</a>{% else %}<span class="text-muted">{{ log.username|default:'System' }}</span>{% endif %}</td>
+            <td><span class="act act-{{ log.action }}"><i class="fa-solid {{ log.action|action_icon }}"></i> {{ log.get_action_display }}</span></td>
+            <td class="text-muted">{{ log.module|default:log.model_name|default:'—' }}</td>
+            <td style="max-width:420px">{{ log.description|default:log.object_repr|default:'—' }}</td>
+            <td><span class="badge {{ log.status|status_class }}">{{ log.get_status_display }}</span></td>
+            <td class="mono nowrap">{{ log.ip_address|default:'—' }}</td>
+            <td class="actions"><button type="button" class="btn btn-ghost btn-icon" title="Details" data-log="{{ log|log_json }}"><i class="fa-solid fa-circle-info"></i></button></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% include 'archive_app/partials/pagination.html' %}
+    {% else %}
+    <div class="empty"><div class="empty-icon"><i class="fa-solid fa-clock-rotate-left"></i></div><h3>No activity matches these filters</h3></div>
+    {% endif %}
+</div>
+
+<div class="modal" id="logModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+        <div class="modal-header"><h3 class="modal-title">Activity details</h3><button class="icon-btn" data-modal-close><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body"><dl class="dl" id="logDetail"></dl><div id="logChanges"></div></div>
+        <div class="modal-footer"><button class="btn btn-secondary" data-modal-close>Close</button></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-log]');
+    if (!btn) return;
+    var d = JSON.parse(btn.getAttribute('data-log')), e = Archive.escape;
+    var rows = [['Timestamp', d.t], ['User', d.u || 'System'], ['Action', d.a], ['Module', d.m], ['Object', d.oid + (d.o ? ' — ' + d.o : '')],
+                ['Description', d.d], ['Result', d.s], ['IP address', d.ip], ['Request', d.r], ['User agent', d.ua]];
+    document.getElementById('logDetail').innerHTML = rows.filter(function (r) { return r[1] && r[1].trim(); })
+        .map(function (r) { return '<div class="dl-row"><dt>' + r[0] + '</dt><dd style="font-weight:500">' + e(r[1]) + '</dd></div>'; }).join('');
+    var changesBox = document.getElementById('logChanges'), changes = d.changes || {};
+    var keys = Object.keys(changes);
+    changesBox.innerHTML = keys.length ? '<h4 class="mt-4 mb-2" style="font-size:13px">Changes</h4><div class="table-wrap" style="border:1px solid var(--border);border-radius:8px"><table class="table table-compact"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>' +
+        keys.map(function (k) {
+            var v = changes[k];
+            var val = Array.isArray(v) && v.length === 2 && k !== 'added' && k !== 'removed'
+                ? '<span class="text-danger" style="text-decoration:line-through">' + e(v[0]) + '</span> → <span class="text-success">' + e(v[1]) + '</span>'
+                : e(Array.isArray(v) ? v.join(', ') : v);
+            return '<tr><td class="fw-600">' + e(k) + '</td><td>' + val + '</td></tr>';
+        }).join('') + '</tbody></table></div>' : '';
+    Archive.openModal('logModal');
+});
+</script>
+{% endblock %}

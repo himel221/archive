@@ -1,0 +1,50 @@
+{% extends 'archive_app/layouts/app.html' %}
+
+{% block content %}
+<nav class="breadcrumb"><a href="/users/">Users</a><i class="fa-solid fa-chevron-right sep"></i><span class="current">New user</span></nav>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Create user</h1>
+        <p class="page-subtitle">The account is active immediately; the user must change the password at first sign-in.</p>
+    </div>
+</div>
+
+<form method="post" class="card" style="max-width:880px" autocomplete="off">
+    {% csrf_token %}
+    <div class="card-header"><div class="card-title"><i class="fa-solid fa-id-card"></i> Identity</div></div>
+    <div class="card-body">
+        <div class="form-grid">
+            <div class="form-group"><label class="form-label">First name<span class="req">*</span></label><input name="first_name" class="form-control" value="{{ form.first_name|default:'' }}" required maxlength="150"></div>
+            <div class="form-group"><label class="form-label">Last name</label><input name="last_name" class="form-control" value="{{ form.last_name|default:'' }}" maxlength="150"></div>
+            <div class="form-group"><label class="form-label">Username<span class="req">*</span></label><input name="username" class="form-control" value="{{ form.username|default:'' }}" required minlength="3" maxlength="150"></div>
+            <div class="form-group"><label class="form-label">Email<span class="req">*</span></label><input name="email" type="email" class="form-control" value="{{ form.email|default:'' }}" required></div>
+            <div class="form-group"><label class="form-label">Employee ID</label><input name="employee_id" class="form-control" value="{{ form.employee_id|default:'' }}" maxlength="30"></div>
+            <div class="form-group"><label class="form-label">Designation</label><input name="designation" class="form-control" value="{{ form.designation|default:'' }}" maxlength="100"></div>
+            <div class="form-group"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ form.phone|default:'' }}" maxlength="20"></div>
+        </div>
+    </div>
+    <div class="card-header" style="border-top:1px solid var(--border)"><div class="card-title"><i class="fa-solid fa-user-shield"></i> Access</div></div>
+    <div class="card-body">
+        <div class="form-grid">
+            <div class="form-group"><label class="form-label">Role<span class="req">*</span></label>
+                <select name="role" class="form-select" required>
+                    <option value="">Select role</option>
+                    {% for r in roles %}{% if r.code != 'SUPER_ADMIN' or can.role_edit %}<option value="{{ r.id }}" {% if form.role == r.id|stringformat:'s' %}selected{% endif %}>{{ r.name }}</option>{% endif %}{% endfor %}
+                </select>
+                <div class="form-hint">Roles without “Access all departments” only see their own department.</div></div>
+            <div class="form-group"><label class="form-label">Department</label>
+                <select name="department" class="form-select">
+                    <option value="">Not assigned</option>
+                    {% for d in departments %}<option value="{{ d.id }}" {% if form.department == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                </select></div>
+            <div class="form-group span-2" style="margin-bottom:0"><label class="form-label">Initial password</label>
+                <input name="password" type="password" class="form-control" autocomplete="new-password" placeholder="Leave blank to generate a secure temporary password" style="max-width:420px">
+                <div class="form-hint">The user will be required to change it at first sign-in.</div></div>
+        </div>
+    </div>
+    <div class="card-footer flex gap-2" style="justify-content:flex-end">
+        <a href="/users/" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary" data-busy="Creating…"><i class="fa-solid fa-user-plus"></i> Create user</button>
+    </div>
+</form>
+{% endblock %}

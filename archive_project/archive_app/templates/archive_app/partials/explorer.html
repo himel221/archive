@@ -1,0 +1,59 @@
+{# Expects: dept_cards (list of {obj, doc_count, categories?, folder_count?}) #}
+<div class="card" data-explorer {% if can.document_upload %}data-can-upload{% endif %}>
+    <div class="card-header">
+        <div>
+            <div class="card-title"><i class="fa-solid fa-sitemap"></i> Archive Explorer</div>
+            <nav class="breadcrumb" style="margin:6px 0 0" data-explorer-crumbs aria-label="Explorer location"></nav>
+        </div>
+        <div class="flex gap-2">
+            <button type="button" class="btn btn-secondary btn-sm hidden" data-level-back><i class="fa-solid fa-arrow-left"></i> Back</button>
+            {% if can.department_create %}
+            <a href="/parameter/?submenu=department" class="btn btn-ghost btn-sm"><i class="fa-solid fa-plus"></i> Department</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        <div data-level="departments">
+            {% if dept_cards %}
+            <div class="tile-grid">
+                {% for d in dept_cards %}
+                <button type="button" class="dept-tile" data-dept-id="{{ d.obj.id }}" data-dept-name="{{ d.obj.name }}">
+                    <span class="head">
+                        <span class="swatch" style="background: {{ d.obj.color|default:'#1a5c9e' }}"><i class="fa-solid {{ d.obj.icon|default:'fa-building' }}"></i></span>
+                        <span style="min-width:0">
+                            <span class="title d-block truncate">{{ d.obj.name }}</span>
+                            <span class="sub d-block truncate">{{ d.obj.code|default:'' }}{% if d.obj.code and d.obj.description %} · {% endif %}{{ d.obj.description|default:''|truncatechars:48 }}</span>
+                        </span>
+                    </span>
+                    <span class="stats">
+                        <span><strong>{{ d.doc_count }}</strong>Documents</span>
+                        {% if d.folder_count is not None %}<span><strong>{{ d.folder_count }}</strong>Folders</span>{% endif %}
+                    </span>
+                    {% if d.categories %}
+                    <span class="tags">
+                        {% for name, count in d.categories %}<span class="badge">{{ name }} · {{ count }}</span>{% endfor %}
+                    </span>
+                    {% endif %}
+                    <span class="foot">Explore <i class="fa-solid fa-arrow-right"></i></span>
+                </button>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty">
+                <div class="empty-icon"><i class="fa-solid fa-building"></i></div>
+                <h3>No departments available</h3>
+                <p>{% if scope_notice %}{{ scope_notice }}{% else %}Set up departments to start organising records.{% endif %}</p>
+                {% if can.department_create %}<a href="/parameter/?submenu=department" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add department</a>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div data-level="dynamic" class="hidden">
+            <div class="flex items-center gap-2 mb-4">
+                <h3 style="font-size:15px" data-level-title></h3>
+                <span class="count-pill" data-level-count>0</span>
+            </div>
+            <div class="item-grid" data-level-grid></div>
+        </div>
+    </div>
+</div>

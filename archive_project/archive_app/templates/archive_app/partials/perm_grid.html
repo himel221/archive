@@ -1,0 +1,90 @@
+{% comment %}
+Module x CRUD permission grid.
+  grid      - permissions.build_grid(...)
+  field     - checkbox name (default "permissions")
+Editable unless grid.locked. Behaviour lives in static/archive/js/perm-grid.js.
+{% endcomment %}
+<div class="pg" data-perm-grid {% if grid.locked %}data-locked{% endif %}>
+    {% if not grid.locked %}
+    <div class="pg-toolbar">
+        <div class="pg-presets">
+            <span class="text-sm text-muted">Quick set:</span>
+            <button type="button" class="btn btn-secondary btn-xs" data-preset="none"><i class="fa-solid fa-ban"></i> No access</button>
+            <button type="button" class="btn btn-secondary btn-xs" data-preset="read"><i class="fa-regular fa-eye"></i> View only</button>
+            <button type="button" class="btn btn-secondary btn-xs" data-preset="full"><i class="fa-solid fa-check-double"></i> Full access</button>
+        </div>
+        <div class="pg-legend">
+            {% if grid.has_baseline %}
+            <span><i class="pg-dot added"></i> Added for this user</span>
+            <span><i class="pg-dot removed"></i> Removed from role</span>
+            {% endif %}
+            <span class="text-sm"><strong data-pg-count>{{ grid.on_count }}</strong> <span class="text-muted">of {{ grid.total }} rights</span></span>
+        </div>
+    </div>
+    {% endif %}
+    <div class="table-wrap">
+        <table class="pg-table">
+            <thead>
+            <tr>
+                <th class="pg-module-col">Module</th>
+                {% for key, label, icon in grid.actions %}
+                <th class="pg-col">
+                    {% if grid.locked %}<span><i class="fa-solid {{ icon }}"></i> {{ label }}</span>
+                    {% else %}<button type="button" class="pg-colbtn" data-col="{{ key }}" title="Toggle {{ label|lower }} for every module"><i class="fa-solid {{ icon }}"></i> {{ label }}</button>{% endif %}
+                </th>
+                {% endfor %}
+                <th>Special rights</th>
+                {% if not grid.locked %}<th class="pg-quick-col">Row</th>{% endif %}
+            </tr>
+            </thead>
+            {% for section in grid.sections %}
+            <tbody>
+            <tr class="pg-section"><td colspan="{% if grid.locked %}6{% else %}7{% endif %}">{{ section.name }}</td></tr>
+            {% for m in section.modules %}
+            <tr class="pg-row {% if not m.visible %}is-off{% endif %}" data-module="{{ m.key }}" data-label="{{ m.label }}" data-icon="{{ m.icon }}">
+                <td>
+                    <div class="pg-module">
+                        <span class="pg-ico"><i class="fa-solid {{ m.icon }}"></i></span>
+                        <div style="min-width:0">
+                            <div class="pg-name">{{ m.label }}{% if m.custom %} <span class="badge badge-warning pg-custom" title="Differs from the role">custom</span>{% endif %}</div>
+                            <div class="cell-sub">{{ m.description }}</div>
+                        </div>
+                    </div>
+                </td>
+                {% for c in m.cells %}
+                <td class="pg-cell">
+                    {% if c %}
+                    <label class="pg-box {% if c.diff %}is-{{ c.diff }}{% endif %}" title="{{ c.title }}{% if c.privileged %} (sensitive){% endif %}">
+                        <input type="checkbox" name="{{ field|default:'permissions' }}" value="{{ c.code }}" data-action="{{ c.action }}"
+                               aria-label="{{ m.label }}: {{ c.label }}" {% if c.on %}checked{% endif %} {% if grid.locked %}disabled{% endif %}
+                               {% if c.base is not None %}data-base="{{ c.base|yesno:'1,0' }}"{% endif %}>
+                        <span class="pg-mark"><i class="fa-solid fa-check"></i></span>
+                        {% if c.privileged %}<i class="fa-solid fa-triangle-exclamation pg-priv"></i>{% endif %}
+                    </label>
+                    {% else %}<span class="pg-na" title="Not applicable to this module">—</span>{% endif %}
+                </td>
+                {% endfor %}
+                <td class="pg-extras">
+                    {% for c in m.extras %}
+                    <label class="pg-chip {% if c.diff %}is-{{ c.diff }}{% endif %}" title="{{ c.title }}{% if c.privileged %} (sensitive){% endif %}">
+                        <input type="checkbox" name="{{ field|default:'permissions' }}" value="{{ c.code }}" data-action="extra"
+                               {% if c.on %}checked{% endif %} {% if grid.locked %}disabled{% endif %}
+                               {% if c.base is not None %}data-base="{{ c.base|yesno:'1,0' }}"{% endif %}>
+                        <i class="fa-solid fa-check pg-chip-mark"></i> {{ c.label }}
+                    </label>
+                    {% empty %}<span class="pg-na">—</span>{% endfor %}
+                </td>
+                {% if not grid.locked %}
+                <td class="pg-quick">
+                    <button type="button" class="btn btn-ghost btn-icon btn-xs" data-row-set="full" title="Everything in {{ m.label }}"><i class="fa-solid fa-check-double"></i></button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-xs" data-row-set="read" title="View only"><i class="fa-regular fa-eye"></i></button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-xs" data-row-set="none" title="No access to {{ m.label }}"><i class="fa-solid fa-ban"></i></button>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            </tbody>
+            {% endfor %}
+        </table>
+    </div>
+</div>

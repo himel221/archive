@@ -1,0 +1,41 @@
+{% extends 'archive_app/layouts/app.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">System messages, security alerts and account updates.</p>
+    </div>
+    <div class="page-actions">
+        <form method="post" action="/notifications/read-all/">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="btn btn-secondary" {% if not unread_notifications_count %}disabled{% endif %}><i class="fa-solid fa-check-double"></i> Mark all as read</button></form>
+    </div>
+</div>
+
+<div class="tabs">
+    <a href="?filter=all" class="tab {% if filter != 'unread' %}active{% endif %}">All</a>
+    <a href="?filter=unread" class="tab {% if filter == 'unread' %}active{% endif %}">Unread <span class="count-pill">{{ unread_notifications_count }}</span></a>
+</div>
+
+<div class="card">
+    {% if page.object_list %}
+    <div class="notif-list" style="max-height:none">
+        {% for n in page.object_list %}
+        <a class="notif-item {% if not n.is_read %}unread{% endif %}" href="{{ n.link|default:'#' }}" data-notification="{{ n.id }}" style="align-items:center">
+            <span class="feed-icon" style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--surface-3);color:{% if n.notification_type == 'WARNING' or n.notification_type == 'ERROR' %}var(--danger){% elif n.notification_type == 'SUCCESS' %}var(--success){% else %}var(--primary){% endif %}">
+                <i class="fa-solid {% if n.notification_type == 'WARNING' or n.notification_type == 'ERROR' %}fa-triangle-exclamation{% elif n.notification_type == 'SUCCESS' %}fa-check{% else %}fa-info{% endif %}"></i>
+            </span>
+            <span style="flex:1;min-width:0">
+                <span class="msg d-block">{{ n.message }}</span>
+                <span class="time d-block">{{ n.created_at|date:'d M Y, H:i' }} · {{ n.created_at|timesince }} ago</span>
+            </span>
+            {% if not n.is_read %}<span class="badge badge-primary">New</span>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% include 'archive_app/partials/pagination.html' %}
+    {% else %}
+    <div class="empty"><div class="empty-icon"><i class="fa-regular fa-bell-slash"></i></div><h3>No notifications</h3><p>You're all caught up.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

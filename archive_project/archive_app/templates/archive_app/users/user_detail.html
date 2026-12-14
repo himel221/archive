@@ -1,0 +1,176 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
+
+{% block content %}
+<nav class="breadcrumb"><a href="/users/">Users</a><i class="fa-solid fa-chevron-right sep"></i><span class="current">{{ target.get_full_name|default:target.username }}</span></nav>
+
+<div class="card mb-6">
+    <div class="card-body flex items-center gap-3 wrap">
+        {% avatar target 'avatar-lg' %}
+        <div style="flex:1;min-width:220px">
+            <div class="flex items-center gap-2 wrap">
+                <h1 style="font-size:20px">{{ target.get_full_name|default:target.username }}</h1>
+                {% if target.is_active %}<span class="badge badge-dot badge-success">Active</span>
+                {% elif not profile.approved_at %}<span class="badge badge-dot badge-warning">Pending approval</span>
+                {% else %}<span class="badge badge-dot badge-danger">Deactivated</span>{% endif %}
+                {% if target.is_superuser %}<span class="badge badge-purple">Superuser</span>{% endif %}
+            </div>
+            <div class="text-muted text-sm mt-1">@{{ target.username }} · {{ target.email|default:'no email' }} · joined {{ target.date_joined|date:'d M Y' }} · last sign-in {{ target.last_login|date:'d M Y, H:i'|default:'never' }}</div>
+        </div>
+        <div class="page-actions">
+            {% if can.user_view %}<a href="/users/{{ target.id }}/permissions/" class="btn btn-secondary"><i class="fa-solid fa-user-lock"></i> Permissions{% if custom_count %} <span class="badge badge-warning">{{ custom_count }} custom</span>{% endif %}</a>{% endif %}
+            {% if not is_self %}
+            {% if not target.is_active and not profile.approved_at %}
+            {% if can.user_approve %}
+            <form method="post" action="/users/{{ target.id }}/status/">{% csrf_token %}<input type="hidden" name="action" value="approve">
+                <button class="btn btn-success"><i class="fa-solid fa-check"></i> Approve</button></form>
+            <form method="post" action="/users/{{ target.id }}/status/" data-confirm="Reject and delete this account request?" data-confirm-button="Reject">{% csrf_token %}<input type="hidden" name="action" value="reject">
+                <button class="btn btn-danger-outline"><i class="fa-solid fa-xmark"></i> Reject</button></form>
+            {% endif %}
+            {% elif not target.is_active and can.user_edit %}
+            <form method="post" action="/users/{{ target.id }}/status/">{% csrf_token %}<input type="hidden" name="action" value="activate">
+                <button class="btn btn-success"><i class="fa-solid fa-user-check"></i> Reactivate</button></form>
+            {% endif %}
+            {% if can.user_edit or can.user_delete %}
+            <div class="dropdown">
+                <button class="btn btn-secondary" data-dropdown-toggle><i class="fa-solid fa-ellipsis"></i> Actions</button>
+                <div class="dropdown-menu">
+                    {% if can.user_edit %}
+                    <form method="post" action="/users/{{ target.id }}/reset-password/" data-confirm="Generate a new temporary password for {{ target.username }}? All of their sessions will be signed out." data-confirm-button="Reset password" data-confirm-variant="primary">{% csrf_token %}
+                        <button class="dropdown-item"><i class="fa-solid fa-key"></i> Reset password</button></form>
+                    <form method="post" action="/users/{{ target.id }}/status/" data-confirm="Sign {{ target.username }} out of all active sessions?" data-confirm-button="Sign out" data-confirm-variant="primary">{% csrf_token %}<input type="hidden" name="action" value="force_logout">
+                        <button class="dropdown-item"><i class="fa-solid fa-power-off"></i> Force sign-out</button></form>
+                    {% endif %}
+                    {% if target.is_active and can.user_delete %}
+                    <div class="dropdown-divider"></div>
+                    <form method="post" action="/users/{{ target.id }}/status/" data-confirm="Deactivate {{ target.username }}? They will be signed out immediately and unable to sign in." data-confirm-button="Deactivate">{% csrf_token %}<input type="hidden" name="action" value="deactivate">
+                        <button class="dropdown-item danger"><i class="fa-solid fa-user-slash"></i> Deactivate account</button></form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-main-side">
+    <div style="min-width:0">
+        <form method="post" class="card">
+            {% csrf_token %}
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-id-card"></i> Profile &amp; access</div></div>
+            <div class="card-body">
+                <fieldset {% if not can_manage %}disabled{% endif %} style="border:0;padding:0;margin:0">
+                <div class="form-grid">
+                    <div class="form-group"><label class="form-label">First name<span class="req">*</span></label><input name="first_name" class="form-control" value="{{ target.first_name }}" required></div>
+                    <div class="form-group"><label class="form-label">Last name</label><input name="last_name" class="form-control" value="{{ target.last_name }}"></div>
+                    <div class="form-group"><label class="form-label">Email<span class="req">*</span></label><input name="email" type="email" class="form-control" value="{{ target.email }}" required></div>
+                    <div class="form-group"><label class="form-label">Employee ID</label><input name="employee_id" class="form-control" value="{{ profile.employee_id|default:'' }}"></div>
+                    <div class="form-group"><label class="form-label">Designation</label><input name="designation" class="form-control" value="{{ profile.designation|default:'' }}"></div>
+                    <div class="form-group"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ profile.phone|default:'' }}"></div>
+                    <div class="form-group"><label class="form-label">Role<span class="req">*</span></label>
+                        <select name="role" class="form-select" required {% if is_self and not target.is_superuser %}disabled title="You cannot change your own role"{% endif %}>
+                            <option value="">Select role</option>
+                            {% for r in roles %}{% if r.code != 'SUPER_ADMIN' or can.role_edit or profile.role_id == r.id %}<option value="{{ r.id }}" {% if profile.role_id == r.id %}selected{% endif %}>{{ r.name }}</option>{% endif %}{% endfor %}
+                        </select>{% if is_self and not target.is_superuser %}<input type="hidden" name="role" value="{{ profile.role_id|default:'' }}"><div class="form-hint">You cannot change your own role.</div>{% endif %}</div>
+                    <div class="form-group"><label class="form-label">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">Not assigned</option>
+                            {% for d in departments %}<option value="{{ d.id }}" {% if profile.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+                        </select></div>
+                </div>
+                </fieldset>
+                {% if target.is_superuser %}<div class="alert alert-info" style="margin:8px 0 0"><i class="fa-solid fa-circle-info"></i><div class="alert-body">Superusers have every permission regardless of role.</div></div>{% endif %}
+            </div>
+            {% if can_manage %}
+            <div class="card-footer flex" style="justify-content:flex-end"><button type="submit" class="btn btn-primary" data-busy="Saving…"><i class="fa-solid fa-check"></i> Save changes</button></div>
+            {% endif %}
+        </form>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-right-to-bracket"></i> Sign-in history</div>
+                {% if can.log_login_view %}<a href="/logs/login/?q={{ target.username|urlencode }}" class="btn btn-ghost btn-sm">Full log</a>{% endif %}</div>
+            {% if login_history %}
+            <div class="table-wrap"><table class="table table-compact">
+                <thead><tr><th>Event</th><th>Date &amp; time</th><th>IP address</th><th>Device</th><th>Detail</th></tr></thead>
+                <tbody>{% for l in login_history %}
+                <tr><td><span class="act act-{{ l.event }}"><i class="fa-solid {{ l.event|action_icon }}"></i> {{ l.get_event_display }}</span></td>
+                    <td class="nowrap">{{ l.created_at|date:'d M Y, H:i:s' }}</td><td class="mono">{{ l.ip_address|default:'—' }}</td>
+                    <td class="text-muted">{{ l.browser }} · {{ l.os }}</td><td class="text-muted text-xs">{{ l.reason }}</td></tr>
+                {% endfor %}</tbody>
+            </table></div>
+            {% else %}<div class="empty"><p>No sign-in records.</p></div>{% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent activity</div>
+                {% if can.log_activity_view %}<a href="/logs/activity/?user={{ target.id }}" class="btn btn-ghost btn-sm">Full log</a>{% endif %}</div>
+            {% if activity %}
+            <ul class="feed">{% for log in activity %}
+                <li><span class="feed-icon act-{{ log.action }}"><i class="fa-solid {{ log.action|action_icon }}"></i></span>
+                    <div class="feed-body"><div>{{ log.description|default:log.get_action_display }}</div>
+                    <div class="feed-time">{{ log.created_at|date:'d M Y, H:i' }} · {{ log.ip_address|default:'—' }}</div></div></li>
+            {% endfor %}</ul>
+            {% else %}<div class="empty"><p>No activity recorded.</p></div>{% endif %}
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="card-header"><div><div class="card-title"><i class="fa-solid fa-building-shield"></i> Department access</div>
+                <div class="card-subtitle">Where this user can work.</div></div></div>
+            <div class="card-body">
+                {% if 'document.view_all' in effective_codes %}
+                <span class="dept-chip all"><i class="fa-solid fa-globe"></i> All departments (granted by role)</span>
+                {% else %}
+                <div class="mb-3">{% if profile.department %}<span class="dept-chip home"><i class="fa-solid fa-house"></i> {{ profile.department.name }} · home</span>{% else %}<span class="text-danger text-sm"><i class="fa-solid fa-triangle-exclamation"></i> No home department</span>{% endif %}</div>
+                {% endif %}
+                {% for g in grants %}
+                <div class="flex items-center gap-2 mb-2" style="justify-content:space-between">
+                    <div style="min-width:0">
+                        <span class="dept-chip grant"><i class="fa-solid fa-key"></i> {{ g.department.name }}</span>
+                        <span class="badge state-{{ g.state }}" style="height:18px;font-size:11px">{{ g.state|title }}</span>
+                        <div class="text-xs text-muted mt-1">{{ g.reason }} · {% if g.expires_at %}until {{ g.expires_at|date:'d M Y' }}{% else %}no expiry{% endif %}</div>
+                    </div>
+                    {% if can.access_revoke and g.state == 'ACTIVE' %}
+                    <form method="post" action="/access/grants/{{ g.id }}/revoke/" data-confirm="Revoke access to {{ g.department.name }}?" data-confirm-button="Revoke">
+                        {% csrf_token %}<input type="hidden" name="next" value="/users/{{ target.id }}/">
+                        <button class="btn btn-ghost btn-icon text-danger" title="Revoke"><i class="fa-solid fa-ban"></i></button></form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% if can.access_grant and target.is_active %}
+                <details class="mt-3">
+                    <summary class="btn btn-secondary btn-sm" style="list-style:none"><i class="fa-solid fa-plus"></i> Grant another department</summary>
+                    <form method="post" action="/access/grants/new/" class="mt-3">
+                        {% csrf_token %}<input type="hidden" name="user" value="{{ target.id }}"><input type="hidden" name="next" value="/users/{{ target.id }}/">
+                        <div class="form-group"><select name="department" class="form-select form-control-sm" required>
+                            <option value="">Department…</option>{% for d in grant_departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+                        <div class="form-group"><input name="reason" class="form-control form-control-sm" required minlength="5" maxlength="255" placeholder="Business justification"></div>
+                        <div class="form-group"><input type="date" name="expires_on" class="form-control form-control-sm" min="{{ min_date }}" title="Expires on (optional)"></div>
+                        <button class="btn btn-primary btn-sm btn-block"><i class="fa-solid fa-key"></i> Grant access</button>
+                    </form>
+                </details>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div><div class="card-title"><i class="fa-solid fa-user-lock"></i> What this user can access</div>
+                <div class="card-subtitle">{% if target.is_superuser %}Superuser: everything{% else %}Role: {{ profile.role.name|default:'none' }}{% if custom_count %} + {{ custom_count }} individual change{{ custom_count|pluralize }}{% endif %}{% endif %}</div></div></div>
+            {% if not target.is_active %}<div class="card-body text-sm text-muted">The account is inactive, so no permissions are currently effective.</div>
+            {% else %}
+            <ul class="menu-preview">
+                {% for s in perm_grid.sections %}{% for m in s.modules %}{% if m.visible %}
+                <li><span class="mp-ico"><i class="fa-solid {{ m.icon }}"></i></span>
+                    <span class="mp-body"><span class="mp-name">{{ m.label }}{% if m.custom %} <span class="badge badge-warning pg-custom">custom</span>{% endif %}</span>
+                    <span class="mp-rights">{% for c in m.cells %}{% if c and c.on %}<span>{{ c.label }}</span>{% endif %}{% endfor %}{% for c in m.extras %}{% if c.on %}<span>{{ c.label }}</span>{% endif %}{% endfor %}</span></span></li>
+                {% endif %}{% endfor %}{% endfor %}
+                {% if not visible %}<li class="mp-empty"><i class="fa-solid fa-circle-info"></i> No modules: only My Account is available.</li>{% endif %}
+            </ul>
+            {% endif %}
+            <div class="card-footer"><a href="/users/{{ target.id }}/permissions/" class="btn btn-secondary btn-sm btn-block"><i class="fa-solid fa-table-cells"></i> {% if can.role_edit and not target.is_superuser %}Change permissions{% else %}View full permission grid{% endif %}</a></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

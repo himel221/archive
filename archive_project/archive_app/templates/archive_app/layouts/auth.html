@@ -1,0 +1,31 @@
+{% extends 'archive_app/base.html' %}
+
+{% block body %}
+<div class="auth">
+    <aside class="auth-aside">
+        <div class="brand">
+            <span class="brand-mark"><i class="fa-solid fa-building-columns"></i></span>
+            <span class="brand-text"><span class="brand-name">{{ BRAND_NAME }}</span><span class="brand-org" style="color:#8ea0bb">{{ ORG_NAME }}</span></span>
+        </div>
+        <div>
+            <h2>Secure, compliant records management for regulated institutions.</h2>
+            <p class="lead">Centralise, classify and retrieve institutional documents with complete accountability.</p>
+            <ul class="auth-features">
+                <li><i class="fa-solid fa-user-shield"></i><span><strong style="color:#fff">Role-based access control</strong><br>Department-scoped permissions for every user.</span></li>
+                <li><i class="fa-solid fa-clock-rotate-left"></i><span><strong style="color:#fff">Complete audit trail</strong><br>Every view, upload, download and change is logged.</span></li>
+                <li><i class="fa-solid fa-lock"></i><span><strong style="color:#fff">Hardened authentication</strong><br>Lockout protection, session timeouts and login monitoring.</span></li>
+            </ul>
+        </div>
+        <p class="legal">Authorised use only. Activity on this system is monitored and recorded in accordance with institutional policy.</p>
+    </aside>
+    <main class="auth-main">
+        <div class="auth-card {% block card_class %}{% endblock %}">
+            <div class="auth-mobile-brand">
+                <span class="brand-mark"><i class="fa-solid fa-building-columns"></i></span>
+                <span class="brand-name" style="font-weight:700;font-size:16px">{{ BRAND_NAME }}</span>
+            </div>
+            {% block auth_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

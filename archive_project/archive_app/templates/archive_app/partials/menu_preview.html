@@ -1,0 +1,18 @@
+{# Live "what will this user see" panel. Needs `grid`; kept in sync by perm-grid.js. #}
+<div class="card" data-pg-preview>
+    <div class="card-header">
+        <div><div class="card-title"><i class="fa-solid fa-eye"></i> {{ preview_title|default:'What they will see' }}</div>
+            <div class="card-subtitle">Sidebar menu and allowed actions</div></div>
+    </div>
+    <ul class="menu-preview">
+        {% for s in grid.sections %}{% for m in s.modules %}
+        <li data-module="{{ m.key }}" {% if not m.visible %}hidden{% endif %}>
+            <span class="mp-ico"><i class="fa-solid {{ m.icon }}"></i></span>
+            <span class="mp-body"><span class="mp-name">{{ m.label }}</span>
+                <span class="mp-rights" data-rights>{% for c in m.cells %}{% if c and c.on %}<span>{{ c.label }}</span>{% endif %}{% endfor %}{% for c in m.extras %}{% if c.on %}<span>{{ c.label }}</span>{% endif %}{% endfor %}</span></span>
+        </li>
+        {% endfor %}{% endfor %}
+        <li class="mp-empty" data-pg-empty {% if grid.on_count %}hidden{% endif %}><i class="fa-solid fa-circle-info"></i> No modules. Only “My Account” and notifications will be available.</li>
+        <li class="mp-fixed"><span class="mp-ico"><i class="fa-solid fa-user-gear"></i></span><span class="mp-body"><span class="mp-name">My Account &amp; Notifications</span><span class="mp-rights"><span>Always available</span></span></span></li>
+    </ul>
+</div>

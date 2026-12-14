@@ -1,0 +1,17 @@
+{% extends user.is_authenticated|yesno:'archive_app/layouts/app.html,archive_app/layouts/bare.html' %}
+{% block title %}Access denied · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="error-page">
+    <div>
+        <div class="error-code">403</div>
+        <h1>Access denied</h1>
+        <p>{{ message|default:'You do not have permission to view this page.' }}</p>
+        {% if required_permission %}<p class="text-sm">Required permission: <strong>{{ required_permission }}</strong></p>{% endif %}
+        <p class="text-sm">If you believe you should have access, contact your system administrator. This attempt has been recorded.</p>
+        <div class="flex gap-2 mt-6" style="justify-content:center">
+            <a href="javascript:history.back()" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Go back</a>
+            <a href="/dashboard/" class="btn btn-primary">Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

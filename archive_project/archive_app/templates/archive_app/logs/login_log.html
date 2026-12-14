@@ -1,0 +1,64 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Login Log</h1>
+        <p class="page-subtitle">Authentication events: sign-ins, failures, lockouts, sign-outs and session timeouts.</p>
+    </div>
+    <div class="page-actions">
+        {% if can.log_login_export %}<a href="{% querystring export='csv' page=None %}" class="btn btn-secondary"><i class="fa-solid fa-file-csv"></i> Export CSV</a>{% endif %}
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a class="card kpi" href="?result=success" style="text-decoration:none;color:inherit"><div class="kpi-icon green"><i class="fa-solid fa-right-to-bracket"></i></div><div><div class="kpi-label">Successful · 24h</div><div class="kpi-value">{{ stats.success }}</div><div class="kpi-meta">{{ stats.unique_users }} unique user{{ stats.unique_users|pluralize }}</div></div></a>
+    <a class="card kpi" href="?event=LOGIN_FAILED" style="text-decoration:none;color:inherit"><div class="kpi-icon amber"><i class="fa-solid fa-circle-xmark"></i></div><div><div class="kpi-label">Failed · 24h</div><div class="kpi-value">{{ stats.failed }}</div></div></a>
+    <a class="card kpi" href="?event=LOCKED_OUT" style="text-decoration:none;color:inherit"><div class="kpi-icon red"><i class="fa-solid fa-lock"></i></div><div><div class="kpi-label">Lockouts · 24h</div><div class="kpi-value">{{ stats.locked }}</div></div></a>
+    <div class="card kpi"><div class="kpi-icon purple"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="kpi-label">Suspicious IPs · 24h</div><div class="kpi-value">{{ suspicious_ips|length }}</div>
+        <div class="kpi-meta">{% for ip in suspicious_ips %}<a href="?q={{ ip.ip_address }}" class="mono">{{ ip.ip_address }}</a> ({{ ip.c }}){% if not forloop.last %}, {% endif %}{% empty %}≥3 failures from one IP{% endfor %}</div></div></div>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="q" value="{{ request.GET.q|default:'' }}" class="form-control" placeholder="Username, IP address, browser or reason…"></div>
+        <select name="event" class="form-select" onchange="this.form.submit()">
+            <option value="">All events</option>
+            {% for v, l in events %}<option value="{{ v }}" {% if request.GET.event == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+        <select name="result" class="form-select" onchange="this.form.submit()">
+            <option value="">Any result</option>
+            <option value="success" {% if request.GET.result == 'success' %}selected{% endif %}>Successful sign-ins</option>
+            <option value="failed" {% if request.GET.result == 'failed' %}selected{% endif %}>Failed / blocked</option>
+        </select>
+        <input type="date" name="date_from" value="{{ request.GET.date_from|default:'' }}" class="form-control" title="From">
+        <input type="date" name="date_to" value="{{ request.GET.date_to|default:'' }}" class="form-control" title="To">
+        <button class="btn btn-primary btn-sm" data-no-busy><i class="fa-solid fa-filter"></i> Apply</button>
+        {% if filters_active %}<a href="/logs/login/" class="btn btn-ghost btn-sm">Reset</a>{% endif %}
+    </form>
+
+    {% if page.object_list %}
+    <div class="table-wrap"><table class="table table-compact">
+        <thead><tr><th>Timestamp</th><th>Username</th><th>Event</th><th>IP address</th><th>Browser</th><th>OS / Device</th><th>Detail</th></tr></thead>
+        <tbody>
+        {% for l in page.object_list %}
+        <tr>
+            <td class="nowrap"><div>{{ l.created_at|date:'d M Y' }}</div><div class="cell-sub mono">{{ l.created_at|date:'H:i:s' }}</div></td>
+            <td class="nowrap">{% if l.user and can.user_view %}<a href="/users/{{ l.user_id }}/">{{ l.username }}</a>{% else %}{{ l.username }}{% if not l.user %} <span class="badge" title="No such account">unknown</span>{% endif %}{% endif %}</td>
+            <td><span class="act act-{{ l.event }}"><i class="fa-solid {{ l.event|action_icon }}"></i> {{ l.get_event_display }}</span></td>
+            <td class="mono nowrap"><a href="?q={{ l.ip_address|default:'' }}" style="color:inherit">{{ l.ip_address|default:'—' }}</a></td>
+            <td class="nowrap">{{ l.browser|default:'—' }}</td>
+            <td class="nowrap text-muted">{{ l.os|default:'—' }} · {{ l.device|default:'—' }}</td>
+            <td class="text-muted text-sm" title="{{ l.user_agent }}">{{ l.reason|default:'' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% include 'archive_app/partials/pagination.html' %}
+    {% else %}
+    <div class="empty"><div class="empty-icon"><i class="fa-solid fa-right-to-bracket"></i></div><h3>No login events match these filters</h3></div>
+    {% endif %}
+</div>
+{% endblock %}

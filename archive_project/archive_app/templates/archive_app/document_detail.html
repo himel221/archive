@@ -1,844 +1,167 @@
-{% extends 'archive_app/base.html' %}
-{% load static %}
-
-{% block title %}{{ document.name }} - Bank Archive{% endblock %}
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
 
 {% block content %}
-<style>
-    /* ============================================
-       BANKING THEME VARIABLES
-    ============================================ */
-    :root {
-        --bank-primary: #0a1e3c;
-        --bank-primary-light: #1a3a6b;
-        --bank-secondary: #1a5c9e;
-        --bank-accent: #d4a843;
-        --bank-gold: #c9a84c;
-        --bank-success: #0f8b4a;
-        --bank-danger: #c0392b;
-        --bank-gray-50: #f8f9fc;
-        --bank-gray-100: #eef0f5;
-        --bank-gray-200: #dce0e8;
-        --bank-gray-300: #b8c0cc;
-        --bank-gray-400: #8e96a8;
-        --bank-gray-500: #6b7385;
-        --bank-gray-600: #4a5268;
-        --bank-gray-700: #2c3448;
-        --bank-gray-800: #1a2236;
-        --bank-gray-900: #0a1224;
-        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
-        --bank-shadow-hover: 0 8px 32px rgba(10, 30, 60, 0.12);
-        --bank-radius: 12px;
-        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/documents/">Documents</a><i class="fa-solid fa-chevron-right sep"></i>
+    {% if document.department %}<a href="/documents/?department={{ document.department_id }}">{{ document.department.name }}</a><i class="fa-solid fa-chevron-right sep"></i>{% endif %}
+    {% if document.folder %}<a href="/folders/{{ document.folder_id }}/">{{ document.folder.name }}</a><i class="fa-solid fa-chevron-right sep"></i>{% endif %}
+    <span class="current truncate" style="max-width:320px">{{ document.name }}</span>
+</nav>
 
-    /* ============================================
-       SIDEBAR PROFILE PICTURE
-    ============================================ */
-    .sidebar-profile-pic {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid var(--bank-accent);
-        flex-shrink: 0;
-        background: var(--bank-secondary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 700;
-        font-size: 18px;
-        text-transform: uppercase;
-        overflow: hidden;
-    }
-    .sidebar-profile-pic img {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-
-    /* ============================================
-       MAIN LAYOUT
-    ============================================ */
-    .main-content {
-        padding: 28px 32px 40px;
-        background: var(--bank-gray-50);
-        min-height: 100vh;
-        margin-left: 280px;
-        transition: margin-left 0.3s ease;
-    }
-
-    /* ============================================
-       TOP BAR
-    ============================================ */
-    .bank-topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 28px;
-        flex-wrap: wrap;
-        gap: 16px;
-        background: white;
-        padding: 16px 24px;
-        border-radius: var(--bank-radius);
-        box-shadow: var(--bank-shadow);
-        border-left: 4px solid var(--bank-accent);
-    }
-    .bank-topbar .greeting h2 {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--bank-gray-900);
-        margin: 0;
-        letter-spacing: -0.3px;
-    }
-    .bank-topbar .greeting h2 span {
-        color: var(--bank-secondary);
-    }
-    .bank-topbar .greeting p {
-        font-size: 13px;
-        color: var(--bank-gray-500);
-        margin: 2px 0 0;
-    }
-    .bank-topbar .topbar-actions {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    .bank-topbar .topbar-actions .date-display {
-        font-size: 13px;
-        color: var(--bank-gray-500);
-        background: var(--bank-gray-50);
-        padding: 6px 16px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        border: 1px solid var(--bank-gray-200);
-    }
-    .bank-topbar .topbar-actions .date-display i {
-        color: var(--bank-secondary);
-    }
-    .bank-topbar .topbar-actions .status-badge {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--bank-success);
-        background: #e8f5ed;
-        padding: 4px 14px;
-        border-radius: 20px;
-    }
-    .bank-topbar .topbar-actions .status-badge .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--bank-success);
-        animation: pulse-dot 2s infinite;
-    }
-    @keyframes pulse-dot {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
-    }
-    .bank-topbar .topbar-actions .notif-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        position: relative;
-        padding: 4px;
-        color: var(--bank-gray-500);
-        transition: var(--bank-transition);
-    }
-    .bank-topbar .topbar-actions .notif-btn:hover {
-        color: var(--bank-gray-900);
-    }
-    .bank-topbar .topbar-actions .notif-btn .notif-badge {
-        position: absolute;
-        top: -4px;
-        right: -4px;
-        background: var(--bank-danger);
-        color: white;
-        font-size: 10px;
-        font-weight: 700;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2px solid white;
-    }
-
-    /* ============================================
-       BREADCRUMB
-    ============================================ */
-    .bank-breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 10px 18px;
-        background: white;
-        border-radius: var(--bank-radius);
-        border: 1px solid var(--bank-gray-200);
-        margin-bottom: 24px;
-        flex-wrap: wrap;
-        box-shadow: var(--bank-shadow);
-    }
-    .bank-breadcrumb .crumb {
-        color: var(--bank-gray-500);
-        cursor: pointer;
-        font-size: 13px;
-        padding: 4px 12px;
-        border-radius: 6px;
-        transition: var(--bank-transition);
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .bank-breadcrumb .crumb:hover {
-        color: var(--bank-secondary);
-        background: #e3edfb;
-    }
-    .bank-breadcrumb .crumb.active {
-        color: var(--bank-gray-900);
-        font-weight: 600;
-        cursor: default;
-        background: transparent;
-    }
-    .bank-breadcrumb .sep {
-        color: var(--bank-gray-300);
-        font-size: 12px;
-    }
-
-    /* ============================================
-       DOCUMENT DETAIL
-    ============================================ */
-    .doc-detail-container {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 24px;
-    }
-    @media (max-width: 1024px) {
-        .doc-detail-container {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .doc-main {
-        background: white;
-        border-radius: var(--bank-radius);
-        border: 1px solid var(--bank-gray-200);
-        box-shadow: var(--bank-shadow);
-        padding: 28px 30px;
-    }
-    .doc-main .doc-header {
-        display: flex;
-        align-items: flex-start;
-        gap: 16px;
-        margin-bottom: 20px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--bank-gray-100);
-    }
-    .doc-main .doc-header .doc-icon {
-        width: 64px;
-        height: 64px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 28px;
-        flex-shrink: 0;
-    }
-    .doc-main .doc-header .doc-icon.pdf { background: #fee2e2; color: #dc2626; }
-    .doc-main .doc-header .doc-icon.image { background: #dcfce7; color: #16a34a; }
-    .doc-main .doc-header .doc-icon.video { background: #f3e8ff; color: #9333ea; }
-    .doc-main .doc-header .doc-icon.word { background: #dbeafe; color: #2563eb; }
-    .doc-main .doc-header .doc-icon.excel { background: #d1fae5; color: #059669; }
-    .doc-main .doc-header .doc-icon.ppt { background: #ffedd5; color: #ea580c; }
-    .doc-main .doc-header .doc-icon.default { background: var(--bank-gray-100); color: var(--bank-gray-500); }
-    .doc-main .doc-header .doc-title h2 {
-        font-size: 22px;
-        font-weight: 700;
-        color: var(--bank-gray-900);
-        margin: 0;
-    }
-    .doc-main .doc-header .doc-title .doc-sub {
-        font-size: 13px;
-        color: var(--bank-gray-500);
-        margin: 4px 0 0;
-    }
-    .doc-main .doc-header .doc-title .doc-sub span {
-        display: inline-block;
-        margin-right: 12px;
-    }
-
-    .doc-main .doc-body {
-        margin-bottom: 20px;
-    }
-    .doc-main .doc-body .doc-description {
-        background: var(--bank-gray-50);
-        padding: 16px 20px;
-        border-radius: var(--bank-radius);
-        border: 1px solid var(--bank-gray-200);
-        font-size: 14px;
-        color: var(--bank-gray-700);
-        line-height: 1.6;
-        min-height: 80px;
-    }
-    .doc-main .doc-body .doc-description .empty {
-        color: var(--bank-gray-400);
-        font-style: italic;
-    }
-
-    .doc-main .doc-actions {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding-top: 16px;
-        border-top: 1px solid var(--bank-gray-100);
-    }
-    .doc-main .doc-actions .btn-download {
-        padding: 10px 24px;
-        background: var(--bank-secondary);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        text-decoration: none;
-    }
-    .doc-main .doc-actions .btn-download:hover {
-        background: var(--bank-primary-light);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
-        color: white;
-        text-decoration: none;
-    }
-    .doc-main .doc-actions .btn-back {
-        padding: 10px 20px;
-        background: white;
-        border: 1px solid var(--bank-gray-200);
-        border-radius: 8px;
-        color: var(--bank-gray-600);
-        font-weight: 500;
-        font-size: 14px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        text-decoration: none;
-    }
-    .doc-main .doc-actions .btn-back:hover {
-        background: var(--bank-gray-50);
-        border-color: var(--bank-gray-300);
-        color: var(--bank-gray-900);
-        text-decoration: none;
-    }
-
-    /* ============================================
-       DOCUMENT SIDEBAR
-    ============================================ */
-    .doc-sidebar {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-    .doc-sidebar .sidebar-card {
-        background: white;
-        border-radius: var(--bank-radius);
-        border: 1px solid var(--bank-gray-200);
-        box-shadow: var(--bank-shadow);
-        padding: 20px 22px;
-    }
-    .doc-sidebar .sidebar-card h4 {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--bank-gray-700);
-        margin: 0 0 12px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--bank-gray-100);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .doc-sidebar .sidebar-card h4 i {
-        color: var(--bank-secondary);
-    }
-    .doc-sidebar .sidebar-card .info-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 6px 0;
-        font-size: 13px;
-    }
-    .doc-sidebar .sidebar-card .info-row .label {
-        color: var(--bank-gray-500);
-    }
-    .doc-sidebar .sidebar-card .info-row .value {
-        color: var(--bank-gray-800);
-        font-weight: 500;
-        text-align: right;
-    }
-    .doc-sidebar .sidebar-card .info-row .value a {
-        color: var(--bank-secondary);
-        text-decoration: none;
-    }
-    .doc-sidebar .sidebar-card .info-row .value a:hover {
-        text-decoration: underline;
-    }
-
-    /* ============================================
-       SIMILAR DOCUMENTS
-    ============================================ */
-    .similar-docs {
-        margin-top: 24px;
-    }
-    .similar-docs .similar-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 12px;
-        margin-top: 12px;
-    }
-    .similar-docs .similar-item {
-        background: white;
-        border: 1px solid var(--bank-gray-200);
-        border-radius: var(--bank-radius);
-        padding: 12px 14px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .similar-docs .similar-item:hover {
-        border-color: var(--bank-secondary);
-        box-shadow: var(--bank-shadow);
-    }
-    .similar-docs .similar-item i {
-        font-size: 18px;
-        color: var(--bank-gray-400);
-    }
-    .similar-docs .similar-item .similar-name {
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--bank-gray-800);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    /* ============================================
-       TOAST
-    ============================================ */
-    .toast {
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        padding: 14px 24px;
-        background: var(--bank-gray-900);
-        color: white;
-        border-radius: var(--bank-radius);
-        font-size: 14px;
-        font-weight: 500;
-        box-shadow: 0 8px 32px rgba(10, 30, 60, 0.2);
-        transform: translateY(100px);
-        opacity: 0;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        z-index: 10000;
-        max-width: 420px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border-left: 4px solid var(--bank-secondary);
-    }
-    .toast.show {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    .toast i {
-        font-size: 17px;
-    }
-    .toast.success { border-left-color: var(--bank-success); }
-    .toast.error { border-left-color: var(--bank-danger); }
-    .toast.info { border-left-color: var(--bank-secondary); }
-
-    /* ============================================
-       RESPONSIVE
-    ============================================ */
-    @media (max-width: 1024px) {
-        .main-content {
-            padding: 20px 20px 30px;
-        }
-        .doc-detail-container {
-            grid-template-columns: 1fr;
-        }
-    }
-    @media (max-width: 768px) {
-        .main-content {
-            padding: 14px 14px 80px;
-            margin-left: 0;
-        }
-        .bank-topbar {
-            flex-direction: column;
-            align-items: flex-start;
-            padding: 14px 18px;
-        }
-        .bank-topbar .topbar-actions {
-            width: 100%;
-            flex-wrap: wrap;
-        }
-        .doc-main {
-            padding: 18px 16px;
-        }
-        .doc-main .doc-header {
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-        .doc-main .doc-header .doc-title .doc-sub span {
-            display: block;
-            margin-right: 0;
-        }
-        .doc-main .doc-actions {
-            flex-direction: column;
-        }
-        .doc-main .doc-actions .btn-download,
-        .doc-main .doc-actions .btn-back {
-            width: 100%;
-            justify-content: center;
-        }
-        .doc-sidebar .sidebar-card {
-            padding: 14px 16px;
-        }
-        .similar-docs .similar-grid {
-            grid-template-columns: 1fr;
-        }
-        .bank-breadcrumb {
-            font-size: 12px;
-            padding: 8px 12px;
-        }
-    }
-    @media (max-width: 480px) {
-        .bank-topbar .topbar-actions .date-display {
-            font-size: 12px;
-            padding: 4px 12px;
-        }
-    }
-</style>
-
-<!-- ============================================
-     MAIN APP CONTAINER
-============================================ -->
-<div id="mainApp">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-        <div class="p-6 border-b border-gray-700/50">
-            <div class="flex items-center gap-3">
-                <i class="fas fa-university text-blue-400 text-2xl"></i>
-                <span class="text-white text-xl font-bold">Bank Archive</span>
-                <span class="text-[10px] bg-gold-500 text-white px-2 py-0.5 rounded-full" style="background: var(--bank-gold);">v3</span>
+<div class="card mb-6">
+    <div class="card-body">
+        <div class="doc-hero">
+            {% file_icon document.extension 'lg' %}
+            <div style="flex:1;min-width:0">
+                <div class="flex items-center gap-2 wrap">
+                    <h1>{{ document.name }}</h1>
+                    <span class="badge badge-dot {{ document.status|status_class }}">{{ document.get_status_display }}</span>
+                    {% if document.is_confidential %}<span class="badge badge-warning"><i class="fa-solid fa-lock"></i> Confidential</span>{% endif %}
+                </div>
+                <div class="meta">
+                    <span><i class="fa-regular fa-file"></i>{{ document.file_type|default:'Unknown' }}</span>
+                    <span><i class="fa-solid fa-weight-hanging"></i>{{ document.size|default:'—' }}</span>
+                    <span><i class="fa-regular fa-calendar"></i>{{ document.uploaded_at|date:'d M Y, H:i' }}</span>
+                    <span><i class="fa-regular fa-user"></i>{{ document.uploaded_by|display_name }}</span>
+                </div>
             </div>
-        </div>
-        <nav class="p-3">
-            <a href="/dashboard/" class="nav-item" data-page="dashboard">
-                <i class="fas fa-th-large w-5 text-center"></i> <span>Dashboard</span>
-            </a>
-            <a href="/documents/" class="nav-item active" data-page="collections">
-                <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
-            </a>
-            <a href="/folders/" class="nav-item" data-page="collections">
-                <i class="fas fa-folder"></i> <span>User Folders</span>
-            </a>
-            <a href="/upload/" class="nav-item" data-page="upload">
-                <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
-            </a>
-            <a href="/parameter/" class="nav-item" data-page="parameter">
-                <i class="fas fa-sliders-h w-5 text-center"></i> <span>Parameter</span>
-            </a>
-            <a href="/settings/" class="nav-item" data-page="settings">
-                <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
-            </a>
-        </nav>
-        <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
-            <div class="flex items-center gap-3">
-                <!-- Profile Picture with proper handling -->
-                <div class="sidebar-profile-pic" id="sidebarProfilePic">
-                    {% if user.profile.profile_picture %}
-                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
-                    {% else %}
-                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
-                    {% endif %}
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@bankarchive.com' }}</p>
-                </div>
-                <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <a href="/dashboard/" data-page="dashboard"><i class="fas fa-home"></i></a>
-        <a href="/documents/" class="active" data-page="collections"><i class="fas fa-folder-open"></i></a>
-        <a href="/upload/" data-page="upload"><i class="fas fa-upload"></i></a>
-        <a href="/parameter/" data-page="parameter"><i class="fas fa-sliders-h"></i></a>
-        <a href="/settings/" data-page="settings"><i class="fas fa-cog"></i></a>
-    </div>
-
-    <!-- ============================================
-         MAIN CONTENT
-    ============================================ -->
-    <main class="main-content" id="mainContent">
-
-        <!-- ===== TOP BAR ===== -->
-        <div class="bank-topbar">
-            <div class="greeting">
-                <h2>📄 <span>{{ user.get_full_name|default:user.username }}</span> · Document Details</h2>
-                <p>View and manage document information</p>
-            </div>
-            <div class="topbar-actions">
-                <div class="date-display">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span id="currentDate"></span>
-                </div>
-                <div class="status-badge">
-                    <span class="dot"></span>
-                    System Online
-                </div>
-                <button class="notif-btn" id="notifBtn">
-                    <i class="fas fa-bell text-xl"></i>
-                    <span class="notif-badge">{{ notifications.count|default:0 }}</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- ===== BREADCRUMB ===== -->
-        <div class="bank-breadcrumb">
-            <span class="crumb" onclick="window.location.href='/dashboard/'">
-                <i class="fas fa-th-large"></i> Dashboard
-            </span>
-            <span class="sep">›</span>
-            <span class="crumb" onclick="window.location.href='/documents/'">
-                <i class="fas fa-folder-open"></i> Documents
-            </span>
-            <span class="sep">›</span>
-            <span class="crumb active">
-                <i class="fas fa-file-alt"></i> {{ document.name|truncatechars:30 }}
-            </span>
-        </div>
-
-        <!-- ===== DOCUMENT DETAIL ===== -->
-        <div class="doc-detail-container">
-            <!-- Main Content -->
-            <div class="doc-main">
-                <div class="doc-header">
-                    {% if document.file_type == 'PDF' %}
-                        <div class="doc-icon pdf"><i class="fas fa-file-pdf"></i></div>
-                    {% elif document.file_type in 'JPG,PNG,JPEG,GIF,WEBP' %}
-                        <div class="doc-icon image"><i class="fas fa-file-image"></i></div>
-                    {% elif document.file_type == 'MP4' %}
-                        <div class="doc-icon video"><i class="fas fa-file-video"></i></div>
-                    {% elif document.file_type in 'DOC,DOCX' %}
-                        <div class="doc-icon word"><i class="fas fa-file-word"></i></div>
-                    {% elif document.file_type in 'XLS,XLSX' %}
-                        <div class="doc-icon excel"><i class="fas fa-file-excel"></i></div>
-                    {% elif document.file_type in 'PPT,PPTX' %}
-                        <div class="doc-icon ppt"><i class="fas fa-file-powerpoint"></i></div>
-                    {% else %}
-                        <div class="doc-icon default"><i class="fas fa-file"></i></div>
-                    {% endif %}
-                    <div class="doc-title">
-                        <h2>{{ document.name }}</h2>
-                        <div class="doc-sub">
-                            <span><i class="fas fa-file"></i> {{ document.file_type|default:'Unknown' }}</span>
-                            <span><i class="fas fa-weight-hanging"></i> {{ document.size|default:'0 KB' }}</span>
-                            <span><i class="fas fa-calendar-alt"></i> {{ document.uploaded_at|date:'d M Y, h:i A' }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="doc-body">
-                    <div class="doc-description">
-                        {% if document.data %}
-                            {{ document.data }}
-                        {% else %}
-                            <span class="empty">No description available for this document.</span>
+            <div class="page-actions">
+                {% if document.file %}
+                <button class="btn btn-secondary" data-preview="{{ document.id }}"><i class="fa-regular fa-eye"></i> Preview</button>
+                {% if can.document_download %}<a href="/api/download/{{ document.id }}/?download=1" class="btn btn-primary"><i class="fa-solid fa-download"></i> Download</a>{% endif %}
+                {% endif %}
+                {% if can.document_edit or can.document_delete %}
+                <div class="dropdown">
+                    <button class="btn btn-secondary btn-icon" style="width:38px;height:38px" data-dropdown-toggle aria-label="More actions"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                    <div class="dropdown-menu">
+                        {% if can.document_edit %}<button class="dropdown-item" data-modal-open="editModal"><i class="fa-solid fa-pen"></i> Edit details</button>{% endif %}
+                        {% if can.document_delete %}
+                        <div class="dropdown-divider"></div>
+                        <form method="post" action="/documents/{{ document.id }}/delete/" data-confirm="“{{ document.name }}” and its file will be permanently deleted. This action is recorded in the audit trail and cannot be undone." data-confirm-title="Delete document?" data-confirm-button="Delete document">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item danger"><i class="fa-solid fa-trash"></i> Delete document</button>
+                        </form>
                         {% endif %}
                     </div>
                 </div>
-
-                <div class="doc-actions">
-                    <a href="/api/download/{{ document.id }}/" class="btn-download" download>
-                        <i class="fas fa-download"></i> Download File
-                    </a>
-                    <a href="/documents/" class="btn-back">
-                        <i class="fas fa-arrow-left"></i> Back to Documents
-                    </a>
-                </div>
+                {% endif %}
             </div>
+        </div>
+    </div>
+</div>
 
-            <!-- Sidebar -->
-            <div class="doc-sidebar">
-                <div class="sidebar-card">
-                    <h4><i class="fas fa-info-circle"></i> Document Info</h4>
-                    <div class="info-row">
-                        <span class="label">Status</span>
-                        <span class="value"><span style="color: var(--bank-success);">● Active</span></span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Category</span>
-                        <span class="value">{{ document.category|default:'Uncategorized' }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Folder</span>
-                        <span class="value">
-                            {% if document.folder %}
-                                <a href="/folders/{{ document.folder.id }}/">{{ document.folder.name }}</a>
-                            {% else %}
-                                {{ document.folder_name|default:'No Folder' }}
-                            {% endif %}
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Department</span>
-                        <span class="value">{{ document.department.name|default:'N/A' }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Uploaded By</span>
-                        <span class="value">{{ document.uploaded_by.get_full_name|default:document.uploaded_by.username|default:'Unknown' }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Views</span>
-                        <span class="value">{{ document.view_count|default:0 }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="label">Downloads</span>
-                        <span class="value">{{ document.download_count|default:0 }}</span>
-                    </div>
-                </div>
-
-                <div class="sidebar-card">
-                    <h4><i class="fas fa-upload"></i> Quick Actions</h4>
-                    <a href="/upload/" style="display: block; width: 100%; padding: 10px; background: var(--bank-secondary); color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; transition: var(--bank-transition); text-align: center; text-decoration: none;">
-                        <i class="fas fa-upload"></i> Upload New Document
-                    </a>
-                    <a href="/documents/" style="display: block; width: 100%; padding: 10px; margin-top: 8px; background: white; border: 1px solid var(--bank-gray-200); border-radius: 8px; color: var(--bank-gray-600); font-weight: 500; font-size: 14px; cursor: pointer; transition: var(--bank-transition); text-align: center; text-decoration: none;">
-                        <i class="fas fa-list"></i> View All Documents
-                    </a>
-                </div>
+<div class="grid grid-main-side">
+    <div style="min-width:0">
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-align-left"></i> Description</div></div>
+            <div class="card-body">
+                {% if document.data %}<div class="description-box">{{ document.data }}</div>
+                {% else %}<p class="text-muted">No description has been recorded for this document.</p>{% endif %}
             </div>
         </div>
 
-        <!-- ===== SIMILAR DOCUMENTS ===== -->
-        {% if similar_docs %}
-        <div class="similar-docs">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <h2 style="font-size: 18px; font-weight: 700; color: var(--bank-gray-900); margin: 0;">
-                        <i class="fas fa-copy" style="color: var(--bank-secondary);"></i> Similar Documents
-                    </h2>
-                    <span style="background: var(--bank-gray-100); color: var(--bank-gray-600); font-size: 12px; font-weight: 600; padding: 2px 14px; border-radius: 20px;">{{ similar_docs|length }}</span>
-                </div>
-            </div>
-            <div class="similar-grid">
-                {% for doc in similar_docs %}
-                <div class="similar-item" onclick="window.location.href='/documents/{{ doc.id }}/'">
-                    <i class="fas {{ doc.file_type|lower|cut:' '|cut:'/'|cut:'\\'|default:'fa-file' }}"></i>
-                    <span class="similar-name" title="{{ doc.name }}">{{ doc.name }}</span>
-                </div>
+        {% if history %}
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Audit trail</div>
+                <a href="/logs/activity/?q={{ document.name|urlencode }}" class="btn btn-ghost btn-sm">Full log</a></div>
+            <ul class="feed">
+                {% for log in history %}
+                <li>
+                    <span class="feed-icon act-{{ log.action }}"><i class="fa-solid {{ log.action|action_icon }}"></i></span>
+                    <div class="feed-body">
+                        <div><span class="who">{{ log.username|default:'System' }}</span> <span class="text-2">{{ log.description|default:log.get_action_display }}</span></div>
+                        <div class="feed-time">{{ log.created_at|date:'d M Y, H:i' }} · {{ log.ip_address|default:'—' }}</div>
+                    </div>
+                </li>
                 {% endfor %}
-            </div>
+            </ul>
         </div>
         {% endif %}
 
-        <!-- Footer -->
-        <div class="mt-10 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
-            <i class="fas fa-shield-alt text-gray-300 mr-1"></i> 
-            Bank Digital Archive System &middot; Secured &middot; v3.0 &middot; 
-            <span class="text-gray-300">Compliant with financial regulations</span>
+        {% if similar_docs %}
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-regular fa-copy"></i> Related documents</div></div>
+            <div class="card-body"><div class="item-grid">
+                {% for doc in similar_docs %}
+                <a class="item-tile" href="/documents/{{ doc.id }}/" style="text-decoration:none">
+                    {% file_icon doc.file_type %}
+                    <span class="info"><span class="t d-block">{{ doc.name }}</span><span class="s d-block">{{ doc.department.name|default:'—' }} · {{ doc.category|default:'—' }}</span></span>
+                </a>
+                {% endfor %}
+            </div></div>
         </div>
-    </main>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-circle-info"></i> Record information</div></div>
+            <div class="card-body" style="padding-top:6px;padding-bottom:6px">
+                <dl class="dl">
+                    <div class="dl-row"><dt>Reference</dt><dd class="mono">DOC-{{ document.id|stringformat:'06d' }}</dd></div>
+                    <div class="dl-row"><dt>Department</dt><dd>{{ document.department.name|default:'—' }}</dd></div>
+                    <div class="dl-row"><dt>Category</dt><dd>{{ document.category|default:'Uncategorized' }}</dd></div>
+                    <div class="dl-row"><dt>Folder</dt><dd>{% if document.folder %}<a href="/folders/{{ document.folder_id }}/">{{ document.folder.name }}</a>{% else %}{{ document.folder_name|default:'—' }}{% endif %}</dd></div>
+                    <div class="dl-row"><dt>Version</dt><dd>v{{ document.version }}</dd></div>
+                    <div class="dl-row"><dt>Views</dt><dd>{{ document.view_count }}</dd></div>
+                    <div class="dl-row"><dt>Downloads</dt><dd>{{ document.download_count }}</dd></div>
+                    <div class="dl-row"><dt>Last accessed</dt><dd>{{ document.last_accessed|date:'d M Y, H:i'|default:'—' }}</dd></div>
+                    <div class="dl-row"><dt>Last modified</dt><dd>{{ document.updated_at|date:'d M Y, H:i' }}</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- Toast -->
-<div id="toast" class="toast"></div>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    // ============================================================
-    // SET CURRENT DATE
-    // ============================================================
-    (function setDate() {
-        var now = new Date();
-        var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-        var dateEl = document.getElementById('currentDate');
-        if (dateEl) {
-            dateEl.textContent = now.toLocaleDateString('en-US', options);
-        }
-    })();
-
-    // ============================================================
-    // TOAST FUNCTION
-    // ============================================================
-    var toastTimer = null;
-    function showToast(msg, type) {
-        var toast = document.getElementById('toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'toast';
-            toast.className = 'toast';
-            document.body.appendChild(toast);
-        }
-        toast.innerHTML = msg;
-        toast.className = 'toast';
-        if (type === 'success') toast.classList.add('success');
-        else if (type === 'error') toast.classList.add('error');
-        else toast.classList.add('info');
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function() {
-            toast.classList.remove('show');
-        }, 4000);
-    }
-
-    // ============================================================
-    // MOBILE MENU
-    // ============================================================
-    document.addEventListener('DOMContentLoaded', function() {
-        var menuToggle = document.getElementById('menuToggle');
-        if (menuToggle) {
-            menuToggle.addEventListener('click', function() {
-                var sidebar = document.getElementById('sidebar');
-                if (sidebar) {
-                    sidebar.classList.toggle('open');
-                }
-            });
-        }
-
-        // Notification button
-        var notifBtn = document.getElementById('notifBtn');
-        if (notifBtn) {
-            notifBtn.addEventListener('click', function() {
-                showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'info');
-            });
-        }
-
-        console.log('📄 Document detail page loaded');
-        console.log('📄 Document: {{ document.name }}');
-    });
-</script>
+{% if can.document_edit %}
+<div class="modal" id="editModal" role="dialog" aria-modal="true">
+    <form class="modal-dialog" method="post" action="/documents/{{ document.id }}/edit/">
+        {% csrf_token %}
+        <div class="modal-header"><h3 class="modal-title">Edit document details</h3>
+            <button type="button" class="icon-btn" data-modal-close><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Document name<span class="req">*</span></label>
+                <input type="text" name="name" class="form-control" value="{{ document.name }}" maxlength="255" required>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category_id" class="form-select">
+                        {% if not document.category_obj_id %}<option value="">{{ document.category|default:'— Not assigned —' }}</option>{% endif %}
+                        {% for c in categories %}<option value="{{ c.id }}" {% if c.id == document.category_obj_id or c.name == document.category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Folder</label>
+                    <select name="folder_id" class="form-select">
+                        {% if not document.folder_id %}<option value="">— Not assigned —</option>{% endif %}
+                        {% for f in folders %}<option value="{{ f.id }}" {% if f.id == document.folder_id %}selected{% endif %}>{{ f.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        {% for v, l in status_choices %}<option value="{{ v }}" {% if v == document.status %}selected{% endif %}>{{ l }}</option>{% endfor %}
+                    </select>
+                </div>
+                {% if can.document_view_confidential %}
+                <div class="form-group" style="display:flex;align-items:flex-end">
+                    <label class="check"><input type="checkbox" name="is_confidential" {% if document.is_confidential %}checked{% endif %}> Mark as confidential</label>
+                </div>
+                {% endif %}
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Description</label>
+                <textarea name="data" class="form-control" rows="4" maxlength="5000">{{ document.data|default:'' }}</textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+            <button type="submit" class="btn btn-primary" data-busy="Saving…"><i class="fa-solid fa-check"></i> Save changes</button>
+        </div>
+    </form>
+</div>
+{% endif %}
 {% endblock %}

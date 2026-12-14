@@ -1,0 +1,28 @@
+{% if page.paginator.count %}
+<div class="pagination">
+    <span>Showing <strong>{{ page.start_index }}</strong>–<strong>{{ page.end_index }}</strong> of <strong>{{ page.paginator.count }}</strong></span>
+    {% if page.paginator.num_pages > 1 %}
+    <nav class="pages" aria-label="Pagination">
+        {% if page.has_previous %}
+        <a class="page-link" href="{% querystring page=page.previous_page_number %}" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></a>
+        {% else %}
+        <span class="page-link disabled"><i class="fa-solid fa-chevron-left"></i></span>
+        {% endif %}
+        {% for num in page.paginator.get_elided_page_range %}
+            {% if num == page.number %}
+            <span class="page-link active">{{ num }}</span>
+            {% elif num == page.paginator.ELLIPSIS %}
+            <span class="page-link disabled">…</span>
+            {% else %}
+            <a class="page-link" href="{% querystring page=num %}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+        {% if page.has_next %}
+        <a class="page-link" href="{% querystring page=page.next_page_number %}" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></a>
+        {% else %}
+        <span class="page-link disabled"><i class="fa-solid fa-chevron-right"></i></span>
+        {% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,15 @@
+{% extends user.is_authenticated|yesno:'archive_app/layouts/app.html,archive_app/layouts/bare.html' %}
+{% block title %}Not found · {{ BRAND_NAME }}{% endblock %}
+{% block content %}
+<div class="error-page">
+    <div>
+        <div class="error-code">404</div>
+        <h1>Page not found</h1>
+        <p>The page or record you requested does not exist or may have been removed.</p>
+        <div class="flex gap-2 mt-6" style="justify-content:center">
+            <a href="javascript:history.back()" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Go back</a>
+            <a href="/dashboard/" class="btn btn-primary">Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

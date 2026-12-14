@@ -1,0 +1,80 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Management</h1>
+        <p class="page-subtitle">Accounts, roles and department assignments.</p>
+    </div>
+    <div class="page-actions">
+        {% if can.role_view %}<a href="/roles/" class="btn btn-secondary"><i class="fa-solid fa-user-shield"></i> Roles &amp; permissions</a>{% endif %}
+        {% if can.user_create %}<a href="/users/new/" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> New user</a>{% endif %}
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a class="card kpi" href="?" style="text-decoration:none;color:inherit"><div class="kpi-icon"><i class="fa-solid fa-users"></i></div><div><div class="kpi-label">Total accounts</div><div class="kpi-value">{{ stats.total }}</div></div></a>
+    <a class="card kpi" href="?status=active" style="text-decoration:none;color:inherit"><div class="kpi-icon green"><i class="fa-solid fa-user-check"></i></div><div><div class="kpi-label">Active</div><div class="kpi-value">{{ stats.active }}</div></div></a>
+    <a class="card kpi" href="?status=pending" style="text-decoration:none;color:inherit"><div class="kpi-icon amber"><i class="fa-solid fa-user-clock"></i></div><div><div class="kpi-label">Pending approval</div><div class="kpi-value">{{ stats.pending }}</div></div></a>
+    <a class="card kpi" href="?status=inactive" style="text-decoration:none;color:inherit"><div class="kpi-icon red"><i class="fa-solid fa-user-slash"></i></div><div><div class="kpi-label">Deactivated</div><div class="kpi-value">{{ stats.inactive }}</div></div></a>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Name, username, email or employee ID…"></div>
+        <select name="role" class="form-select" onchange="this.form.submit()">
+            <option value="">All roles</option>
+            {% for r in roles %}<option value="{{ r.id }}" {% if request.GET.role == r.id|stringformat:'s' %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+        </select>
+        <select name="department" class="form-select" onchange="this.form.submit()">
+            <option value="">All departments</option>
+            {% for d in departments %}<option value="{{ d.id }}" {% if request.GET.department == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">Any status</option>
+            <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+            <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending approval</option>
+            <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Deactivated</option>
+        </select>
+        <button class="btn btn-primary btn-sm" data-no-busy><i class="fa-solid fa-filter"></i> Apply</button>
+        {% if q or status or request.GET.role or request.GET.department %}<a href="/users/" class="btn btn-ghost btn-sm">Reset</a>{% endif %}
+    </form>
+
+    {% if page.object_list %}
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>User</th><th>Role</th><th>Department</th><th>Status</th><th>Last sign-in</th><th class="actions">Actions</th></tr></thead>
+        <tbody>
+        {% for u in page.object_list %}
+        <tr class="clickable" data-href="/users/{{ u.id }}/">
+            <td><div class="file-chip">{% avatar u %}
+                <div style="min-width:0"><a class="name" href="/users/{{ u.id }}/">{{ u.get_full_name|default:u.username }}</a>
+                <div class="cell-sub">@{{ u.username }}{% if u.email %} · {{ u.email }}{% endif %}</div></div></div></td>
+            <td>{% if u.is_superuser %}<span class="badge badge-purple">Superuser</span>{% elif u.profile.role %}<span class="badge badge-primary">{{ u.profile.role.name }}</span>{% else %}<span class="badge badge-warning">Unassigned</span>{% endif %}</td>
+            <td>{{ u.profile.department.name|default:'—' }}</td>
+            <td>
+                {% if u.is_active %}<span class="badge badge-dot badge-success">Active</span>
+                {% elif not u.profile.approved_at %}<span class="badge badge-dot badge-warning">Pending</span>
+                {% else %}<span class="badge badge-dot badge-danger">Deactivated</span>{% endif %}
+                {% if u.profile.must_change_password %}<span class="badge" title="Must change password at next sign-in"><i class="fa-solid fa-key"></i></span>{% endif %}
+            </td>
+            <td class="nowrap text-muted">{{ u.last_login|date:'d M Y, H:i'|default:'Never' }}</td>
+            <td class="actions">
+                {% if can.user_approve and not u.is_active and not u.profile.approved_at %}
+                <form method="post" action="/users/{{ u.id }}/status/" style="display:inline">{% csrf_token %}
+                    <input type="hidden" name="action" value="approve"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-success btn-xs"><i class="fa-solid fa-check"></i> Approve</button></form>
+                {% endif %}
+                <a href="/users/{{ u.id }}/" class="btn btn-ghost btn-sm">Manage</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% include 'archive_app/partials/pagination.html' %}
+    {% else %}
+    <div class="empty"><div class="empty-icon"><i class="fa-solid fa-users"></i></div><h3>No users match these filters</h3></div>
+    {% endif %}
+</div>
+{% endblock %}

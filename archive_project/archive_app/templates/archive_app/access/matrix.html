@@ -1,0 +1,116 @@
+{% extends 'archive_app/layouts/app.html' %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Permission Matrix</h1>
+        <p class="page-subtitle">Compare every role side by side: each module with its View / Create / Edit / Delete rights. {% if can_edit %}Changes apply to all members as soon as you save.{% else %}Read-only view.{% endif %}</p>
+    </div>
+    <div class="page-actions">
+        <a href="/roles/" class="btn btn-secondary"><i class="fa-solid fa-user-shield"></i> Edit one role</a>
+        <button class="btn btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+    </div>
+</div>
+
+<form method="post" class="card" id="matrixForm">
+    {% csrf_token %}
+    <div class="matrix-wrap">
+        <table class="matrix">
+            <thead>
+            <tr>
+                <th>Permission</th>
+                {% for r in roles %}
+                <th>
+                    <div class="role-head">{{ r.name }}</div>
+                    <div class="role-sub">{{ r.members_count }} user{{ r.members_count|pluralize }}{% if not r.is_active %} · <span class="text-danger">disabled</span>{% endif %}</div>
+                    {% if r.code != 'SUPER_ADMIN' and can_edit %}<button type="button" class="btn btn-ghost btn-xs col-toggle" data-col="{{ r.id }}">All / none</button>
+                    {% elif r.code == 'SUPER_ADMIN' %}<div class="role-sub col-toggle"><i class="fa-solid fa-lock"></i> locked</div>{% endif %}
+                </th>
+                {% endfor %}
+            </tr>
+            </thead>
+            <tbody>
+            {% for section in sections %}
+            <tr class="group-row"><td colspan="{{ roles|length|add:1 }}">{{ section.name }}</td></tr>
+            {% for mod in section.modules %}
+            <tr class="module-row"><td colspan="{{ roles|length|add:1 }}"><i class="fa-solid {{ mod.module.icon }} text-primary" style="width:18px"></i> {{ mod.module.label }} <span class="text-muted" style="font-weight:400;font-size:12px">· {{ mod.module.description }}</span></td></tr>
+            {% for row in mod.rows %}
+            <tr class="sub-perm" data-view-code="{{ row.view_code }}">
+                <td title="{{ row.title }}">
+                    <span class="fw-600">{{ row.label }}</span>{% if row.privileged %}<span class="priv-tag" title="Sensitive permission"><i class="fa-solid fa-triangle-exclamation"></i> Sensitive</span>{% endif %}
+                    <div class="text-muted" style="font-size:11px">{{ row.title }}</div>
+                </td>
+                {% for role, on in row.cells %}
+                <td class="cell">
+                    <input type="checkbox" name="perm_{{ role.id }}" value="{{ row.code }}" data-role="{{ role.id }}" data-view="{{ row.view_code }}" {% if row.is_view %}data-is-view{% endif %}
+                           aria-label="{{ role.name }}: {{ mod.module.label }} {{ row.label }}"
+                           {% if on %}checked{% endif %} {% if role.code == 'SUPER_ADMIN' or not can_edit %}disabled{% endif %} data-initial="{{ on|yesno:'1,0' }}">
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            {% endfor %}
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if can_edit %}
+    <div class="save-bar">
+        <span class="text-sm text-muted" id="changeCount">No unsaved changes</span>
+        <div class="flex gap-2">
+            <button type="button" class="btn btn-ghost" id="resetBtn" disabled>Discard</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn" disabled data-busy="Saving…"><i class="fa-solid fa-check"></i> Save changes</button>
+        </div>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var form = document.getElementById('matrixForm');
+    var boxes = form.querySelectorAll('input[type=checkbox]:not(:disabled)');
+    var count = document.getElementById('changeCount'), save = document.getElementById('saveBtn'), reset = document.getElementById('resetBtn');
+    var dirty = false;
+    if (!save) return;  // read-only
+    // Create/Edit/Delete need View; removing View clears the module for that role.
+    function enforce(b) {
+        var sameRole = 'input[data-role="' + b.dataset.role + '"][data-view="' + b.dataset.view + '"]';
+        if (b.hasAttribute('data-is-view')) {
+            if (!b.checked) form.querySelectorAll(sameRole).forEach(function (x) { x.checked = false; });
+        } else if (b.checked) {
+            var v = form.querySelector(sameRole + '[data-is-view]');
+            if (v) v.checked = true;
+        }
+    }
+    form.addEventListener('change', function (e) { if (e.target.matches('input[type=checkbox]')) enforce(e.target); });
+
+    function refresh() {
+        var n = 0;
+        boxes.forEach(function (b) {
+            var changed = (b.checked ? '1' : '0') !== b.dataset.initial;
+            b.parentElement.classList.toggle('changed', changed);
+            if (changed) n++;
+        });
+        dirty = n > 0;
+        count.textContent = n ? n + ' unsaved change' + (n === 1 ? '' : 's') : 'No unsaved changes';
+        count.className = 'text-sm ' + (n ? 'text-warning fw-600' : 'text-muted');
+        save.disabled = reset.disabled = !n;
+    }
+    form.addEventListener('change', refresh);
+    reset.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = b.dataset.initial === '1'; }); refresh(); });
+    form.querySelectorAll('[data-col]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var col = form.querySelectorAll('input[data-role="' + btn.dataset.col + '"]:not(:disabled)');
+            var allOn = Array.prototype.every.call(col, function (b) { return b.checked; });
+            col.forEach(function (b) { b.checked = !allOn; });
+            col.forEach(function (b) { if (b.hasAttribute('data-is-view')) enforce(b); });
+            refresh();
+        });
+    });
+    form.addEventListener('submit', function () { dirty = false; });
+    window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+{% endblock %}

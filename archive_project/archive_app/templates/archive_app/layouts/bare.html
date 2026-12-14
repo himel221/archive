@@ -1,0 +1,10 @@
+{% extends 'archive_app/base.html' %}
+{% block body %}
+<main class="content" style="max-width:720px">
+    <a class="flex items-center gap-2" href="/" style="color:var(--text);text-decoration:none;margin-bottom:24px">
+        <span class="brand-mark"><i class="fa-solid fa-building-columns"></i></span>
+        <strong>{{ BRAND_NAME|default:'Digital Archive' }}</strong>
+    </a>
+    {% block content %}{% endblock %}
+</main>
+{% endblock %}

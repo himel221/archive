@@ -1,0 +1,107 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Access Control</h1>
+        <p class="page-subtitle">Who can access what — roles, permissions, department scope and access risks at a glance.</p>
+    </div>
+    <div class="page-actions">
+        <a href="/access/review/" class="btn btn-secondary"><i class="fa-solid fa-clipboard-check"></i> Access review</a>
+        {% if can.role_view %}<a href="/access/matrix/" class="btn btn-primary"><i class="fa-solid fa-table-cells"></i> Permission matrix</a>{% endif %}
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <a class="card kpi" href="/access/review/?status=active" style="text-decoration:none;color:inherit">
+        <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+        <div><div class="kpi-label">Active accounts</div><div class="kpi-value">{{ stats.users }}</div><div class="kpi-meta">across {{ stats.roles }} roles</div></div></a>
+    <a class="card kpi" href="/access/review/?flag=admin" style="text-decoration:none;color:inherit">
+        <div class="kpi-icon red"><i class="fa-solid fa-user-gear"></i></div>
+        <div><div class="kpi-label">Administrators</div><div class="kpi-value">{{ stats.admins }}</div><div class="kpi-meta">manage users or roles</div></div></a>
+    <a class="card kpi" href="/access/review/?flag=privileged" style="text-decoration:none;color:inherit">
+        <div class="kpi-icon amber"><i class="fa-solid fa-user-shield"></i></div>
+        <div><div class="kpi-label">Privileged users</div><div class="kpi-value">{{ stats.privileged }}</div><div class="kpi-meta">hold at least one sensitive permission</div></div></a>
+    <a class="card kpi" href="/access/grants/" style="text-decoration:none;color:inherit">
+        <div class="kpi-icon purple"><i class="fa-solid fa-key"></i></div>
+        <div><div class="kpi-label">Department grants</div><div class="kpi-value">{{ stats.grants }}</div><div class="kpi-meta">active cross-department access</div></div></a>
+</div>
+
+<div class="grid grid-main-side">
+    <div style="min-width:0">
+        <div class="card">
+            <div class="card-header"><div><div class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Access risks</div>
+                <div class="card-subtitle">Items that need attention to keep access aligned with least privilege.</div></div>
+                <span class="count-pill">{{ alerts|length }}</span></div>
+            {% if alerts %}
+            <ul class="alert-list">
+                {% for sev, icon, text, link in alerts %}
+                <li><a href="{{ link }}"><span class="sev {{ sev }}"><i class="fa-solid {{ icon }}"></i></span><span style="flex:1">{{ text }}</span><i class="fa-solid fa-chevron-right text-muted" style="font-size:11px"></i></a></li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="posture-ok"><i class="fa-solid fa-circle-check" style="font-size:20px"></i> No access risks detected. Every active account has a role and a valid data scope.</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Recent access changes</div>
+                {% if can.log_activity_view %}<a href="/logs/activity/?action=PERMISSION_CHANGE" class="btn btn-ghost btn-sm">Full log</a>{% endif %}</div>
+            {% if recent_changes %}
+            <ul class="feed">
+                {% for log in recent_changes %}
+                <li><span class="feed-icon act-{{ log.action }}"><i class="fa-solid {{ log.action|action_icon }}"></i></span>
+                    <div class="feed-body"><div><span class="who">{{ log.username|default:'System' }}</span> <span class="text-2">{{ log.description|default:log.get_action_display }}</span></div>
+                    <div class="feed-time">{{ log.created_at|date:'d M Y, H:i' }} · {{ log.module|default:'—' }}</div></div></li>
+                {% endfor %}
+            </ul>
+            {% else %}<div class="empty"><p>No access changes recorded yet.</p></div>{% endif %}
+        </div>
+    </div>
+
+    <div style="min-width:0">
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-chart-simple"></i> Users by role</div>
+                {% if can.role_view %}<a href="/roles/" class="btn btn-ghost btn-sm">Manage</a>{% endif %}</div>
+            <div class="card-body">
+                <div class="bar-list">
+                    {% for role, pct in roles %}
+                    <div class="bar-row">
+                        <div class="bar-label">
+                            <span>{% if can.role_view %}<a href="/roles/?role={{ role.id }}" style="color:inherit">{{ role.name }}</a>{% else %}{{ role.name }}{% endif %}
+                                {% if not role.is_active %}<span class="badge badge-danger" style="height:18px;font-size:11px">Disabled</span>{% endif %}</span>
+                            <span>{{ role.active_members }}</span>
+                        </div>
+                        <div class="bar"><span style="width: {{ pct }}%"></span></div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-hourglass-half"></i> Expiring soon</div>
+                <a href="/access/grants/?state=expiring" class="btn btn-ghost btn-sm">All</a></div>
+            {% if expiring %}
+            <ul class="feed">
+                {% for g in expiring %}
+                <li><span class="feed-icon" style="background:var(--warning-soft);color:var(--warning)"><i class="fa-solid fa-key"></i></span>
+                    <div class="feed-body"><div><span class="who">{{ g.user.username }}</span> → {{ g.department.name }}</div>
+                    <div class="feed-time">Expires {{ g.expires_at|date:'d M Y' }} ({{ g.expires_at|timeuntil }})</div></div></li>
+                {% endfor %}
+            </ul>
+            {% else %}<div class="empty" style="padding:28px"><p>No grants expire in the next 7 days.</p></div>{% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fa-solid fa-circle-info"></i> How access works</div></div>
+            <div class="card-body text-sm text-2">
+                <p><strong>Role</strong> decides <em>what</em> a user can do.</p>
+                <p class="mt-2"><strong>Department</strong> decides <em>where</em>: users without “Access all departments” see only their home department plus any active <a href="/access/grants/">department grants</a>.</p>
+                <p class="mt-2">Every change here is effective immediately and recorded in the activity log.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

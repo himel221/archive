@@ -1,0 +1,12 @@
+{% extends 'archive_app/layouts/bare.html' %}
+{% block title %}Server error{% endblock %}
+{% block content %}
+<div class="error-page">
+    <div>
+        <div class="error-code">500</div>
+        <h1>Something went wrong</h1>
+        <p>An unexpected error occurred. The incident has been logged. Please try again, or contact IT support if the problem persists.</p>
+        <div class="mt-6"><a href="/dashboard/" class="btn btn-primary">Return to dashboard</a></div>
+    </div>
+</div>
+{% endblock %}

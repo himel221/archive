@@ -1,1476 +1,226 @@
-{% extends 'archive_app/base.html' %}
-{% load static %}
-
-{% block title %}Settings - Bank Archive{% endblock %}
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
 
 {% block content %}
-<style>
-    /* ============================================
-       BANKING THEME VARIABLES
-    ============================================ */
-    :root {
-        --bank-primary: #0a1e3c;
-        --bank-primary-light: #1a3a6b;
-        --bank-secondary: #1a5c9e;
-        --bank-accent: #d4a843;
-        --bank-gold: #c9a84c;
-        --bank-success: #0f8b4a;
-        --bank-danger: #c0392b;
-        --bank-gray-50: #f8f9fc;
-        --bank-gray-100: #eef0f5;
-        --bank-gray-200: #dce0e8;
-        --bank-gray-300: #b8c0cc;
-        --bank-gray-400: #8e96a8;
-        --bank-gray-500: #6b7385;
-        --bank-gray-600: #4a5268;
-        --bank-gray-700: #2c3448;
-        --bank-gray-800: #1a2236;
-        --bank-gray-900: #0a1224;
-        --bank-shadow: 0 2px 12px rgba(10, 30, 60, 0.08);
-        --bank-shadow-hover: 0 8px 32px rgba(10, 30, 60, 0.12);
-        --bank-radius: 12px;
-        --bank-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .main-content {
-        padding: 28px 32px 40px;
-        background: var(--bank-gray-50);
-        min-height: 100vh;
-        margin-left: 280px;
-        transition: margin-left 0.3s ease;
-    }
-
-    .sidebar-profile-pic {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid var(--bank-accent);
-        flex-shrink: 0;
-        background: var(--bank-secondary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 700;
-        font-size: 18px;
-        text-transform: uppercase;
-        overflow: hidden;
-    }
-    .sidebar-profile-pic img {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-
-    .profile-pic-upload {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        padding: 12px 0;
-        flex-wrap: wrap;
-    }
-    .profile-pic-upload .current-pic {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid var(--bank-secondary);
-        flex-shrink: 0;
-        background: var(--bank-gray-100);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 32px;
-        font-weight: 700;
-        color: var(--bank-secondary);
-        text-transform: uppercase;
-        overflow: hidden;
-    }
-    .profile-pic-upload .current-pic img {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-    .profile-pic-upload .upload-controls {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        flex: 1;
-        min-width: 200px;
-    }
-    .profile-pic-upload .upload-controls .file-input-wrapper {
-        position: relative;
-        overflow: hidden;
-        display: inline-block;
-    }
-    .profile-pic-upload .upload-controls .file-input-wrapper input[type="file"] {
-        position: absolute;
-        left: 0;
-        top: 0;
-        opacity: 0;
-        width: 100%;
-        height: 100%;
-        cursor: pointer;
-    }
-    .profile-pic-upload .upload-controls .file-input-wrapper .btn-upload {
-        padding: 8px 20px;
-        background: var(--bank-secondary);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 13px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        justify-content: center;
-    }
-    .profile-pic-upload .upload-controls .file-input-wrapper .btn-upload:hover {
-        background: var(--bank-primary-light);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
-    }
-    .profile-pic-upload .upload-controls .btn-remove {
-        padding: 8px 20px;
-        background: white;
-        border: 1px solid var(--bank-gray-300);
-        border-radius: 8px;
-        color: var(--bank-gray-700);
-        font-weight: 500;
-        font-size: 13px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        justify-content: center;
-    }
-    .profile-pic-upload .upload-controls .btn-remove:hover {
-        border-color: var(--bank-danger);
-        color: var(--bank-danger);
-        background: #fce8e5;
-    }
-    .profile-pic-upload .upload-controls .file-name {
-        font-size: 12px;
-        color: var(--bank-gray-500);
-        margin-top: 4px;
-    }
-
-    .bank-topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 28px;
-        flex-wrap: wrap;
-        gap: 16px;
-        background: white;
-        padding: 16px 24px;
-        border-radius: var(--bank-radius);
-        box-shadow: var(--bank-shadow);
-        border-left: 4px solid var(--bank-accent);
-    }
-    .bank-topbar .greeting h2 {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--bank-gray-900);
-        margin: 0;
-        letter-spacing: -0.3px;
-    }
-    .bank-topbar .greeting h2 span {
-        color: var(--bank-secondary);
-    }
-    .bank-topbar .greeting p {
-        font-size: 13px;
-        color: var(--bank-gray-500);
-        margin: 2px 0 0;
-    }
-    .bank-topbar .topbar-actions {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    .bank-topbar .topbar-actions .date-display {
-        font-size: 13px;
-        color: var(--bank-gray-500);
-        background: var(--bank-gray-50);
-        padding: 6px 16px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        border: 1px solid var(--bank-gray-200);
-    }
-    .bank-topbar .topbar-actions .date-display i {
-        color: var(--bank-secondary);
-    }
-    .bank-topbar .topbar-actions .status-badge {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--bank-success);
-        background: #e8f5ed;
-        padding: 4px 14px;
-        border-radius: 20px;
-    }
-    .bank-topbar .topbar-actions .status-badge .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--bank-success);
-        animation: pulse-dot 2s infinite;
-    }
-    @keyframes pulse-dot {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.4; }
-    }
-    .bank-topbar .topbar-actions .notif-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        position: relative;
-        padding: 4px;
-        color: var(--bank-gray-500);
-        transition: var(--bank-transition);
-    }
-    .bank-topbar .topbar-actions .notif-btn:hover {
-        color: var(--bank-gray-900);
-    }
-    .bank-topbar .topbar-actions .notif-btn .notif-badge {
-        position: absolute;
-        top: -4px;
-        right: -4px;
-        background: var(--bank-danger);
-        color: white;
-        font-size: 10px;
-        font-weight: 700;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2px solid white;
-    }
-
-    .bank-breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 10px 18px;
-        background: white;
-        border-radius: var(--bank-radius);
-        border: 1px solid var(--bank-gray-200);
-        margin-bottom: 24px;
-        flex-wrap: wrap;
-        box-shadow: var(--bank-shadow);
-    }
-    .bank-breadcrumb .crumb {
-        color: var(--bank-gray-500);
-        cursor: pointer;
-        font-size: 13px;
-        padding: 4px 12px;
-        border-radius: 6px;
-        transition: var(--bank-transition);
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .bank-breadcrumb .crumb:hover {
-        color: var(--bank-secondary);
-        background: #e3edfb;
-    }
-    .bank-breadcrumb .crumb.active {
-        color: var(--bank-gray-900);
-        font-weight: 600;
-        cursor: default;
-        background: transparent;
-    }
-    .bank-breadcrumb .sep {
-        color: var(--bank-gray-300);
-        font-size: 12px;
-    }
-
-    .settings-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-        gap: 24px;
-    }
-
-    .settings-card {
-        background: white;
-        border-radius: var(--bank-radius);
-        border: 1px solid var(--bank-gray-200);
-        box-shadow: var(--bank-shadow);
-        padding: 24px 28px;
-        transition: var(--bank-transition);
-    }
-    .settings-card:hover {
-        box-shadow: var(--bank-shadow-hover);
-    }
-    .settings-card .card-header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 18px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid var(--bank-gray-100);
-    }
-    .settings-card .card-header .card-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        flex-shrink: 0;
-    }
-    .settings-card .card-header .card-icon.blue {
-        background: #e3edfb;
-        color: var(--bank-secondary);
-    }
-    .settings-card .card-header .card-icon.green {
-        background: #dcfce7;
-        color: var(--bank-success);
-    }
-    .settings-card .card-header .card-icon.purple {
-        background: #ede9fe;
-        color: #7c3aed;
-    }
-    .settings-card .card-header .card-icon.red {
-        background: #fce8e5;
-        color: var(--bank-danger);
-    }
-    .settings-card .card-header .card-icon.gold {
-        background: #f5efe0;
-        color: var(--bank-gold);
-    }
-    .settings-card .card-header h3 {
-        font-size: 16px;
-        font-weight: 700;
-        color: var(--bank-gray-900);
-        margin: 0;
-    }
-    .settings-card .card-header p {
-        font-size: 12px;
-        color: var(--bank-gray-400);
-        margin: 0;
-    }
-
-    .form-group {
-        margin-bottom: 16px;
-    }
-    .form-group label {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--bank-gray-700);
-        margin-bottom: 4px;
-    }
-    .form-group label .required {
-        color: var(--bank-danger);
-    }
-    .form-group .form-control {
-        width: 100%;
-        padding: 9px 14px;
-        border: 1px solid var(--bank-gray-200);
-        border-radius: 8px;
-        font-size: 14px;
-        outline: none;
-        transition: var(--bank-transition);
-        background: var(--bank-gray-50);
-        color: var(--bank-gray-900);
-    }
-    .form-group .form-control:focus {
-        border-color: var(--bank-secondary);
-        box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.08);
-        background: white;
-    }
-    .form-group .form-control:disabled {
-        background: var(--bank-gray-100);
-        cursor: not-allowed;
-    }
-    .form-group .form-hint {
-        font-size: 12px;
-        color: var(--bank-gray-400);
-        margin-top: 4px;
-    }
-
-    .btn-primary {
-        padding: 9px 24px;
-        background: var(--bank-secondary);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        justify-content: center;
-    }
-    .btn-primary:hover {
-        background: var(--bank-primary-light);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 16px rgba(26, 92, 158, 0.25);
-    }
-
-    .btn-outline {
-        padding: 9px 20px;
-        background: white;
-        border: 1px solid var(--bank-gray-300);
-        border-radius: 8px;
-        color: var(--bank-gray-700);
-        font-weight: 500;
-        font-size: 14px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        justify-content: center;
-    }
-    .btn-outline:hover {
-        border-color: var(--bank-secondary);
-        color: var(--bank-secondary);
-        background: #f8faff;
-    }
-
-    .btn-danger {
-        padding: 9px 24px;
-        background: white;
-        border: 1px solid var(--bank-danger);
-        border-radius: 8px;
-        color: var(--bank-danger);
-        font-weight: 600;
-        font-size: 14px;
-        cursor: pointer;
-        transition: var(--bank-transition);
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        justify-content: center;
-    }
-    .btn-danger:hover {
-        background: var(--bank-danger);
-        color: white;
-        box-shadow: 0 4px 16px rgba(192, 57, 43, 0.25);
-    }
-
-    .toggle-container {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 8px 0;
-        border-bottom: 1px solid var(--bank-gray-100);
-    }
-    .toggle-container:last-child {
-        border-bottom: none;
-    }
-    .toggle-container .toggle-info {
-        display: flex;
-        flex-direction: column;
-    }
-    .toggle-container .toggle-info .toggle-label {
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--bank-gray-800);
-    }
-    .toggle-container .toggle-info .toggle-desc {
-        font-size: 12px;
-        color: var(--bank-gray-400);
-    }
-    .toggle-switch {
-        position: relative;
-        display: inline-block;
-        width: 44px;
-        height: 24px;
-        flex-shrink: 0;
-    }
-    .toggle-switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
-    .toggle-switch .slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: var(--bank-gray-300);
-        transition: var(--bank-transition);
-        border-radius: 24px;
-    }
-    .toggle-switch .slider::before {
-        content: '';
-        position: absolute;
-        height: 18px;
-        width: 18px;
-        left: 3px;
-        bottom: 3px;
-        background: white;
-        transition: var(--bank-transition);
-        border-radius: 50%;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-    }
-    .toggle-switch input:checked + .slider {
-        background: var(--bank-secondary);
-    }
-    .toggle-switch input:checked + .slider::before {
-        transform: translateX(20px);
-    }
-    .toggle-switch input:disabled + .slider {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-
-    .notification-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 10px 12px;
-        background: var(--bank-gray-50);
-        border-radius: 8px;
-        border-left: 3px solid var(--bank-secondary);
-        margin-bottom: 8px;
-        transition: var(--bank-transition);
-    }
-    .notification-item:hover {
-        background: var(--bank-gray-100);
-    }
-    .notification-item .notif-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        flex-shrink: 0;
-    }
-    .notification-item .notif-icon.info {
-        background: #e3edfb;
-        color: var(--bank-secondary);
-    }
-    .notification-item .notif-icon.success {
-        background: #dcfce7;
-        color: var(--bank-success);
-    }
-    .notification-item .notif-icon.warning {
-        background: #fef3c7;
-        color: #d97706;
-    }
-    .notification-item .notif-icon.error {
-        background: #fce8e5;
-        color: var(--bank-danger);
-    }
-    .notification-item .notif-content {
-        flex: 1;
-        min-width: 0;
-    }
-    .notification-item .notif-content .notif-message {
-        font-size: 13px;
-        color: var(--bank-gray-800);
-        margin: 0;
-    }
-    .notification-item .notif-content .notif-time {
-        font-size: 11px;
-        color: var(--bank-gray-400);
-        margin: 2px 0 0;
-    }
-    .notification-item .notif-action {
-        flex-shrink: 0;
-    }
-    .notification-item .notif-action .btn-read {
-        padding: 2px 10px;
-        background: none;
-        border: none;
-        color: var(--bank-secondary);
-        font-size: 12px;
-        cursor: pointer;
-        font-weight: 500;
-        transition: var(--bank-transition);
-    }
-    .notification-item .notif-action .btn-read:hover {
-        color: var(--bank-primary-light);
-        text-decoration: underline;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 30px 20px;
-        color: var(--bank-gray-500);
-    }
-    .empty-state i {
-        font-size: 32px;
-        color: var(--bank-gray-300);
-        display: block;
-        margin-bottom: 8px;
-    }
-    .empty-state h4 {
-        font-size: 15px;
-        color: var(--bank-gray-700);
-        margin-bottom: 4px;
-        font-weight: 600;
-    }
-    .empty-state p {
-        font-size: 13px;
-        color: var(--bank-gray-400);
-        margin: 0;
-    }
-
-    .toast {
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        padding: 14px 24px;
-        background: var(--bank-gray-900);
-        color: white;
-        border-radius: var(--bank-radius);
-        font-size: 14px;
-        font-weight: 500;
-        box-shadow: 0 8px 32px rgba(10, 30, 60, 0.2);
-        transform: translateY(100px);
-        opacity: 0;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        z-index: 10000;
-        max-width: 420px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        border-left: 4px solid var(--bank-secondary);
-    }
-    .toast.show {
-        transform: translateY(0);
-        opacity: 1;
-    }
-    .toast i {
-        font-size: 17px;
-    }
-    .toast.success { border-left-color: var(--bank-success); }
-    .toast.error { border-left-color: var(--bank-danger); }
-    .toast.info { border-left-color: var(--bank-secondary); }
-
-    @media (max-width: 1024px) {
-        .main-content {
-            padding: 20px 20px 30px;
-        }
-        .settings-grid {
-            grid-template-columns: 1fr 1fr;
-        }
-    }
-    @media (max-width: 768px) {
-        .main-content {
-            padding: 14px 14px 80px;
-            margin-left: 0;
-        }
-        .bank-topbar {
-            flex-direction: column;
-            align-items: flex-start;
-            padding: 14px 18px;
-        }
-        .bank-topbar .topbar-actions {
-            width: 100%;
-            flex-wrap: wrap;
-        }
-        .settings-grid {
-            grid-template-columns: 1fr;
-        }
-        .settings-card {
-            padding: 18px 16px;
-        }
-        .profile-pic-upload {
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-        .profile-pic-upload .upload-controls {
-            width: 100%;
-        }
-    }
-    @media (max-width: 480px) {
-        .bank-topbar .topbar-actions .date-display {
-            font-size: 12px;
-            padding: 4px 12px;
-        }
-        .toggle-container {
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .toggle-switch {
-            margin-left: auto;
-        }
-    }
-</style>
-
-<!-- ============================================
-     MAIN APP CONTAINER
-============================================ -->
-<div id="mainApp">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-        <div class="p-6 border-b border-gray-700/50">
-            <div class="flex items-center gap-3">
-                <i class="fas fa-university text-blue-400 text-2xl"></i>
-                <span class="text-white text-xl font-bold">Bank Archive</span>
-                <span class="text-[10px] bg-gold-500 text-white px-2 py-0.5 rounded-full" style="background: var(--bank-gold);">v3</span>
-            </div>
-        </div>
-        <nav class="p-3">
-            <a href="/dashboard/" class="nav-item" data-page="dashboard">
-                <i class="fas fa-th-large w-5 text-center"></i> <span>Dashboard</span>
-            </a>
-            <a href="/documents/" class="nav-item" data-page="collections">
-                <i class="fas fa-folder-open w-5 text-center"></i> <span>Current Documents</span>
-            </a>
-            <a href="/folders/" class="nav-item" data-page="collections">
-                <i class="fas fa-folder w-5 text-center"></i> <span>User Folders</span>
-            </a>
-            <a href="/upload/" class="nav-item" data-page="upload">
-                <i class="fas fa-upload w-5 text-center"></i> <span>Upload Documents</span>
-            </a>
-            <a href="/parameter/" class="nav-item" data-page="parameter">
-                <i class="fas fa-sliders-h w-5 text-center"></i> <span>Parameter</span>
-            </a>
-            <a href="/settings/" class="nav-item active" data-page="settings">
-                <i class="fas fa-cog w-5 text-center"></i> <span>Settings</span>
-            </a>
-        </nav>
-        <div class="absolute bottom-0 left-0 right-0 p-5 border-t border-gray-700/50">
-            <div class="flex items-center gap-3">
-                <div class="sidebar-profile-pic" id="sidebarProfilePic">
-                    {% if profile.profile_picture %}
-                        <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" id="sidebarProfileImg">
-                    {% else %}
-                        <span id="sidebarInitials">{{ user.username|first|upper }}</span>
-                    {% endif %}
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-white text-sm font-medium truncate">{{ user.get_full_name|default:user.username }}</p>
-                    <p class="text-gray-400 text-xs truncate">{{ user.email|default:'user@bankarchive.com' }}</p>
-                </div>
-                <a href="/logout/" class="text-gray-400 hover:text-white cursor-pointer text-sm">
-                    <i class="fas fa-sign-out-alt"></i>
-                </a>
-            </div>
-        </div>
-    </aside>
-
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu">
-        <a href="/dashboard/" data-page="dashboard"><i class="fas fa-home"></i></a>
-        <a href="/documents/" data-page="collections"><i class="fas fa-folder-open"></i></a>
-        <a href="/upload/" data-page="upload"><i class="fas fa-upload"></i></a>
-        <a href="/settings/" class="active" data-page="settings"><i class="fas fa-cog"></i></a>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Account</h1>
+        <p class="page-subtitle">Manage your profile, security and preferences.</p>
     </div>
-
-    <!-- ============================================
-         MAIN CONTENT - BANK STYLE
-    ============================================ -->
-    <main class="main-content" id="mainContent">
-
-        <!-- ===== TOP BAR ===== -->
-        <div class="bank-topbar">
-            <div class="greeting">
-                <h2>⚙️ <span>{{ user.get_full_name|default:user.username }}</span> · Settings</h2>
-                <p>Manage your account preferences and system configurations</p>
-            </div>
-            <div class="topbar-actions">
-                <div class="date-display">
-                    <i class="fas fa-calendar-alt"></i>
-                    <span id="currentDate"></span>
-                </div>
-                <div class="status-badge">
-                    <span class="dot"></span>
-                    System Online
-                </div>
-                <button class="notif-btn" id="notifBtn">
-                    <i class="fas fa-bell text-xl"></i>
-                    <span class="notif-badge">{{ notifications.count|default:0 }}</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- ===== BREADCRUMB ===== -->
-        <div class="bank-breadcrumb">
-            <span class="crumb" onclick="window.location.href='/dashboard/'">
-                <i class="fas fa-th-large"></i> Dashboard
-            </span>
-            <span class="sep">›</span>
-            <span class="crumb active">
-                <i class="fas fa-cog"></i> Settings
-            </span>
-        </div>
-
-        <!-- ===== SETTINGS GRID ===== -->
-        <div class="settings-grid">
-
-            <!-- Profile Settings -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-icon blue">
-                        <i class="fas fa-user"></i>
-                    </div>
-                    <div>
-                        <h3>Profile Settings</h3>
-                        <p>Update your personal information</p>
-                    </div>
-                </div>
-                
-                <!-- Profile Picture Upload Section -->
-                <div class="profile-pic-upload">
-                    <div class="current-pic" id="currentProfilePic">
-                        {% if profile.profile_picture %}
-                            <img src="{{ profile.profile_picture.url }}" alt="{{ user.username }}" id="profileImagePreview">
-                        {% else %}
-                            <span id="profileInitials">{{ user.username|first|upper }}</span>
-                        {% endif %}
-                    </div>
-                    <div class="upload-controls">
-                        <div class="file-input-wrapper">
-                            <button type="button" class="btn-upload" id="uploadBtn">
-                                <i class="fas fa-camera"></i> Upload Photo
-                            </button>
-                            <input type="file" id="profilePicInput" name="profile_picture" accept="image/*">
-                        </div>
-                        <button class="btn-remove" id="removeBtn">
-                            <i class="fas fa-times"></i> Remove Photo
-                        </button>
-                        <div class="file-name" id="fileNameDisplay">No file selected</div>
-                    </div>
-                </div>
-
-                <form method="POST" action="/settings/" id="profileForm">
-                    {% csrf_token %}
-                    <div class="form-group">
-                        <label>Full Name <span class="required">*</span></label>
-                        <input type="text" name="first_name" value="{{ user.get_full_name|default:user.username }}" 
-                               class="form-control" placeholder="Enter your full name">
-                    </div>
-                    <div class="form-group">
-                        <label>Email Address <span class="required">*</span></label>
-                        <input type="email" name="email" value="{{ user.email|default:'user@bankarchive.com' }}" 
-                               class="form-control" placeholder="Enter your email">
-                    </div>
-                    <div class="form-group">
-                        <label>Username</label>
-                        <input type="text" value="{{ user.username }}" class="form-control" disabled>
-                        <div class="form-hint">Username cannot be changed</div>
-                    </div>
-                    <button type="submit" class="btn-primary">
-                        <i class="fas fa-save"></i> Update Profile
-                    </button>
-                </form>
-            </div>
-
-            <!-- Security Settings -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-icon red">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div>
-                        <h3>Security</h3>
-                        <p>Manage your account security</p>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <button onclick="showToast('🔑 Password change functionality coming soon', 'info')" 
-                            class="btn-outline" style="width: 100%;">
-                        <i class="fas fa-key"></i> Change Password
-                    </button>
-                </div>
-                <div class="form-group">
-                    <label>Two-Factor Authentication</label>
-                    <div class="toggle-container" style="border-bottom: none; padding: 4px 0;">
-                        <div class="toggle-info">
-                            <span class="toggle-label">Enable 2FA</span>
-                            <span class="toggle-desc">Add an extra layer of security</span>
-                        </div>
-                        <label class="toggle-switch">
-                            <input type="checkbox" disabled>
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label>Session Management</label>
-                    <button onclick="showToast('🔄 Session refreshed successfully', 'success')" 
-                            class="btn-outline" style="width: 100%;">
-                        <i class="fas fa-sync-alt"></i> Refresh Session
-                    </button>
-                </div>
-            </div>
-
-            <!-- Notifications -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-icon gold">
-                        <i class="fas fa-bell"></i>
-                    </div>
-                    <div>
-                        <h3>Notifications</h3>
-                        <p>{{ notifications|length|default:0 }} unread notifications</p>
-                    </div>
-                </div>
-                <div style="max-height: 300px; overflow-y: auto;">
-                    {% if notifications %}
-                        {% for notification in notifications %}
-                        <div class="notification-item">
-                            <div class="notif-icon {% if notification.notification_type == 'success' %}success{% elif notification.notification_type == 'warning' %}warning{% elif notification.notification_type == 'error' %}error{% else %}info{% endif %}">
-                                <i class="fas {% if notification.notification_type == 'success' %}fa-check-circle{% elif notification.notification_type == 'warning' %}fa-exclamation-triangle{% elif notification.notification_type == 'error' %}fa-times-circle{% else %}fa-info-circle{% endif %}"></i>
-                            </div>
-                            <div class="notif-content">
-                                <p class="notif-message">{{ notification.message }}</p>
-                                <p class="notif-time">{{ notification.created_at|date:"d M Y, h:i A" }}</p>
-                            </div>
-                            <div class="notif-action">
-                                <button onclick="markAsRead({{ notification.id }})" class="btn-read">
-                                    Mark read
-                                </button>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state">
-                            <i class="fas fa-bell-slash"></i>
-                            <h4>No Notifications</h4>
-                            <p>You're all caught up!</p>
-                        </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <!-- Preferences -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-icon purple">
-                        <i class="fas fa-sliders-h"></i>
-                    </div>
-                    <div>
-                        <h3>Preferences</h3>
-                        <p>Customize your experience</p>
-                    </div>
-                </div>
-                <div class="toggle-container">
-                    <div class="toggle-info">
-                        <span class="toggle-label">Dark Mode</span>
-                        <span class="toggle-desc">Switch to dark theme</span>
-                    </div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="toggle-container">
-                    <div class="toggle-info">
-                        <span class="toggle-label">Email Notifications</span>
-                        <span class="toggle-desc">Receive email updates</span>
-                    </div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="toggle-container">
-                    <div class="toggle-info">
-                        <span class="toggle-label">Auto-backup</span>
-                        <span class="toggle-desc">Automatically backup documents</span>
-                    </div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                <div class="toggle-container" style="border-bottom: none;">
-                    <div class="toggle-info">
-                        <span class="toggle-label">Compact View</span>
-                        <span class="toggle-desc">Show more items per page</span>
-                    </div>
-                    <label class="toggle-switch">
-                        <input type="checkbox">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Account Actions -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-icon red">
-                        <i class="fas fa-exclamation-triangle"></i>
-                    </div>
-                    <div>
-                        <h3>Account Actions</h3>
-                        <p>Danger zone - proceed with caution</p>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <button onclick="if(confirm('Are you sure you want to delete your account? This action cannot be undone.')) showToast('⚠️ Account deletion requested. Please contact support.', 'error')" 
-                            class="btn-danger">
-                        <i class="fas fa-trash"></i> Delete Account
-                    </button>
-                </div>
-                <div class="form-group">
-                    <a href="/logout/" class="btn-outline" style="width: 100%; justify-content: center; text-decoration: none; display: flex;">
-                        <i class="fas fa-sign-out-alt"></i> Sign Out
-                    </a>
-                </div>
-                <div style="margin-top: 12px; padding: 12px; background: #fce8e5; border-radius: 8px; border-left: 3px solid var(--bank-danger);">
-                    <p style="margin: 0; font-size: 12px; color: var(--bank-danger);">
-                        <i class="fas fa-info-circle mr-1"></i> 
-                        Account deletion is permanent and cannot be undone.
-                    </p>
-                </div>
-            </div>
-
-            <!-- System Info -->
-            <div class="settings-card">
-                <div class="card-header">
-                    <div class="card-icon green">
-                        <i class="fas fa-info-circle"></i>
-                    </div>
-                    <div>
-                        <h3>System Information</h3>
-                        <p>About this application</p>
-                    </div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bank-gray-100);">
-                        <span style="font-size: 13px; color: var(--bank-gray-500);">Version</span>
-                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">v3.0.0</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bank-gray-100);">
-                        <span style="font-size: 13px; color: var(--bank-gray-500);">Database</span>
-                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">SQLite</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--bank-gray-100);">
-                        <span style="font-size: 13px; color: var(--bank-gray-500);">User Since</span>
-                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">{{ user.date_joined|date:"d M Y"|default:'N/A' }}</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; padding: 6px 0;">
-                        <span style="font-size: 13px; color: var(--bank-gray-500);">Storage Used</span>
-                        <span style="font-size: 13px; font-weight: 600; color: var(--bank-gray-800);">0 MB</span>
-                    </div>
-                </div>
-                <div style="margin-top: 12px; padding: 10px; background: var(--bank-gray-50); border-radius: 8px; text-align: center;">
-                    <p style="margin: 0; font-size: 12px; color: var(--bank-gray-500);">
-                        <i class="fas fa-shield-alt mr-1" style="color: var(--bank-secondary);"></i> 
-                        Secured with Django Security
-                    </p>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Footer -->
-        <div class="mt-10 text-center text-xs text-gray-400 border-t border-gray-200 pt-5">
-            <i class="fas fa-shield-alt text-gray-300 mr-1"></i> 
-            Bank Digital Archive System &middot; Secured &middot; v3.0 &middot; 
-            <span class="text-gray-300">Compliant with financial regulations</span>
-        </div>
-    </main>
 </div>
 
-<!-- Toast -->
-<div id="toast" class="toast"></div>
+<div class="grid grid-side-main">
+    <!-- Identity card -->
+    <div>
+        <div class="card">
+            <div class="card-body" style="text-align:center">
+                <div id="avatarBox" style="display:inline-block">{% avatar user 'avatar-xl' %}</div>
+                <h2 class="mt-3" style="font-size:17px">{{ user.get_full_name|default:user.username }}</h2>
+                <p class="text-muted text-sm">{{ profile.designation|default:'' }}{% if profile.designation and profile.department %} · {% endif %}{{ profile.department.name|default:'' }}</p>
+                <div class="mt-3"><span class="badge badge-primary"><i class="fa-solid fa-user-shield"></i> {% if user.is_superuser %}Superuser{% else %}{{ profile.role.name|default:'No role assigned' }}{% endif %}</span></div>
+                <div class="flex gap-2 mt-4" style="justify-content:center">
+                    <button type="button" class="btn btn-secondary btn-sm" id="avatarUploadBtn"><i class="fa-solid fa-camera"></i> Change photo</button>
+                    <button type="button" class="btn btn-ghost btn-sm {% if not profile.profile_picture %}hidden{% endif %}" id="avatarRemoveBtn">Remove</button>
+                    <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                </div>
+                <p class="form-hint">JPG, PNG, GIF or WEBP · max 5 MB</p>
+            </div>
+            <div class="card-footer">
+                <dl class="dl">
+                    <div class="dl-row"><dt>Username</dt><dd class="mono">{{ user.username }}</dd></div>
+                    {% if profile.employee_id %}<div class="dl-row"><dt>Employee ID</dt><dd>{{ profile.employee_id }}</dd></div>{% endif %}
+                    <div class="dl-row"><dt>Member since</dt><dd>{{ user.date_joined|date:'d M Y' }}</dd></div>
+                    <div class="dl-row"><dt>Last sign-in</dt><dd>{{ user.last_login|date:'d M Y, H:i'|default:'—' }}</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
 
-<!-- ============================================
-     SCRIPTS
-============================================ -->
+    <div style="min-width:0">
+        <div class="tabs" role="tablist">
+            <button class="tab {% if active_tab == 'profile' %}active{% endif %}" data-tab="profile"><i class="fa-solid fa-user"></i> Profile</button>
+            <button class="tab {% if active_tab == 'security' %}active{% endif %}" data-tab="security"><i class="fa-solid fa-shield-halved"></i> Security</button>
+            <button class="tab {% if active_tab == 'activity' %}active{% endif %}" data-tab="activity"><i class="fa-solid fa-clock-rotate-left"></i> My activity</button>
+            <button class="tab {% if active_tab == 'preferences' %}active{% endif %}" data-tab="preferences"><i class="fa-solid fa-sliders"></i> Preferences</button>
+        </div>
+
+        <!-- Profile -->
+        <div class="tab-panel {% if active_tab == 'profile' %}active{% endif %}" data-panel="profile">
+            <form class="card" method="post" action="/settings/update/">
+                {% csrf_token %}
+                <div class="card-header"><div><div class="card-title">Personal information</div><div class="card-subtitle">Visible to administrators and in audit records.</div></div></div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group"><label class="form-label">First name<span class="req">*</span></label>
+                            <input name="first_name" class="form-control" value="{{ user.first_name }}" required maxlength="150"></div>
+                        <div class="form-group"><label class="form-label">Last name</label>
+                            <input name="last_name" class="form-control" value="{{ user.last_name }}" maxlength="150"></div>
+                        <div class="form-group"><label class="form-label">Email address<span class="req">*</span></label>
+                            <input name="email" type="email" class="form-control" value="{{ user.email }}" required></div>
+                        <div class="form-group"><label class="form-label">Phone</label>
+                            <input name="phone" class="form-control" value="{{ profile.phone|default:'' }}" maxlength="20"></div>
+                        <div class="form-group"><label class="form-label">Designation</label>
+                            <input name="designation" class="form-control" value="{{ profile.designation|default:'' }}" maxlength="100"></div>
+                        <div class="form-group"><label class="form-label">Department</label>
+                            <input class="form-control" value="{{ profile.department.name|default:'Not assigned' }}" disabled>
+                            <div class="form-hint">Department and role are managed by your administrator.</div></div>
+                    </div>
+                </div>
+                <div class="card-footer flex" style="justify-content:flex-end"><button type="submit" class="btn btn-primary" data-busy="Saving…"><i class="fa-solid fa-check"></i> Save changes</button></div>
+            </form>
+        </div>
+
+        <!-- Security -->
+        <div class="tab-panel {% if active_tab == 'security' %}active{% endif %}" data-panel="security">
+            <form class="card" method="post" action="/settings/password/" autocomplete="off">
+                {% csrf_token %}
+                <div class="card-header"><div><div class="card-title">Change password</div>
+                    <div class="card-subtitle">{% if profile.password_changed_at %}Last changed {{ profile.password_changed_at|timesince }} ago.{% else %}Use a strong, unique password.{% endif %}</div></div></div>
+                <div class="card-body">
+                    <div class="form-group"><label class="form-label">Current password<span class="req">*</span></label>
+                        <input type="password" name="current_password" class="form-control" required autocomplete="current-password" style="max-width:420px"></div>
+                    <div class="form-grid">
+                        <div class="form-group"><label class="form-label">New password<span class="req">*</span></label>
+                            <input type="password" name="new_password" class="form-control" required autocomplete="new-password" data-pw-meter="pwMeter">
+                            <div class="pw-meter" id="pwMeter"><span></span><span></span><span></span><span></span></div></div>
+                        <div class="form-group"><label class="form-label">Confirm new password<span class="req">*</span></label>
+                            <input type="password" name="confirm_password" class="form-control" required autocomplete="new-password"></div>
+                    </div>
+                    <ul class="text-xs text-muted" style="margin:0;padding-left:18px">{% for h in password_help %}<li>{{ h }}</li>{% endfor %}</ul>
+                </div>
+                <div class="card-footer flex" style="justify-content:flex-end"><button type="submit" class="btn btn-primary" data-busy="Updating…"><i class="fa-solid fa-key"></i> Update password</button></div>
+            </form>
+
+            <div class="card">
+                <div class="card-header"><div><div class="card-title">Recent sign-in activity</div><div class="card-subtitle">If you don't recognise an entry, change your password and inform IT security.</div></div></div>
+                {% if login_history %}
+                <div class="table-wrap"><table class="table table-compact">
+                    <thead><tr><th>Event</th><th>Date &amp; time</th><th>IP address</th><th>Device</th></tr></thead>
+                    <tbody>
+                    {% for l in login_history %}
+                    <tr>
+                        <td><span class="act act-{{ l.event }}"><i class="fa-solid {{ l.event|action_icon }}"></i> {{ l.get_event_display }}</span></td>
+                        <td class="nowrap">{{ l.created_at|date:'d M Y, H:i:s' }}</td>
+                        <td class="mono">{{ l.ip_address|default:'—' }}</td>
+                        <td class="text-muted">{{ l.browser }} · {{ l.os }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table></div>
+                {% else %}<div class="empty"><p>No sign-in records yet.</p></div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="tab-panel {% if active_tab == 'activity' %}active{% endif %}" data-panel="activity">
+            <div class="card">
+                <div class="card-header"><div class="card-title">My recent actions</div></div>
+                {% if my_activity %}
+                <ul class="feed">
+                    {% for log in my_activity %}
+                    <li>
+                        <span class="feed-icon act-{{ log.action }}"><i class="fa-solid {{ log.action|action_icon }}"></i></span>
+                        <div class="feed-body">
+                            <div>{{ log.description|default:log.get_action_display }}</div>
+                            <div class="feed-time">{{ log.created_at|date:'d M Y, H:i' }}{% if log.module %} · {{ log.module }}{% endif %}{% if log.status == 'FAILED' %} · <span class="text-danger">Failed</span>{% endif %}</div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}<div class="empty"><p>No activity recorded yet.</p></div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Preferences -->
+        <div class="tab-panel {% if active_tab == 'preferences' %}active{% endif %}" data-panel="preferences">
+            <div class="card">
+                <div class="card-header"><div class="card-title">Appearance</div></div>
+                <div class="card-body">
+                    <div class="flex items-center justify-between gap-3">
+                        <div><div class="fw-600">Dark theme</div><div class="text-sm text-muted">Reduce glare in low-light environments. Saved on this device.</div></div>
+                        <label class="switch"><input type="checkbox" data-theme-switch onchange="Archive.setTheme(this.checked ? 'dark' : 'light')"><span class="slider"></span></label>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">Your access</div></div>
+                <div class="card-body">
+                    <p class="text-sm text-muted" style="margin:0">What you can open and do, from your role <strong>{% if user.is_superuser %}Superuser{% else %}{{ profile.role.name|default:'—' }}{% endif %}</strong>{% if profile.department %} for <strong>{{ profile.department.name }}</strong>{% endif %}.</p>
+                </div>
+                <ul class="menu-preview" style="padding-top:0">
+                    {% for s in perm_grid.sections %}{% for m in s.modules %}{% if m.visible %}
+                    <li><span class="mp-ico"><i class="fa-solid {{ m.icon }}"></i></span>
+                        <span class="mp-body"><span class="mp-name">{{ m.label }}</span>
+                        <span class="mp-rights">{% for c in m.cells %}{% if c and c.on %}<span>{{ c.label }}</span>{% endif %}{% endfor %}{% for c in m.extras %}{% if c.on %}<span>{{ c.label }}</span>{% endif %}{% endfor %}</span></span></li>
+                    {% endif %}{% endfor %}{% endfor %}
+                    {% if not visible %}<li class="mp-empty"><i class="fa-solid fa-circle-info"></i> No modules assigned yet. Contact your administrator.</li>{% endif %}
+                </ul>
+                <div class="card-body" style="padding-top:0">
+                    <a href="/notifications/" class="btn btn-secondary btn-sm mt-3"><i class="fa-solid fa-bell"></i> Notifications ({{ unread_notifications_count }} unread)</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">Session</div></div>
+                <div class="card-body flex items-center justify-between gap-3 wrap">
+                    <div class="text-sm text-muted">Sessions sign out automatically after a period of inactivity. Always sign out on shared computers.</div>
+                    <form method="post" action="/logout/">{% csrf_token %}<button class="btn btn-danger-outline" data-no-busy><i class="fa-solid fa-right-from-bracket"></i> Sign out</button></form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
 <script>
-// ============================================================
-// CSRF TOKEN HELPER - Get token from cookie
-// ============================================================
-function getCSRFToken() {
-    var name = 'csrftoken';
-    var cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        var cookies = document.cookie.split(';');
-        for (var i = 0; i < cookies.length; i++) {
-            var cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
+(function () {
+    // Tabs (keep ?tab= in sync so refresh returns to the same tab)
+    document.querySelectorAll('[data-tab]').forEach(function (t) {
+        t.addEventListener('click', function () {
+            var name = t.dataset.tab;
+            document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('active', x === t); });
+            document.querySelectorAll('[data-panel]').forEach(function (p) { p.classList.toggle('active', p.dataset.panel === name); });
+            history.replaceState(null, '', '?tab=' + name);
+        });
+    });
 
-// ============================================================
-// SET CURRENT DATE
-// ============================================================
-(function setDate() {
-    var now = new Date();
-    var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
-    var dateEl = document.getElementById('currentDate');
-    if (dateEl) {
-        dateEl.textContent = now.toLocaleDateString('en-US', options);
-    }
+    // Password strength meter
+    var pw = document.querySelector('[data-pw-meter]');
+    if (pw) pw.addEventListener('input', function () {
+        var v = pw.value, s = 0;
+        if (v.length >= 8) s++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v) && v.length >= 10) s++;
+        var colors = ['var(--danger)', 'var(--warning)', '#c9a227', 'var(--success)'];
+        document.querySelectorAll('#pwMeter span').forEach(function (b, i) { b.style.background = i < s ? colors[s - 1] : ''; });
+    });
+
+    // Profile picture
+    var input = document.getElementById('avatarInput'), up = document.getElementById('avatarUploadBtn'), rm = document.getElementById('avatarRemoveBtn');
+    up.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+        var f = input.files[0]; input.value = '';
+        if (!f) return;
+        if (['image/jpeg', 'image/png', 'image/gif', 'image/webp'].indexOf(f.type) < 0) { Archive.toast('Please choose a JPG, PNG, GIF or WEBP image', 'error'); return; }
+        if (f.size > 5 * 1024 * 1024) { Archive.toast('Image is too large (max 5 MB)', 'error'); return; }
+        var fd = new FormData(); fd.append('profile_picture', f);
+        up.disabled = true; up.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i> Uploading…';
+        Archive.post('/settings/upload-picture/', fd).then(function (r) {
+            var url = r.image_url + '?t=' + Date.now();
+            document.querySelectorAll('.avatar').forEach(function (a) { if (a.closest('#avatarBox, .sidebar-footer, .topbar')) a.innerHTML = '<img src="' + url + '" alt="">'; });
+            rm.classList.remove('hidden');
+            Archive.toast(r.message, 'success');
+        }).catch(function (e) { Archive.toast(e.message, 'error'); })
+          .finally(function () { up.disabled = false; up.innerHTML = '<i class="fa-solid fa-camera"></i> Change photo'; });
+    });
+    rm.addEventListener('click', function () {
+        Archive.confirm({ title: 'Remove profile photo?', message: 'Your initials will be shown instead.', confirmText: 'Remove' }).then(function (ok) {
+            if (!ok) return;
+            Archive.post('/settings/remove-picture/').then(function (r) {
+                document.querySelectorAll('.avatar').forEach(function (a) { if (a.closest('#avatarBox, .sidebar-footer, .topbar')) a.textContent = '{{ user|initials }}'; });
+                rm.classList.add('hidden');
+                Archive.toast(r.message, 'success');
+            }).catch(function (e) { Archive.toast(e.message, 'error'); });
+        });
+    });
 })();
-
-// ============================================================
-// TOAST FUNCTION
-// ============================================================
-var toastTimer = null;
-function showToast(msg, type) {
-    var toast = document.getElementById('toast');
-    if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'toast';
-        toast.className = 'toast';
-        document.body.appendChild(toast);
-    }
-    toast.innerHTML = msg;
-    toast.className = 'toast';
-    if (type === 'success') toast.classList.add('success');
-    else if (type === 'error') toast.classList.add('error');
-    else toast.classList.add('info');
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function() {
-        toast.classList.remove('show');
-    }, 4000);
-}
-
-// ============================================================
-// UPLOAD PROFILE PICTURE - FIXED CSRF VERSION
-// ============================================================
-function uploadProfilePicture(file) {
-    console.log('========== UPLOAD STARTED ==========');
-    
-    if (!file) {
-        showToast('❌ No file selected', 'error');
-        return;
-    }
-    
-    console.log('File:', file.name, file.type, file.size + ' bytes');
-    
-    var fileNameDisplay = document.getElementById('fileNameDisplay');
-    var uploadBtn = document.getElementById('uploadBtn');
-    
-    fileNameDisplay.textContent = '📎 ' + file.name;
-    
-    // Validate file type
-    var validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-    if (!validTypes.includes(file.type)) {
-        showToast('❌ Please upload a valid image file (JPG, PNG, GIF, WEBP)', 'error');
-        document.getElementById('profilePicInput').value = '';
-        fileNameDisplay.textContent = 'No file selected';
-        return;
-    }
-    
-    // Validate file size (5MB max)
-    if (file.size > 5 * 1024 * 1024) {
-        showToast('❌ File too large. Maximum size is 5MB.', 'error');
-        document.getElementById('profilePicInput').value = '';
-        fileNameDisplay.textContent = 'No file selected';
-        return;
-    }
-    
-    // Show uploading state
-    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
-    uploadBtn.disabled = true;
-    showToast('⏳ Uploading...', 'info');
-    
-    var formData = new FormData();
-    formData.append('profile_picture', file);
-    // Add CSRF token to form data as well (for extra safety)
-    var csrfToken = getCSRFToken();
-    if (csrfToken) {
-        formData.append('csrfmiddlewaretoken', csrfToken);
-    }
-    
-    // Get CSRF token from cookie
-    console.log('CSRF Token from cookie:', csrfToken);
-    
-    if (!csrfToken) {
-        var tokenEl = document.querySelector('[name=csrfmiddlewaretoken]');
-        if (tokenEl) {
-            csrfToken = tokenEl.value;
-            console.log('CSRF Token from template:', csrfToken);
-        }
-    }
-    
-    if (!csrfToken) {
-        showToast('❌ CSRF token not found. Please refresh the page.', 'error');
-        uploadBtn.innerHTML = '<i class="fas fa-camera"></i> Upload Photo';
-        uploadBtn.disabled = false;
-        return;
-    }
-    
-    console.log('Sending request to: /settings/upload-picture/');
-    
-    fetch('/settings/upload-picture/', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': csrfToken
-        },
-        credentials: 'same-origin'
-    })
-    .then(function(response) {
-        console.log('Response status:', response.status);
-        
-        if (response.status === 403) {
-            return response.json().then(function(data) {
-                throw new Error('CSRF Error: ' + (data.detail || 'Token expired. Please refresh the page.'));
-            });
-        }
-        
-        if (!response.ok) {
-            throw new Error('Server error: ' + response.status);
-        }
-        return response.json();
-    })
-    .then(function(data) {
-        console.log('Response data:', data);
-        
-        if (data.status === 'success') {
-            showToast('✅ ' + data.message, 'success');
-            
-            // Get the image URL from response
-            var imageUrl = data.image_url;
-            console.log('Original image URL:', imageUrl);
-            
-            // Add cache busting parameter
-            var timestamp = new Date().getTime();
-            var imageUrlWithCache = imageUrl + '?t=' + timestamp;
-            console.log('Image URL with cache busting:', imageUrlWithCache);
-            
-            // Update profile picture in settings card
-            var currentPic = document.getElementById('currentProfilePic');
-            if (currentPic) {
-                currentPic.innerHTML = '';
-                var img = document.createElement('img');
-                img.id = 'profileImagePreview';
-                img.src = imageUrlWithCache;
-                img.alt = '{{ user.username }}';
-                img.style.width = '100%';
-                img.style.height = '100%';
-                img.style.objectFit = 'cover';
-                img.style.borderRadius = '50%';
-                img.onerror = function() {
-                    console.log('Image load failed, trying without cache busting');
-                    this.src = imageUrl;
-                };
-                img.onload = function() {
-                    console.log('Image loaded successfully in settings card');
-                };
-                currentPic.appendChild(img);
-            }
-            
-            // Update sidebar profile picture
-            var sidebarPic = document.getElementById('sidebarProfilePic');
-            if (sidebarPic) {
-                sidebarPic.innerHTML = '';
-                var sidebarImg = document.createElement('img');
-                sidebarImg.id = 'sidebarProfileImg';
-                sidebarImg.src = imageUrlWithCache;
-                sidebarImg.alt = '{{ user.username }}';
-                sidebarImg.style.width = '100%';
-                sidebarImg.style.height = '100%';
-                sidebarImg.style.objectFit = 'cover';
-                sidebarImg.style.borderRadius = '50%';
-                sidebarImg.onerror = function() {
-                    console.log('Sidebar image load failed, trying without cache busting');
-                    this.src = imageUrl;
-                };
-                sidebarImg.onload = function() {
-                    console.log('Image loaded successfully in sidebar');
-                };
-                sidebarPic.appendChild(sidebarImg);
-            }
-            
-            // Clear file input
-            document.getElementById('profilePicInput').value = '';
-            fileNameDisplay.textContent = 'No file selected';
-            
-            console.log('Upload completed successfully!');
-            
-        } else {
-            showToast('❌ ' + (data.message || 'Upload failed'), 'error');
-        }
-    })
-    .catch(function(error) {
-        console.error('Upload error:', error);
-        showToast('❌ ' + error.message, 'error');
-    })
-    .finally(function() {
-        uploadBtn.innerHTML = '<i class="fas fa-camera"></i> Upload Photo';
-        uploadBtn.disabled = false;
-        console.log('========== UPLOAD ENDED ==========');
-    });
-}
-
-// ============================================================
-// REMOVE PROFILE PICTURE
-// ============================================================
-function removeProfilePic() {
-    if (!confirm('Are you sure you want to remove your profile picture?')) {
-        return;
-    }
-    
-    showToast('⏳ Removing...', 'info');
-    
-    var csrfToken = getCSRFToken();
-    if (!csrfToken) {
-        var tokenEl = document.querySelector('[name=csrfmiddlewaretoken]');
-        if (tokenEl) {
-            csrfToken = tokenEl.value;
-        }
-    }
-    
-    if (!csrfToken) {
-        showToast('❌ CSRF token not found', 'error');
-        return;
-    }
-    
-    fetch('/settings/remove-picture/', {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': csrfToken,
-            'Content-Type': 'application/json'
-        },
-        credentials: 'same-origin'
-    })
-    .then(function(response) {
-        if (response.status === 403) {
-            return response.json().then(function(data) {
-                throw new Error('CSRF Error: ' + (data.detail || 'Token expired. Please refresh the page.'));
-            });
-        }
-        if (!response.ok) {
-            throw new Error('Server error: ' + response.status);
-        }
-        return response.json();
-    })
-    .then(function(data) {
-        if (data.status === 'success') {
-            showToast('✅ ' + data.message, 'success');
-            
-            var currentPic = document.getElementById('currentProfilePic');
-            if (currentPic) {
-                currentPic.innerHTML = '<span id="profileInitials">{{ user.username|first|upper }}</span>';
-            }
-            
-            var sidebarPic = document.getElementById('sidebarProfilePic');
-            if (sidebarPic) {
-                sidebarPic.innerHTML = '<span id="sidebarInitials">{{ user.username|first|upper }}</span>';
-            }
-        } else {
-            showToast('❌ ' + data.message, 'error');
-        }
-    })
-    .catch(function(error) {
-        console.error('Remove error:', error);
-        showToast('❌ ' + error.message, 'error');
-    });
-}
-
-// ============================================================
-// MARK NOTIFICATION AS READ
-// ============================================================
-function markAsRead(notificationId) {
-    var csrfToken = getCSRFToken();
-    fetch('/api/notification/' + notificationId + '/read/', {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': csrfToken,
-            'Content-Type': 'application/json'
-        },
-        credentials: 'same-origin'
-    })
-    .then(function(response) { return response.json(); })
-    .then(function(data) {
-        if (data.status === 'success') {
-            showToast('✅ Notification marked as read', 'success');
-            setTimeout(function() {
-                window.location.reload();
-            }, 1000);
-        }
-    })
-    .catch(function(error) {
-        showToast('❌ Error marking notification as read', 'error');
-    });
-}
-
-// ============================================================
-// DARK MODE TOGGLE
-// ============================================================
-function toggleDarkMode() {
-    var isChecked = document.getElementById('darkModeToggle').checked;
-    if (isChecked) {
-        document.body.classList.add('dark-mode');
-        showToast('🌙 Dark mode enabled', 'info');
-    } else {
-        document.body.classList.remove('dark-mode');
-        showToast('☀️ Light mode enabled', 'info');
-    }
-}
-
-// ============================================================
-// DOM CONTENT LOADED - SETUP EVENT LISTENERS
-// ============================================================
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Settings page loaded');
-    
-    // Setup file input change handler
-    var fileInput = document.getElementById('profilePicInput');
-    if (fileInput) {
-        fileInput.addEventListener('change', function(e) {
-            var file = this.files[0];
-            if (file) {
-                uploadProfilePicture(file);
-            }
-        });
-    }
-    
-    // Setup upload button click handler
-    var uploadBtn = document.getElementById('uploadBtn');
-    if (uploadBtn) {
-        uploadBtn.addEventListener('click', function(e) {
-            document.getElementById('profilePicInput').click();
-        });
-    }
-    
-    // Setup remove button click handler
-    var removeBtn = document.getElementById('removeBtn');
-    if (removeBtn) {
-        removeBtn.addEventListener('click', function(e) {
-            removeProfilePic();
-        });
-    }
-    
-    // Notification button
-    var notifBtn = document.getElementById('notifBtn');
-    if (notifBtn) {
-        notifBtn.addEventListener('click', function() {
-            showToast('🔔 {{ notifications.count|default:0 }} new notifications', 'error');
-        });
-    }
-    
-    console.log('Event listeners setup complete');
-});
 </script>
 {% endblock %}

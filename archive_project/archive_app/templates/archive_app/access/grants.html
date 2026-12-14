@@ -1,0 +1,100 @@
+{% extends 'archive_app/layouts/app.html' %}
+{% load archive_tags %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Department Access</h1>
+        <p class="page-subtitle">Grant users time-limited access to departments beyond their home department. Every grant requires a business justification.</p>
+    </div>
+    <div class="page-actions">
+        {% if can.access_grant %}<button class="btn btn-primary" data-modal-open="grantModal"><i class="fa-solid fa-plus"></i> New grant</button>{% endif %}
+    </div>
+</div>
+
+<div class="tabs">
+    <a href="?state=active" class="tab {% if state == 'active' %}active{% endif %}">Active <span class="count-pill">{{ counts.active }}</span></a>
+    <a href="?state=expiring" class="tab {% if state == 'expiring' %}active{% endif %}">Expiring in 7 days <span class="count-pill">{{ counts.expiring }}</span></a>
+    <a href="?state=expired" class="tab {% if state == 'expired' %}active{% endif %}">Expired</a>
+    <a href="?state=revoked" class="tab {% if state == 'revoked' %}active{% endif %}">Revoked</a>
+    <a href="?state=all" class="tab {% if state == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <input type="hidden" name="state" value="{{ state }}">
+        <div class="input-icon"><i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="User or justification…"></div>
+        <select name="department" class="form-select" onchange="this.form.submit()">
+            <option value="">All departments</option>
+            {% for d in departments %}<option value="{{ d.id }}" {% if request.GET.department == d.id|stringformat:'s' %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm" data-no-busy><i class="fa-solid fa-filter"></i> Apply</button>
+    </form>
+
+    {% if page.object_list %}
+    <div class="table-wrap"><table class="table">
+        <thead><tr><th>User</th><th>Granted department</th><th>Justification</th><th>Validity</th><th>Granted by</th><th>Status</th><th class="actions"></th></tr></thead>
+        <tbody>
+        {% for g in page.object_list %}
+        <tr>
+            <td><div class="file-chip">{% avatar g.user 'avatar-sm' %}<div style="min-width:0">
+                <a class="name" href="/users/{{ g.user_id }}/">{{ g.user|display_name }}</a><div class="cell-sub">@{{ g.user.username }}</div></div></div></td>
+            <td><span class="dept-chip grant"><i class="fa-solid fa-building"></i> {{ g.department.name }}</span></td>
+            <td style="max-width:280px" class="text-2">{{ g.reason }}</td>
+            <td class="nowrap"><div class="text-sm">{{ g.granted_at|date:'d M Y' }} →</div>
+                <div class="cell-sub {% if g.expires_soon %}text-warning fw-600{% endif %}">{% if g.expires_at %}{{ g.expires_at|date:'d M Y' }}{% if g.state == 'ACTIVE' %} ({{ g.expires_at|timeuntil }}){% endif %}{% else %}No expiry{% endif %}</div></td>
+            <td class="text-sm">{{ g.granted_by|display_name }}</td>
+            <td><span class="badge state-{{ g.state }}">{{ g.state|title }}</span>
+                {% if g.revoked_at %}<div class="cell-sub">by {{ g.revoked_by|display_name }}, {{ g.revoked_at|date:'d M Y' }}</div>{% endif %}</td>
+            <td class="actions">
+                {% if can.access_revoke and g.state == 'ACTIVE' %}
+                <form method="post" action="/access/grants/{{ g.id }}/revoke/" data-confirm="Revoke {{ g.user.username }}'s access to {{ g.department.name }}? It takes effect immediately." data-confirm-button="Revoke access">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="btn btn-danger-outline btn-xs"><i class="fa-solid fa-ban"></i> Revoke</button></form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% include 'archive_app/partials/pagination.html' %}
+    {% else %}
+    <div class="empty"><div class="empty-icon"><i class="fa-solid fa-key"></i></div><h3>No grants in this view</h3>
+        <p>Grants let a user work in an additional department, for example to cover a colleague's leave.</p>
+        {% if can.access_grant %}<button class="btn btn-primary btn-sm" data-modal-open="grantModal"><i class="fa-solid fa-plus"></i> New grant</button>{% endif %}</div>
+    {% endif %}
+</div>
+
+{% if can.access_grant %}
+<div class="modal" id="grantModal" role="dialog" aria-modal="true">
+    <form class="modal-dialog" method="post" action="/access/grants/new/">
+        {% csrf_token %}
+        <div class="modal-header"><h3 class="modal-title">Grant department access</h3><button type="button" class="icon-btn" data-modal-close><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group"><label class="form-label">User<span class="req">*</span></label>
+                    <select name="user" class="form-select" required>
+                        <option value="">Select user</option>
+                        {% for u in users %}<option value="{{ u.id }}" {% if preselect_user == u.id|stringformat:'s' %}selected{% endif %}>{{ u.username }}{% if u.get_full_name %} — {{ u.get_full_name }}{% endif %}{% if u.profile.department %} ({{ u.profile.department.name }}){% endif %}</option>{% endfor %}
+                    </select></div>
+                <div class="form-group"><label class="form-label">Department<span class="req">*</span></label>
+                    <select name="department" class="form-select" required>
+                        <option value="">Select department</option>
+                        {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+                    </select></div>
+                <div class="form-group span-2"><label class="form-label">Business justification<span class="req">*</span></label>
+                    <input name="reason" class="form-control" required minlength="5" maxlength="255" placeholder="e.g. Covering Loan desk during annual leave, ticket #4521"></div>
+                <div class="form-group span-2" style="margin-bottom:0"><label class="form-label">Expires on</label>
+                    <input type="date" name="expires_on" class="form-control" min="{{ min_date }}" style="max-width:220px">
+                    <div class="form-hint">Recommended. Leave blank for permanent access (reviewed in the access review report).</div></div>
+            </div>
+            <div class="alert alert-info mt-4" style="margin-bottom:0"><i class="fa-solid fa-circle-info"></i><div class="alert-body">The grant widens <strong>where</strong> the user works. <strong>What</strong> they can do is still defined by their role.</div></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+            <button type="submit" class="btn btn-primary" data-busy="Granting…"><i class="fa-solid fa-key"></i> Grant access</button></div>
+    </form>
+</div>
+{% if preselect_user %}<script>document.addEventListener('DOMContentLoaded', function () { Archive.openModal('grantModal'); });</script>{% endif %}
+{% endif %}
+{% endblock %}
